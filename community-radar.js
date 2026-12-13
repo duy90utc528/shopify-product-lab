@@ -5,9 +5,9 @@ const $=id=>document.getElementById(id);
 const el=(tag,t,cls)=>{const x=document.createElement(tag);if(t)x.textContent=t;if(cls)x.className=cls;return x;};
 const sourcesById={lifehacks:{name:'Lifehacks',url:'https://lifehacks.stackexchange.com/'},diy:{name:'Home Improvement',url:'https://diy.stackexchange.com/'}};
 const status=$('community-status'),target=$('community-results'),run=$('community-go');
-const evidenceKeys=['experienceCue','purchaseCue','repair','unverified'];
-const exclusionKeys=['unsafe','promotion','unmatched'];
-const evidenceLabels={experienceCue:'Kể vướng mắc',purchaseCue:'Hỏi mua',repair:'Hỏi sửa',unverified:'Chưa rõ'};
+const evidenceKeys=['experienceCue','purchaseCue','sparePart','repair','unverified'];
+const exclusionKeys=['unsafe','promotion','promotionReview','unmatched'];
+const evidenceLabels={experienceCue:'Kể vướng mắc',purchaseCue:'Hỏi mua sản phẩm',sparePart:'Hỏi mua linh kiện',repair:'Hỏi sửa',unverified:'Chưa rõ'};
 const validCounts=(obj,keys,max)=>keys.every(k=>Number.isInteger(obj?.[k])&&obj[k]>=0&&obj[k]<=max);
 function render(d){
  const stamp=Date.parse(d?.runAt);
@@ -33,12 +33,14 @@ function render(d){
     !row.sources.every(site=>Object.hasOwn(sourcesById,site))||!['cross_community_recent','repeated_in_sample','single_observation'].includes(row.signal)||
     !['recent90','prior90','older'].every(k=>Number.isInteger(row.age?.[k])&&row.age[k]>=0)||
     row.age.recent90+row.age.prior90+row.age.older!==row.count||!validCounts(row.evidence,evidenceKeys,row.count)||
-    evidenceKeys.reduce((n,k)=>n+row.evidence[k],0)!==row.count)throw Error('Nhóm vấn đề không hợp lệ.');
+    evidenceKeys.reduce((n,k)=>n+row.evidence[k],0)<row.count||
+    evidenceKeys.slice(0,-1).some(k=>row.evidence[k]>row.count-row.evidence.unverified))throw Error('Nhóm vấn đề không hợp lệ.');
   const card=el('article',null,'card');
   const sources=el('ul');
   for(const ex of row.examples){
-   if(!Object.hasOwn(sourcesById,ex?.site)||typeof ex?.questionId!=='string'||!/^\d+$/.test(ex.questionId)||!/^\d{4}-\d\d-\d\d$/.test(ex.createdAt)||!Object.hasOwn(evidenceLabels,ex.kind))continue;
-   const li=el('li'),a=el('a',sourcesById[ex.site].name+' · '+ex.createdAt+' · '+evidenceLabels[ex.kind]);
+   if(!Object.hasOwn(sourcesById,ex?.site)||typeof ex?.questionId!=='string'||!/^\d+$/.test(ex.questionId)||!/^\d{4}-\d\d-\d\d$/.test(ex.createdAt)||!Array.isArray(ex.tags)||!ex.tags.length||ex.tags.length>3||new Set(ex.tags).size!==ex.tags.length||
+     !ex.tags.every(k=>Object.hasOwn(evidenceLabels,k))||(ex.tags.includes('unverified')&&ex.tags.length!==1))continue;
+   const li=el('li'),a=el('a',sourcesById[ex.site].name+' · '+ex.createdAt+' · '+ex.tags.map(k=>evidenceLabels[k]).join(', '));
    a.href=sourcesById[ex.site].url+'questions/'+ex.questionId;a.target='_blank';a.rel='noopener noreferrer';li.append(a);sources.append(li);
   }
   const button=el('button','Dò giải pháp sản phẩm','soft');button.type='button';
@@ -50,14 +52,14 @@ function render(d){
   card.append(el('strong',row.name),
     el('p',row.count+' thảo luận sau lọc trùng · '+row.sources.length+' cộng đồng','quiet'),
     el('p','90 ngày qua: '+row.age.recent90+' · 90 ngày trước đó: '+row.age.prior90+' · Cũ hơn: '+row.age.older,'quiet'),
-    el('p',evidenceKeys.map(k=>evidenceLabels[k]+': '+row.evidence[k]).join(' · '),'quiet'),
+    el('p',evidenceKeys.map(k=>evidenceLabels[k]+': '+row.evidence[k]).join(' · ')+' (một bài có thể có nhiều nhãn)','quiet'),
     el('p',row.signal==='cross_community_recent'?'Ưu tiên duyệt · nhiều bài có dấu hiệu gặp vấn đề gần đây ở hai cộng đồng':
      row.signal==='repeated_in_sample'?'Có lặp trong mẫu · chưa đủ căn cứ thị trường':'Một câu · chỉ là giả thuyết'),
     el('p',row.idea),sources,button);
   return card;
  });
  if(d.rows.reduce((n,r)=>n+r.count,0)+d.duplicates+exclusionKeys.reduce((n,k)=>n+d.excluded[k],0)!==d.sampled)throw Error('Tổng phân loại không khớp mẫu.');
- status.textContent=labels.join(' · ')+' · Bỏ '+d.duplicates+' bản trùng/gần trùng · '+d.excluded.promotion+' dấu hiệu quảng bá · '+new Date(stamp).toISOString()+
+ status.textContent=labels.join(' · ')+' · Bỏ '+d.duplicates+' bản trùng/gần trùng · '+d.excluded.promotion+' dấu hiệu quảng bá · '+d.excluded.promotionReview+' bài quảng bá chưa rõ · '+new Date(stamp).toISOString()+
    '. Phân loại theo tiêu đề, chưa xác minh. Mẫu sắp theo hoạt động, không đo tăng trưởng. Không biết địa lý/người mua; không phải volume hay doanh số.';
  target.replaceChildren(...(cards.length?cards:[el('p','Chưa có câu đủ khớp nhóm vấn đề. Không có dữ liệu để kết luận.')]));
  target.hidden=false;

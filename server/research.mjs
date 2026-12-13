@@ -397,29 +397,41 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
     }finally{clearTimeout(timer);}
   }
   // These are signals from the title, not attestations about who wrote it.
-  function evidenceKind(phrase){
-    if(/\b(?:sponsored (?:post|review|by)|affiliate link|paid partnership|use (?:my|our) (?:promo |discount )?code|buy from (?:my|our) shop|we sell)\b/.test(phrase))return 'promotion';
-    if(/\b(?:looking to buy|(?:i|we) (?:want|need|plan) to (?:buy|purchase)|what (?:should|can) i buy|where (?:can|should) i (?:buy|purchase))\b/.test(phrase))return 'purchaseCue';
-    if(/\b(?:how (?:to|do i|can i) (?:fix|repair|reattach|re attach)|landlord (?:must|should|won t) (?:fix|repair|replace)|maintenance request)\b/.test(phrase))return 'repair';
+  function evidenceCues(phrase){
+    // A request to avoid affiliate links is not an affiliate disclosure.
+    const commercial=phrase.replace(/\b(?:not an?|no|without|don t (?:include|send)|please avoid) affiliate links?\b/g,' ');
+    if(/\b(?:sponsored (?:post|review|by)|paid partnership|use (?:my|our) (?:promo |discount )?code|buy from (?:my|our) shop|we sell|(?:my|our) affiliate link|contains affiliate links)\b/.test(commercial))
+      return {promotion:'explicit',tags:[]};
+    if(/\b(?:affiliate links?|limited time offer|link in bio)\b/.test(commercial))
+      return {promotion:'review',tags:[]};
+    const shopping=/\b(?:looking to (?:buy|purchase)|(?:i|we) (?:want|need|plan) to (?:buy|purchase)|what (?:should|can) i buy|where (?:can|should) i (?:buy|purchase))\b/.exec(phrase);
+    const objectPhrase=shopping?phrase.slice(shopping.index+shopping[0].length).trim():'';
+    const sparePart=!!shopping&&/^(?:(?:an?|the|new|another|some|replacement|spare|matching|mounting|just|only|\d+) )*(?:brackets?|screws?|bolts?|hinges?|fasteners?|end caps?|spare parts?|replacement parts?|parts?)\b/.test(objectPhrase);
+    const repair=/\b(?:how (?:to|do i|can i) (?:fix|repair|reattach|re attach)|to (?:fix|repair|reattach|re attach) (?:my|the|our)|landlord (?:must|should|won t) (?:fix|repair|replace)|maintenance request)\b/.test(phrase);
+    const tags=[];
     if(/\b(?:i (?:have|tried|can t|cannot|struggle to|keep losing)|my (?:rental|bathroom|closet|kitchen|drawer|shelf|rack|towels?|containers?|fridge|cables?|shoes?|wardrobe|food containers?))\b/.test(phrase)
-      &&/\b(?:tried|can t|cannot|struggle|losing|keeps?|won t|doesn t|never|too (?:small|narrow|shallow)|no (?:space|room)|wobbl\w*|fall\w*|too wet|still wet|does not|stuck)\b/.test(phrase))return 'experienceCue';
-    return 'unverified';
+      &&/\b(?:tried|can t|cannot|struggle|losing|keeps?|won t|doesn t|never|too (?:small|narrow|shallow)|no (?:space|room)|wobbl\w*|fall\w*|too wet|still wet|does not|stuck)\b/.test(phrase))tags.push('experienceCue');
+    if(sparePart)tags.push('sparePart');
+    else if(shopping&&!repair)tags.push('purchaseCue');
+    if(repair)tags.push('repair');
+    if(!tags.length)tags.push('unverified');
+    return {promotion:'none_observed',tags};
   }
-  const evidenceEmpty=()=>({experienceCue:0,purchaseCue:0,repair:0,unverified:0});
+  const evidenceEmpty=()=>({experienceCue:0,purchaseCue:0,sparePart:0,repair:0,unverified:0});
   function analyzeCommunitySample({records,coverage},now){
-    const observations=[],excluded={unsafe:0,promotion:0,unmatched:0};
+    const observations=[],excluded={unsafe:0,promotion:0,promotionReview:0,unmatched:0};
     for(const {site,id,created,title} of records){
       if(sensitive(title)||/[<>]/.test(title)){excluded.unsafe++;continue;}
       const phrase=title.toLowerCase()
         .replace(/&(?:#0*39|#x0*27|apos|rsquo);|[’']/g,' ')
         .replace(/&(?:#(?:x[a-f0-9]+|[0-9]+)|[a-z]+);/g,' ')
         .replace(/[^a-z0-9]+/g,' ').trim();
-      const kind=evidenceKind(phrase);
-      if(kind==='promotion'){excluded.promotion++;continue;}
+      const {promotion,tags}=evidenceCues(phrase);
+      if(promotion!=='none_observed'){excluded[promotion==='explicit'?'promotion':'promotionReview']++;continue;}
       const groups=themes.filter(t=>t.fits(phrase));
       const main=groups.find(x=>x.id==='rental')??(groups.length===1?groups[0]:null);
       if(!main){excluded.unmatched++;continue;}
-      observations.push({site,id,created,phrase,theme:main.id,kind});
+      observations.push({site,id,created,phrase,theme:main.id,tags});
     }
     const unique=[];
     let duplicates=0;
@@ -434,15 +446,15 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
       const age={recent90:0,prior90:0,older:0},evidence=evidenceEmpty(),recentExperiences=[];
       for(const x of group){
         const bucket=period(x.created*1000,now);
-        age[bucket]++;evidence[x.kind]++;
-        if(bucket==='recent90'&&x.kind==='experienceCue')recentExperiences.push(x);
+        age[bucket]++;for(const tag of x.tags)evidence[tag]++;
+        if(bucket==='recent90'&&x.tags.includes('experienceCue'))recentExperiences.push(x);
       }
       const sources=[...new Set(group.map(x=>x.site))];
       const signal=complete&&recentExperiences.length>=3&&new Set(recentExperiences.map(x=>x.site)).size>=2?'cross_community_recent':
         group.length>=2?'repeated_in_sample':'single_observation';
       return [{...t,count:group.length,repeatInSample:group.length>=2,age,sources,signal,evidence,
-        examples:group.slice().sort((a,b)=>(Number(b.kind!=='unverified')-Number(a.kind!=='unverified'))||b.created-a.created).slice(0,3)
-          .map(x=>({site:x.site,questionId:String(x.id),createdAt:new Date(x.created*1000).toISOString().slice(0,10),kind:x.kind}))}];
+        examples:group.slice().sort((a,b)=>(Number(!b.tags.includes('unverified'))-Number(!a.tags.includes('unverified')))||b.created-a.created).slice(0,3)
+          .map(x=>({site:x.site,questionId:String(x.id),createdAt:new Date(x.created*1000).toISOString().slice(0,10),tags:x.tags}))}];
     }).sort((a,b)=>(Number(b.signal==='cross_community_recent')-Number(a.signal==='cross_community_recent'))||
       b.evidence.experienceCue-a.evidence.experienceCue||b.evidence.purchaseCue-a.evidence.purchaseCue||
       b.age.recent90-a.age.recent90||b.count-a.count);

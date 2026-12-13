@@ -102,10 +102,10 @@ test('promotion and unsafe titles are excluded; purchase, repair, experience and
   post(-8,'How to store a stack of food container lids?')
  ]});
  const {body}=await x.call();
- assert.deepEqual(body.excluded,{unsafe:1,promotion:1,unmatched:1});
+ assert.deepEqual(body.excluded,{unsafe:1,promotion:1,promotionReview:0,unmatched:1});
  assert.equal(body.sampled,7);
  assert.equal(body.coverage[0].received,8);
- assert.deepEqual(body.rows[0].evidence,{experienceCue:1,purchaseCue:1,repair:1,unverified:1});
+ assert.deepEqual(body.rows[0].evidence,{experienceCue:1,purchaseCue:1,sparePart:0,repair:1,unverified:1});
  assert.equal(body.rows[0].count,4);
  assert.doesNotMatch(JSON.stringify(body),/private\.example|promo code|lids keep falling/i);
 });
@@ -114,7 +114,7 @@ test('a priority signal needs three distinct recent experience cues over two com
  const recent=Math.floor(Date.parse('2026-12-01')/1000);
  const q=(id,title,created=recent)=>({...post(id,title),creation_date:created,last_activity_date:recent});
  const life=[q(1,'My closet keeps getting too small for stroller storage'),q(2,'I can’t fit folded clothes in the closet with no room on top')];
- const diy=[q(3,'My wardrobe stack keeps falling whenever I organize clothes'),q(4,'I can’t fit folded clothes in the closet with no room on top!')];
+ const diy=[q(3,'My wardrobe stack keeps falling and I need to buy a way to organize clothes'),q(4,'I can’t fit folded clothes in the closet with no room on top!')];
  const x=setup(t,url=>Response.json({items:url.searchParams.get('site')==='diy'?diy:life}));
  const r=await x.call();
  assert.equal(r.body.duplicates,1);
@@ -129,4 +129,28 @@ test('a full source page is reported as reaching the cap, not as full coverage o
  const r=await x.call();
  assert.deepEqual(r.body.coverage.map(y=>[y.status,y.received,y.sampled,y.limitReached]),[['ok',25,25,true],['ok',0,0,false]]);
  assert.equal(r.body.excluded.unmatched,25);
+});
+
+test('commercial context, spare parts and simultaneous experience and purchase cues',async t=>{
+ const x=setup(t,{items:[
+  post(41,'Where can I buy a replacement bracket to fix my towel rack?'),
+  post(42,'Where can I buy a storage rack for shoes? Not an affiliate link please'),
+  post(43,'My closet rack keeps wobbling and I need to buy a better way to organize clothes'),
+  post(44,'Storage rack for shoes limited time offer link in bio'),
+  post(45,'We sell wobble free racks for shoe storage'),
+  post(46,'Self-adhesive towel bars on tiles'),
+  post(47,'Where can I buy a new towel rack with sturdy brackets?')
+ ]});
+ const {body}=await x.call();
+ const find=id=>body.rows.find(row=>row.id===id);
+ assert.deepEqual(body.excluded,{unsafe:0,promotion:1,promotionReview:1,unmatched:0});
+ assert.equal(find('closet').count,1);
+ assert.deepEqual(find('closet').examples[0].tags,['experienceCue','purchaseCue']);
+ assert.deepEqual(find('shoe').examples[0].tags,['purchaseCue']);
+ assert.equal(find('bathroom').count,3);
+ assert.deepEqual(find('bathroom').evidence,{experienceCue:0,purchaseCue:1,sparePart:1,repair:1,unverified:1});
+ const ex=id=>find('bathroom').examples.find(x=>x.questionId===id).tags;
+ assert.deepEqual(ex('41'),['sparePart','repair']);
+ assert.deepEqual(ex('46'),['unverified']);
+ assert.deepEqual(ex('47'),['purchaseCue']);
 });
