@@ -16,7 +16,7 @@ const worker = (await import('data:text/javascript;base64,' + Buffer.from(compil
 const files = ['index.html', 'app.js', 'styles.css', 'core.js', 'pilot-us-2026-12.json',
   'research-trends.html', 'research-trends.js', 'keyword-lab.html', 'keyword-lab.js',
   'keyword-lab.css', 'marketing-lab.html', 'marketing-lab.js', 'marketing-lab.css', 'discovery.html', 'discovery.js', 'discovery.css',
-  'discovery-engine.js', 'discovery-sample.json', 'radar.js', 'catalog-radar.js', 'community-radar.js'];
+  'discovery-engine.js', 'discovery-sample.json', 'radar.js', 'catalog-radar.js', 'community-radar.js', 'demand-crosscheck.js'];
 const pilot = () => JSON.parse(readFileSync(join(root, 'pilot-us-2026-12.json'), 'utf8'));
 function legacy() {
   const p = Lab.draftProduct('Giá đỡ', 'STAND-001');

@@ -1,5 +1,6 @@
 """One loopback browser check using public Lifehacks API, no outreach, other APIs or emulated response."""
 import argparse
+from datetime import date, timedelta
 from urllib.parse import urlsplit
 from playwright.sync_api import expect, sync_playwright
 p=argparse.ArgumentParser()
@@ -31,6 +32,26 @@ with sync_playwright() as pw:
     pg.locator('#community-results button').first.click()
     expect(pg.locator('#seed')).to_have_value(data['rows'][0]['seed'])
     expect(pg.locator('#request-plan')).to_be_hidden()
+    pg.locator('#community-results article').first.get_by_role('button',name='Đối chiếu với Google').click()
+    seed=data['rows'][0]['seed']
+    expect(pg.locator('#demand-term')).to_have_value(seed)
+    expect(pg.locator('#demand-context')).to_contain_text('gợi ý thô')
+    # Synthetic Google reports verify the import workflow, not real US demand.
+    first=date.fromisoformat(data['runAt'][:10])-timedelta(days=58)
+    trend='Week,'+seed+': (United States)\n'+'\n'.join(str(first+timedelta(days=i*7))+','+str(20 if i<4 else 40) for i in range(8))+'\n'
+    pg.locator('#demand-trends').set_input_files({'name':'fixture-trends.csv','mimeType':'text/csv','buffer':trend.encode()})
+    pg.locator('#demand-web').check()
+    pg.locator('#demand-planner').set_input_files({'name':'fixture-planner.csv','mimeType':'text/csv','buffer':('Keyword,Avg. monthly searches\n'+seed+',1K - 10K\n').encode()})
+    pg.locator('#demand-us').check()
+    today=date.fromisoformat(data['runAt'][:10])
+    pg.locator('#demand-start').fill(str(today-timedelta(days=365)))
+    pg.locator('#demand-end').fill(str(today-timedelta(days=15)))
+    pg.locator('#demand-run').click()
+    expect(pg.locator('#demand-result')).to_contain_text('Có lý do để nghiên cứu tiếp')
+    pg.locator('#demand-term').fill('another completely different keyword')
+    expect(pg.locator('#demand-result')).to_be_empty()
+    pg.locator('#demand-run').click()
+    expect(pg.locator('#demand-result')).to_contain_text('Chưa đủ căn cứ từ Google')
     assert posts==[a.base+'api/research/community-issues'],posts
     assert pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
     assert not errors,errors

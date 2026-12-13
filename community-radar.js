@@ -49,13 +49,15 @@ function render(d){
    seed.scrollIntoView({block:'center'});seed.focus({preventScroll:true});
    status.textContent='Đã điền cụm giả thuyết. Chưa gửi từ khóa hoặc gọi nguồn khác.';
   });
+   const crosscheck=el('button','Đối chiếu với Google','soft');crosscheck.type='button';
+  crosscheck.addEventListener('click',()=>globalThis.OneLabDemand.select(row));
   card.append(el('strong',row.name),
-    el('p',row.count+' thảo luận sau lọc trùng · '+row.sources.length+' cộng đồng','quiet'),
+    el('p',row.count+' gợi ý thô sau lọc trùng · '+row.sources.length+' cộng đồng','quiet'),
     el('p','90 ngày qua: '+row.age.recent90+' · 90 ngày trước đó: '+row.age.prior90+' · Cũ hơn: '+row.age.older,'quiet'),
     el('p',evidenceKeys.map(k=>evidenceLabels[k]+': '+row.evidence[k]).join(' · ')+' (một bài có thể có nhiều nhãn)','quiet'),
     el('p',row.signal==='cross_community_recent'?'Ưu tiên duyệt · nhiều bài có dấu hiệu gặp vấn đề gần đây ở hai cộng đồng':
-     row.signal==='repeated_in_sample'?'Có lặp trong mẫu · chưa đủ căn cứ thị trường':'Một câu · chỉ là giả thuyết'),
-    el('p',row.idea),sources,button);
+     row.signal==='repeated_in_sample'?'Có lặp trong mẫu · có thể đối chiếu với Google':'Một câu cũng có thể dùng để tìm ý tưởng'),
+    el('p',row.idea),sources,button,crosscheck);
   return card;
  });
  if(d.rows.reduce((n,r)=>n+r.count,0)+d.duplicates+exclusionKeys.reduce((n,k)=>n+d.excluded[k],0)!==d.sampled)throw Error('Tổng phân loại không khớp mẫu.');

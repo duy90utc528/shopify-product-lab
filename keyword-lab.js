@@ -387,5 +387,5 @@ function browser(){
  if(seed)$('kw-seed').value=seed.slice(0,80);
  capabilities();
 }
-if(typeof module!=='undefined')module.exports={normalize,imported,exportRows,metric,intent,csvText,cluster,monthlyShift};else browser();
+if(typeof module!=='undefined')module.exports={normalize,imported,exportRows,metric,intent,csvText,cluster,monthlyShift};else { root.OneLabPlanner=Object.freeze({imported,csvText}); if(document.getElementById('kw-seed'))browser(); }
 })(globalThis);

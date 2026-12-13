@@ -77,5 +77,5 @@ function browser(){
   const a=document.createElement('a');a.href=url;a.download='trends-evidence.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
  });
 }
-if(typeof module!=='undefined')module.exports={analyze,memo};else browser();
+if(typeof module!=='undefined')module.exports={analyze,memo};else { root.OneLabTrends=Object.freeze({analyze,memo}); if(document.getElementById('trend-file'))browser(); }
 })(globalThis);

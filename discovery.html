@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>Product Discovery · OneLab</title>
 <link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./discovery.css">
-<script defer src="./core.js"></script><script defer src="./discovery-engine.js"></script><script defer src="./discovery.js"></script><script defer src="./radar.js"></script><script defer src="./catalog-radar.js"></script><script defer src="./community-radar.js"></script>
+<script defer src="./core.js"></script><script defer src="./discovery-engine.js"></script><script defer src="./discovery.js"></script><script defer src="./radar.js"></script><script defer src="./catalog-radar.js"></script><script defer src="./keyword-lab.js"></script><script defer src="./research-trends.js"></script><script defer src="./demand-crosscheck.js"></script><script defer src="./community-radar.js"></script>
 </head><body>
 <main id="content" class="discovery">
  <header class="disc-head">
@@ -31,6 +31,29 @@
    <a href="https://diy.stackexchange.com/" target="_blank" rel="noopener noreferrer">Home Improvement · Stack Exchange Network</a></div>
   <p id="community-status" role="status" aria-live="polite">Không cần tài khoản hay API key. Nguồn không xác nhận vị trí Mỹ, ý định mua hoặc đơn hàng.</p>
   <div id="community-results" class="disc-fields" hidden></div>
+  <details id="demand-crosscheck">
+   <summary>Đối chiếu một từ khóa với Google</summary>
+   <p>Thảo luận là gợi ý, không cần có dấu hiệu hỏi mua mới được nghiên cứu. Đọc hai tệp trên thiết bị; không tải lên, không dùng credit và không mở quảng cáo.</p>
+   <label for="demand-term">Từ khóa cần đối chiếu (Mỹ)</label>
+   <input id="demand-term" type="text" maxlength="80" autocomplete="off" placeholder="Ví dụ: small bathroom towel organizer">
+   <p id="demand-context" class="quiet"></p>
+   <div class="disc-fields">
+    <div><h3>Google Trends</h3><p>Chọn United States, Web Search, Search term và 12 tháng. Tải CSV Interest over time tiếng Anh.</p>
+     <a id="demand-trends-link" href="https://trends.google.com/trends/explore?geo=US" target="_blank" rel="noopener noreferrer">Mở Google Trends</a>
+     <label for="demand-trends">CSV theo tuần</label><input id="demand-trends" type="file" accept=".csv">
+     <label class="check"><input id="demand-web" type="checkbox"> Tôi đã xuất Google Web Search theo từ khóa, không phải Topic hay YouTube Search.</label>
+    </div>
+    <div><h3>Google Keyword Planner</h3><p>Xuất Historical metrics của từ khóa, giữ cột Avg. monthly searches. Chọn United States và Google, không gồm đối tác tìm kiếm.</p>
+     <a href="https://ads.google.com/home/tools/keyword-planner/" target="_blank" rel="noopener noreferrer">Mở Keyword Planner</a>
+     <label for="demand-planner">Tệp CSV hoặc TSV</label><input id="demand-planner" type="file" accept=".csv,.tsv,.txt">
+     <label class="check"><input id="demand-us" type="checkbox"> Tôi xác nhận United States và mạng Google.</label>
+     <label for="demand-start">Ngày đầu kỳ đo</label><input id="demand-start" type="date">
+     <label for="demand-end">Ngày cuối kỳ đo</label><input id="demand-end" type="date">
+    </div>
+   </div>
+   <button id="demand-run" class="soft" type="button">Đọc và đối chiếu hai báo cáo</button>
+   <div id="demand-result" role="status" aria-live="polite"></div>
+  </details>
  </section>
  <details class="card disc-radar" aria-labelledby="radar-title">
   <summary id="radar-title">FastMoss · nguồn bổ sung tùy chọn</summary>
