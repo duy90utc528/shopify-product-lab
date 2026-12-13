@@ -2,20 +2,27 @@
 
 **Mục tiêu:** vận hành một cửa hàng Shopify bán một sản phẩm, bắt đầu tại Mỹ. Ưu tiên cơ hội mới nổi, kiểm tra bằng organic và chỉ cân nhắc ads sau khi có lãi đóng góp thực. Không cần cửa hàng hay keyword ở bước tìm hàng. OneLab hỗ trợ quyết định; Shopify vẫn phụ trách storefront, thanh toán và đơn hàng.
 
-**Đang ở mốc 1.** Đã viết adapter và giao diện Radar; chưa có phản hồi thật từ tài khoản FastMoss, chưa phát hành V4. Các phần Marketing Lab, CSV bản nháp và sổ vận hành đã có mã nhưng chưa thay thế việc nghiệm thu mốc trước. Không mở thêm tính năng bán, đồng bộ đơn hoặc quảng cáo cho tới khi mốc 1 có kết quả live.
+**Đang ở mốc 1.** Radar hiện có adapter FastMoss chưa nghiệm thu. Đổi hướng: FastMoss là nguồn bổ sung tùy chọn, không phải điều kiện sử dụng OneLab. Chưa phát hành V4. Các phần Marketing Lab, CSV bản nháp và sổ vận hành đã có mã nhưng chưa thay thế việc nghiệm thu mốc trước. Không mở thêm tính năng bán, đồng bộ đơn hoặc quảng cáo cho tới khi mốc 1 có kết quả live.
 
 ## 1. App tự tìm sản phẩm cho thị trường Mỹ
 
-**Thiết kế.** Mở Market Radar không cần keyword, CSV, SKU hay Shopify. Nguồn chính đầu tiên là [FastMoss REST API](https://developers.fastmoss.com/api/overview). Hai luồng riêng: mới niêm yết để tìm ứng viên sớm; bán nhiều để đối chiếu, không coi mặc định là mới nổi. Worker giữ khóa ở server, yêu cầu chủ tài khoản xác nhận trước mỗi lượt tốn quota, giới hạn lượt và không gọi lại ngầm. Người dùng chỉ thấy các trường được phép hiển thị. Không sao chép bảng nguồn vào repo hoặc hồ sơ tải xuống nếu chưa có quyền.
+**Thiết kế.** Mở Market Radar không cần keyword, CSV, Shopify hay thuê bao công cụ săn sản phẩm. OneLab tự xây lớp kết nối nguồn, gom biến thể, chuỗi lịch sử, xếp ưu tiên, giải thích và đánh giá độ phủ. Chỉ dùng nguồn công khai được phép tích hợp hoặc API chính thức đã cấp quyền; không lấy dữ liệu sau paywall. Mọi tín hiệu giữ nguồn, kỳ ngày, thị trường, cách đo, và thông tin thiếu.
+
+| Lớp | Nguồn khả thi | Đo được / không đo được |
+| --- | --- | --- |
+| Phát hiện chủ đề | [RSS công khai của Google Trends Trending Now](https://support.google.com/trends/answer/3076011) | Cụm tìm kiếm đột biến, nhiều mục là tin tức. Không phải danh mục sản phẩm, volume tháng hoặc đơn bán. |
+| Phát hiện & đối chiếu mặt hàng | API danh mục theo ngành, ví dụ [eBay Browse](https://developer.ebay.com/api-docs/buy/api-browse.html) chỉ sau khi được phép chạy production và mục đích sử dụng được chấp thuận | Listing đang bán, khoảng giá quan sát và biến thể; không thay bằng số đơn đã bán. Nếu giấy phép không cho lưu hoặc tái phân phối, chỉ hiển thị tạm theo điều khoản. |
+| Kiểm tra độ bền và khả năng demo | [Google Trends](https://developers.google.com/search/docs/monitor-debug/trends-start), [YouTube Data API](https://developers.google.com/youtube/data/reference/rest/v3/videos/list) theo quyền và quota | Quan tâm tìm kiếm và nội dung/video công khai; không đo doanh số hay lãi của đối thủ. Không lấy số view làm số đơn. |
+| Đơn thực | Nguồn giao dịch đã cấp quyền hoặc đơn Shopify của chính người bán (mốc 4+) | Đơn/giao/hoàn trong phạm vi nguồn. Nếu thiếu, ghi chưa có bằng chứng giao dịch; không ước ra GMV đối thủ. |
 
 **Thứ tự triển khai và kiểm tra:**
 
-1. Xác nhận một tài khoản có quyền REST, quota và quyền hiển thị nội bộ. Nếu chưa có, dùng [đường đăng ký thử REST chính thức](https://developers.fastmoss.com/api/free-trial) khi chủ tài khoản chọn; quyền thử MCP/CLI không thay cho quyền REST. Không mua gói tự động. Nếu không được phép dùng FastMoss, tìm một nguồn bảng sản phẩm US tương đương có quyền sử dụng; dữ liệu nhập tay chỉ hỗ trợ nghiên cứu và không tính là đạt mốc.
-2. Chạy một lượt thật cho mỗi bảng trên bản private, phạm vi US, ngày đã kết thúc và có độ trễ theo tài liệu. Kiểm tra ngày, bộ lọc, đơn vị, phân trang, phản hồi thiếu trường và trường hợp rỗng. Nếu trả lỗi quyền, quota hoặc format, app ghi rõ chưa có dữ liệu; không bật bảng mẫu vào màn hình kết quả.
-3. Lọc tên thương hiệu, sản phẩm nội dung số, biến thể trùng và dòng không xác định được là sản phẩm vật lý. Không mặc định sản phẩm chưa rõ nhãn hiệu là hàng có thể bán. Đọc lại với người bán trước khi đưa vào shortlist.
-4. Mở lại từ một phiên private mới và tái hiện quy trình ngay trên giao diện. Biên bản nghiệm thu ghi phiên bản, ngày truy xuất, phạm vi, loại tín hiệu, số ứng viên trước và sau lọc, lý do loại. Chỉ lưu những gì điều khoản nguồn cho phép; không ghi khóa, payload hoặc dữ liệu khách.
+1. Kiểm tra đường đọc chính thức cho từng nguồn. Ưu tiên RSS và API trực tiếp thay vì mua gói trung gian. Nếu nguồn miễn phí cần khóa, tài khoản kỹ thuật hoặc xét duyệt, ghi rõ yêu cầu; không đánh đồng miễn thuê bao với không cần quyền. Chỉ bật nguồn sau khi kiểm được phép dùng cho trường hợp này.
+2. Tách luồng bắt đầu từ ngành hàng Mỹ mặc định (không cần biết keyword) và luồng phát hiện chủ đề từ nguồn tìm kiếm. Gắn nhãn **listing**, **tìm kiếm**, **nội dung** hoặc **đơn xác nhận**. Báo nguồn đang thiếu, hết quota hoặc lỗi; không thay bằng dữ liệu demo.
+3. Lọc tin tức, nhân vật, thương hiệu chưa rõ quyền, sản phẩm số, biến thể trùng và ngách rủi ro. So ứng viên sát nhau theo bằng chứng sẵn có, chỉ xếp mức *đáng nghiên cứu thêm*, không công bố xác suất winning. Giữ quan sát lặp theo thời gian khi điều khoản cho phép, tránh một ngày viral làm kết luận.
+4. Mở phiên private mới và chạy qua giao diện. Ghi nguồn, ngày, khu vực và lý do loại/giữ. Nếu chỉ có dữ liệu chủ đề chung hoặc không có tín hiệu về sản phẩm vật lý, báo chưa đạt. Một công cụ trả phí nếu có dùng về sau chỉ là đối chiếu tùy chọn, không phải cửa vào sản phẩm.
 
-**Đạt khi:** từ app không có đầu vào keyword, có ít nhất ba nhóm sản phẩm vật lý khác nhau ở US lấy từ phản hồi thật, có nguồn và kỳ dữ liệu; mỗi nhóm có lý do giữ, loại hoặc chưa đủ dữ liệu. Nếu lần chạy không đủ ba nhóm, vẫn báo kết quả và nguyên nhân, chưa đánh dấu đạt. Kết quả mốc 1 là **ứng viên**, chưa phải đề xuất nên mua hàng.
+**Đạt khi:** không nhập keyword/CSV, không dùng FastMoss hay một thuê bao săn sản phẩm khác mà vẫn có ít nhất ba nhóm sản phẩm vật lý khác nhau ở US từ phản hồi thật, có thể kiểm từng nguồn. Thiếu một nguồn đối chiếu bán hàng phải ghi rõ. Đây là tiêu chuẩn sinh ứng viên, không phải chứng minh có giao dịch.
 
 ## 2. Chọn một ứng viên đáng kiểm mẫu
 
