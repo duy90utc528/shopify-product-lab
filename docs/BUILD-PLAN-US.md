@@ -15,6 +15,8 @@
 | Kiểm tra độ bền và khả năng demo | [Google Trends](https://developers.google.com/search/docs/monitor-debug/trends-start), [YouTube Data API](https://developers.google.com/youtube/data/reference/rest/v3/videos/list) theo quyền và quota | Quan tâm tìm kiếm và nội dung/video công khai; không đo doanh số hay lãi của đối thủ. Không lấy số view làm số đơn. |
 | Đơn thực | Nguồn giao dịch đã cấp quyền hoặc đơn Shopify của chính người bán (mốc 4+) | Đơn/giao/hoàn trong phạm vi nguồn. Nếu thiếu, ghi chưa có bằng chứng giao dịch; không ước ra GMV đối thủ. |
 
+**Kiểm tra nguồn thật, 13/12/2026:** RSS US của Google Trends trả 10 chủ đề trong lượt đọc. Không mục nào đủ rõ để trở thành ứng viên hàng vật lý. Giữ RSS như tín hiệu phụ; không dùng nó làm nguồn danh mục mặc định và không tính lượt đọc này là nghiệm thu Radar. Bước tiếp theo là kiểm quyền và độ phủ của một API danh mục US trực tiếp, rồi chạy theo ngành hàng thay vì chờ một keyword xuất hiện trong tin nóng.
+
 **Thứ tự triển khai và kiểm tra:**
 
 1. Kiểm tra đường đọc chính thức cho từng nguồn. Ưu tiên RSS và API trực tiếp thay vì mua gói trung gian. Nếu nguồn miễn phí cần khóa, tài khoản kỹ thuật hoặc xét duyệt, ghi rõ yêu cầu; không đánh đồng miễn thuê bao với không cần quyền. Chỉ bật nguồn sau khi kiểm được phép dùng cho trường hợp này.
