@@ -42,13 +42,17 @@
   <details id="op-measurement"><summary>Ghi kết quả thử mẫu</summary>
   <div class="op-grid"><label>Kết quả đo<input data-field="observed" type="number" step="0.01" min="0" inputmode="decimal"></label>
   <label>Ngày kiểm mẫu<input data-field="resultDate" type="date"></label></div>
-  <label>Đã quan sát gì? Ghi điều kiện thật<textarea data-field="observedNote" maxlength="490" rows="3"></textarea></label></details>
+  <label>Đã quan sát gì? Ghi điều kiện thật<textarea data-field="observedNote" maxlength="490" rows="3"></textarea></label>
+  <label><input type="checkbox" id="op-bind-measurement"> Tôi đã thử đúng nguồn, SKU, cấu hình và điều kiện nêu trong hồ sơ này.</label></details>
+  <p id="op-tested-scope" class="op-muted" aria-live="polite"></p>
  </section>
  <section class="op-card" aria-labelledby="op-cost"><p class="op-kicker">04 / ĐẾN TAY KHÁCH</p><h2 id="op-cost">Lãi trên một đơn trong kịch bản xấu</h2>
   <p class="op-muted">USD, mỗi đơn một sản phẩm. Để trống nếu chưa biết; nhập 0 chỉ khi chi phí đó thật sự bằng 0. Không mặc định rằng báo giá là tồn kho hay cam kết giao.</p>
   <div class="op-grid">
-   <label>Nguồn báo giá / biến thể<input data-field="quoteLabel" maxlength="160" placeholder="Tên nguồn, màu/kích thước, hình thức giao"></label>
+   <label>Tên nguồn / nhà cung cấp (giữ nguyên khi chỉ cập nhật giá)<input data-field="quoteLabel" maxlength="160" placeholder="Tên nguồn, màu/kích thước, hình thức giao"></label>
    <label>Link báo giá công khai nếu có<input data-field="quoteUrl" type="url" maxlength="350" placeholder="https://…"></label>
+   <label>SKU hoặc mã biến thể ở nhà cung cấp<input data-field="supplierSku" maxlength="90" placeholder="Mã biến thể thực, không lấy tên listing"></label>
+   <label>Cấu hình đúng mẫu (kích cỡ, số lượng, vật liệu)<input data-field="variantSpec" maxlength="220" placeholder="Ví dụ: 1 thanh, ngoàm 1 mm, cửa 35 mm"></label>
    <label>Ngày xác nhận báo giá<input data-field="quoteDate" type="date"></label>
    <label>Số ngày giao (kịch bản chậm)<input data-field="days" type="number" min="1" step="1" inputmode="numeric"></label>
    <label>Giới hạn ngày giao<input data-field="maxDays" type="number" min="1" step="1" inputmode="numeric"></label>

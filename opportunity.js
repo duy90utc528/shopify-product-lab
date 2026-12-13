@@ -2,19 +2,21 @@
 'use strict';
 const Core=globalThis.OpportunityCore,$=id=>document.getElementById(id),form=$('op-form');
 const fields=new Map([...form.querySelectorAll('[data-field]')].map(el=>[el.dataset.field,el]));
-const previous=['metric','unit','protocol','planDate','target','direction'];
+const testedFields=['observed','observedNote','resultDate'],confirmMeasure=$('op-bind-measurement');
 const labels={research:'Cần nghiên cứu',sample:'Kiểm mẫu / hoàn thiện',organic:'Có thể thử organic nhỏ',stop:'Dừng hoặc sửa giả thuyết'};
 const items={
  problem:'Ghi khách nào và việc họ đang vướng.',pain:'Đọc một nguồn gốc và ghi rõ vướng mắc trực tiếp; giữ các tín hiệu chưa đọc ở mục thô.',
  alternative:'Đối chiếu một giải pháp đang có: nguồn, ngày và điểm chưa đáp ứng.',hypothesis:'Viết lý do để khách đổi sang sản phẩm của mình.',
  plan:'Chốt trước cách thử mẫu, ngưỡng và ngày chốt.',quote:'Xác nhận báo giá đến tay cho đúng biến thể và ngày giao ước tính.',
  staleQuote:'Lấy lại báo giá, bản hiện tại quá 30 ngày.',economics:'Điền giá và đủ chi phí biến đổi cho một đơn.',
- deliveryTarget:'Đặt giới hạn số ngày giao.',sample:'Thử mẫu, nhập kết quả, ngày và quan sát thật.',
+ deliveryTarget:'Đặt giới hạn số ngày giao.',sample:'Thử mẫu, nhập kết quả, ngày và quan sát thật.',sampleScope:'Kết quả cũ không xác nhận đúng SKU, cấu hình hoặc tiêu chí đang xét. Kiểm và ghi lại kết quả tương ứng.',
  counter:'Có bằng chứng ngược: xử lý hoặc dừng trước khi thử organic.',paused:'Anh đã tạm dừng hồ sơ.',
  failedSample:'Kết quả mẫu không đạt ngưỡng đã chốt.',loss:'Lãi đóng góp bằng 0 hoặc âm theo báo giá hiện tại.',
  late:'Giao dự kiến chậm hơn giới hạn.',margin:'Biên lãi dự kiến thấp hơn mục tiêu.'
 };
 const notices={
+ measurement_confirmation_required:'Xác nhận đã thử đúng cấu hình trước khi lưu số đo mới.',
+ measurement_scope_required:'Cần tên nguồn, mã biến thể, cấu hình, giả thuyết, tiêu chí, số đo và ngày thử hợp lệ.',
  invalid_case:'Thiếu tên hoặc hồ sơ không đúng định dạng.',invalid_text:'Ghi chú quá dài hoặc có dữ liệu nhạy cảm. Bỏ email, số điện thoại và thông tin đăng nhập.',
  invalid_link:'Dùng link HTTPS công khai, bỏ tham số theo dõi, phần sau dấu # và thông tin đăng nhập.',
  invalid_date:'Kiểm tra ngày: không ở tương lai và kết quả mẫu không trước ngày chốt cách thử.',
@@ -51,6 +53,9 @@ function renderDecision(d){
  $('op-money').textContent=d.economics?'Dự kiến '+money.format(d.economics.netUsd)+' / đơn · '+dec.format(d.economics.marginPercent)+'%':'';
  $('op-next').replaceChildren(...[...new Set([...d.stop,...d.reviewBar,...d.next])].map(k=>el('li',items[k]??k)));
  $('op-advice').textContent=d.notes.map(k=>items[k]).join(' ');
+ const test=d.tested;
+ $('op-tested-scope').textContent=test?(test.matches?'Mẫu dùng cho đánh giá: ':'Mẫu cũ không dùng cho đánh giá: ')+[test.supplier,test.sku,test.variant,test.date].join(' · '):'';
+
 }
 function inputFor(key,label,type,value,max){
  const wrap=el('label',label);
@@ -91,7 +96,7 @@ function values(){
  return data;
 }
 function fill(record){
- current=record;dirty=false;version++;
+ current=record;dirty=false;version++;confirmMeasure.checked=false;
  const data=record.data;
  for(const [key,node] of fields)node.value=data[key]??'';
  $('op-measurement').open=data.observed!==null;
@@ -100,14 +105,14 @@ function fill(record){
  $('op-history').replaceChildren(...(recent.length?recent.map(x=>{
   const line=labels[x.assessment.state]??'Chưa rõ';
   const reasons=[...x.assessment.stop,...x.assessment.reviewBar,...x.assessment.next,...x.assessment.notes].slice(0,2);
-  return el('li','Bản '+x.revision+' · '+x.updatedAt.slice(0,10)+' · '+line+(reasons.length?' · '+reasons.map(k=>items[k]).join(' '):''));
+  return el('li','Bản '+x.revision+' · '+x.updatedAt.slice(0,10)+' · '+line+(reasons.length?' · '+reasons.map(k=>items[k]).join(' '):'')+(x.assessment.tested?' · Mẫu '+x.assessment.tested.sku+' · '+x.assessment.tested.observed+' '+x.assessment.tested.unit:''));
  }):[el('li','Chưa có bản đã lưu.')]));
  form.hidden=false;$('op-empty').hidden=true;
- renderDecision(record.assessment??Core.review(data,today()));renderList();
+ renderDecision(record.assessment??Core.review(data,today(),record.sampleBasis));renderList();
 }
 function changed(){
  dirty=true;version++;status('Có thay đổi chưa lưu.');
- try{const d=values();if(!d.title)d.title='Bản đang sửa';renderDecision(Core.review(Core.profile(d,today()),today()));}catch{renderDecision(Core.review(Core.defaults(),today()));}
+ try{const d=values();if(!d.title)d.title='Bản đang sửa';const clean=Core.profile(d,today());renderDecision(Core.review(clean,today(),confirmMeasure.checked?Core.bindMeasurement(clean):current?.sampleBasis));}catch{renderDecision(Core.review(Core.defaults(),today()));}
 }
 function allowed(){return !busy&&(!dirty||window.confirm('Bỏ các thay đổi chưa lưu ở hồ sơ này?'));}
 function lock(value){busy=value;form.inert=value;form.setAttribute('aria-busy',String(value));$('op-new').disabled=value;}
@@ -154,10 +159,15 @@ $('op-observation-add').addEventListener('click',()=>{
  addObservation();changed();
 });
 form.addEventListener('input',e=>{
- if(previous.includes(e.target.dataset.field)&&fields.get('observed').value!==''){
-  for(const k of ['observed','observedNote','resultDate'])fields.get(k).value='';
-  changed();status('Tiêu chí đã đổi. Kết quả thử cũ được bỏ khỏi bản đang sửa; bản đã lưu chưa bị thay.');
- }else changed();
+ const field=e.target.dataset.field;
+ if(Core.scopeKeys.includes(field)&&fields.get('observed').value!==''){
+  confirmMeasure.checked=false;
+  for(const k of testedFields)fields.get(k).value='';
+  changed();status('Nguồn, cấu hình hoặc tiêu chí đã đổi. Mẫu cũ được giữ trong lịch sử, không dùng để đánh giá bản đang sửa.');
+ }else{
+  if(testedFields.includes(field))confirmMeasure.checked=false;
+  changed();
+ }
 });
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
 $('op-reload').addEventListener('click',()=>{if(current?.revision)open(current.id);});
@@ -167,7 +177,7 @@ form.addEventListener('submit',async e=>{
  const {id,revision}=current, savedHistory=current.history??[];
  const ticket=version;lock(true);
  try{
-  const saved=await req('/'+id,'PUT',{revision,data});
+  const saved=await req('/'+id,'PUT',{revision,data,recordMeasurement:confirmMeasure.checked});
   if(ticket!==version)return;
   fill({...saved,history:[{revision:saved.revision,updatedAt:saved.updatedAt,assessment:saved.assessment},...savedHistory].slice(0,12)});
   status('Đã lưu bản '+saved.revision+' · '+labels[saved.assessment.state]+'.');
@@ -178,10 +188,11 @@ form.addEventListener('submit',async e=>{
 $('op-export').addEventListener('click',()=>{
  if(!current)return;
  let data;try{data=Core.profile(values(),today());}catch(err){status(notices[err.message]??'Chưa xuất được.');return;}
- const a=Core.review(data,today());
+ const a=Core.review(data,today(),confirmMeasure.checked?Core.bindMeasurement(data):current.sampleBasis);
  const documentData={date:today(),market:'US',state:labels[a.state],revision:dirty||!current.revision?null:current.revision,
   title:data.title,segment:data.segment,problem:data.problem,alternative:data.alternative,gap:data.gap,hypothesis:data.hypothesis,
   test:{metric:data.metric,unit:data.unit,direction:data.direction,target:data.target,protocol:data.protocol,observed:data.observed,resultDate:data.resultDate},
+  testedScope:a.tested,
   next:[...new Set([...a.stop,...a.reviewBar,...a.next,...a.notes])].map(k=>items[k]),economics:a.economics,
   sourceReferences:data.observations.map(o=>({kind:o.kind,date:o.date,url:o.url})),statusNote:data.pauseNote,
   note:'Tóm tắt công việc nội bộ, không xác nhận sức mua hoặc tự phát hành.'};

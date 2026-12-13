@@ -22,3 +22,7 @@ Mục tiêu là chuyển phát hiện từ Radar thành một hồ sơ có thể
 
 - API kiểm quyền, origin, phiên bản xung đột, lịch sử chỉ có ghi thành công và giới hạn lưu. Logic kiểm dữ liệu thiếu, URL trùng, điều kiện dừng, chi phí 0, báo giá cũ và phản chứng.
 - Kiểm giao diện từ Radar sang hồ sơ, lưu/mở lại, chỉnh ngưỡng và kiểm lịch sử. Có thể dùng dữ liệu minh họa trong QA, nhưng không coi đó là báo giá, mẫu hay doanh số thật; không seed vào D1 production.
+
+### Điều kiện khớp mẫu và biến thể
+
+Khi ghi kết quả mới, người dùng xác nhận đã thử đúng nhà cung cấp, mã biến thể, cấu hình và điều kiện thử. Server lưu phạm vi gắn với số đo: nguồn + SKU + thông số cấu hình, giả thuyết, chỉ số, đơn vị, quy trình, ngày chốt và ngưỡng. Nếu thay nguồn, mã, đóng gói/kích cỡ hoặc thay điều muốn chứng minh, kết quả cũ không tính vào trạng thái organic. App giữ mẫu đã xác nhận và lý do trong lịch sử; bản mới cần phép đo phù hợp. Chỉ đổi giá hoặc cập nhật ngày báo giá trên cùng cấu hình không bắt buộc thử lại mẫu, nhưng biên lãi và thời gian giao được tính lại. Dữ liệu cũ chưa có phạm vi vẫn đọc được song không chứng minh đủ điều kiện. Không cần migration mới hay chuyển dữ liệu; hồ sơ do người dùng xác nhận, không có xác minh bên ngoài.

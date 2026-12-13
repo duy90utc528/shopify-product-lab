@@ -1,8 +1,8 @@
 /* Shared by the opportunity workbench and its authenticated API. */
 ((root)=>{
 'use strict';
-const DAY=86400000, version='opportunity-v1';
-const limits={title:100,segment:180,problem:600,keyword:80,hypothesis:650,alternative:220,gap:460,quoteLabel:160,
+const DAY=86400000, version='opportunity-v1',logicVersion='opportunity-scope-v2';
+const limits={title:100,segment:180,problem:600,keyword:80,hypothesis:650,alternative:220,gap:460,quoteLabel:160,supplierSku:90,variantSpec:220,
  metric:140,unit:40,protocol:600,observedNote:490,pauseNote:360};
 const amounts=['price','landed','fees','returns','handling'];
 const numbers=[...amounts,'days','maxDays','margin','target','observed'];
@@ -77,7 +77,22 @@ function profile(raw,today=new Date().toISOString().slice(0,10)){
  if(result.resultDate&&result.planDate&&day(result.resultDate)<day(result.planDate))throw Error('invalid_date');
  return result;
 }
-function review(c,today=new Date().toISOString().slice(0,10)){
+const scopeKeys=['quoteLabel','supplierSku','variantSpec','hypothesis','metric','unit','protocol','planDate','target','direction'];
+function scope(c){
+ if(!scopeKeys.every(k=>typeof c[k]==='string'?!!c[k].trim():Number.isFinite(c[k])))return null;
+ return scopeKeys.map(k=>typeof c[k]==='string'?c[k].trim().replace(/\s+/g,' '):c[k]);
+}
+function bindMeasurement(c){
+ const offer=scope(c);
+ if(!offer||!Number.isFinite(c.observed)||!c.resultDate||!c.observedNote||!(day(c.resultDate)>=day(c.planDate)))return null;
+ return {scope:offer,observed:c.observed,unit:c.unit,date:c.resultDate,note:c.observedNote};
+}
+function measurementMatches(c,basis){
+ const candidate=bindMeasurement(c);
+ return !!candidate&&!!basis&&JSON.stringify(basis.scope)===JSON.stringify(candidate.scope)&&
+  basis.observed===candidate.observed&&basis.date===candidate.date&&basis.note===candidate.note;
+}
+function review(c,today=new Date().toISOString().slice(0,10),sampleBasis=null){
  const next=[],notes=[];
  const pain=c.observations.some(o=>o.kind==='pain');
  const counter=c.observations.some(o=>o.kind==='counter');
@@ -88,7 +103,7 @@ function review(c,today=new Date().toISOString().slice(0,10)){
  const plan=!!(c.metric&&c.unit&&c.protocol&&c.planDate&&c.target!==null);
  if(!plan)next.push('plan');
  const researchGaps=next.length;
- const quote=!!(c.quoteLabel&&c.quoteDate&&c.landed>0&&c.days!==null);
+ const quote=!!(c.quoteLabel&&c.supplierSku&&c.variantSpec&&c.quoteDate&&c.landed>0&&c.days!==null);
  const stale=quote&&day(today)-day(c.quoteDate)>30*DAY;
  if(!quote||stale)next.push(stale?'staleQuote':'quote');
  let economics=null;
@@ -99,8 +114,8 @@ function review(c,today=new Date().toISOString().slice(0,10)){
  }
  if(!economics||c.margin===null)next.push('economics');
  if(c.maxDays===null)next.push('deliveryTarget');
- const measurement=plan&&c.observed!==null&&!!c.resultDate&&!!c.observedNote;
- if(!measurement)next.push('sample');
+ const measurement=measurementMatches(c,sampleBasis);
+ if(!measurement)next.push(sampleBasis||c.observed!==null?'sampleScope':'sample');
  const passed=measurement?(c.direction==='atMost'?c.observed<=c.target:c.observed>=c.target):null;
  if(counter)notes.push('counter');
  const stop=[];
@@ -111,8 +126,11 @@ function review(c,today=new Date().toISOString().slice(0,10)){
  if(quote&&!stale&&c.maxDays!==null&&c.days>c.maxDays)reviewBar.push('late');
  if(quote&&!stale&&economics&&c.margin!==null&&economics.marginPercent+1e-9<c.margin)reviewBar.push('margin');
  const state=stop.length?'stop':researchGaps?'research':next.length||reviewBar.length||counter?'sample':'organic';
- return {version,state,next,notes,stop,reviewBar,economics,passed};
+ const tested=sampleBasis?{supplier:sampleBasis.scope[0],sku:sampleBasis.scope[1],variant:sampleBasis.scope[2],
+  claim:sampleBasis.scope[3],metric:sampleBasis.scope[4],unit:sampleBasis.unit,date:sampleBasis.date,observed:sampleBasis.observed,
+  target:sampleBasis.scope[8],direction:sampleBasis.scope[9],matches:measurement}:null;
+ return {version:logicVersion,state,next,notes,stop,reviewBar,economics,passed,tested};
 }
-const api={version,defaults,kinds,profile,review,reference,limits,numbers};
+const api={version,defaults,kinds,profile,review,reference,limits,numbers,scopeKeys,bindMeasurement,measurementMatches};
 if(typeof module!=='undefined')module.exports=api;else root.OpportunityCore=api;
 })(globalThis);
