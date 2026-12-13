@@ -108,7 +108,7 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
     const dfs = allowed && printable(env.DATAFORSEO_LOGIN, 3, 254) && !env.DATAFORSEO_LOGIN.includes(':') &&
       printable(env.DATAFORSEO_PASSWORD, 8, 256);
     return {
-      google_trending: !!env?.DB, google_planner: allowed && plannerReady(env),
+      discussion_history: !!env?.DB, google_trending: !!env?.DB, google_planner: allowed && plannerReady(env),
       dataforseo: dfs, dataforseo_ideas: dfs,
       fastmoss_radar: allowed && printable(env.FASTMOSS_API_KEY, 12, 512),
       ebay_browse: allowed && printable(env.EBAY_CLIENT_ID, 12, 256) && !/[:]|-SBX-/i.test(env.EBAY_CLIENT_ID) &&
@@ -372,7 +372,7 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
     for(const t of a)if(b.has(t))common++;
     return common/(a.size+b.size-common)>=0.85;
   }
-  async function collectCommunitySample(db,now){
+  async function collectCommunitySample(db,now,queryTerm=null){
     const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),18000);
     let upstreamPause=false,failedCode='provider_unavailable';
     async function pause(seconds){
@@ -381,10 +381,10 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
         .bind(now+seconds*1000,socialPolicy.bucket).run();
       upstreamPause=true;
     }
-    async function readSource(site){
+    async function readSource(site,range){
       // Safe filter: ID, title, creation/activity, quota and backoff only.
-      const params=new URLSearchParams({site,q:'storage',sort:'activity',order:'desc',pagesize:'25',
-        filter:'!-.GhD2Ejv)pR*PJtQT179usL'});
+      const search=range?{title:queryTerm,sort:'creation',fromdate:String(range.from/1000),todate:String(range.to/1000-1)}:{q:'storage',sort:'activity'};
+      const params=new URLSearchParams({site,...search,order:'desc',pagesize:'25',filter:'!-.GhD2Ejv)pR*PJtQT179usL'});
       const r=await fetch('https://api.stackexchange.com/2.3/search/advanced?'+params,{
         method:'GET',headers:{accept:'application/json'},signal:ac.signal,redirect:'error',credentials:'omit',cache:'no-store'});
       if(!r.ok){
@@ -408,26 +408,30 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
     }
     try{
       const records=[],coverage=[];
-      for(const {site,name} of socialSources){
-        if(upstreamPause||ac.signal.aborted){coverage.push({site,name,status:'skipped',received:0,sampled:0,limitReached:false});continue;}
+      const today=Math.floor(now/sampleDay)*sampleDay;
+      const ranges=queryTerm?[{id:'prior',from:today-180*sampleDay,to:today-90*sampleDay},{id:'recent',from:today-90*sampleDay,to:today}]:[null];
+      for(const range of ranges)for(const {site,name} of socialSources){
+        const scope=range?{window:range.id}:{};
+        if(upstreamPause||ac.signal.aborted){coverage.push({site,name,...scope,status:'skipped',received:0,sampled:0,limitReached:false});continue;}
         let items;
-        try{items=await readSource(site);}
+        try{items=await readSource(site,range);}
         catch(e){
           failedCode=ac.signal.aborted?'provider_timeout':e instanceof ProviderError?e.message:'provider_unavailable';
-          coverage.push({site,name,status:'unavailable',received:0,sampled:0,limitReached:false});continue;
+          coverage.push({site,name,...scope,status:'unavailable',received:0,sampled:0,limitReached:false});continue;
         }
         const seen=new Set();
         for(const q of items){
           const {question_id:id,title,creation_date:created,last_activity_date:active}=q;
           if(!Number.isSafeInteger(id)||id<1||seen.has(id)||!text(title)||!title.trim()||title.length>300||
-            !Number.isSafeInteger(created)||created<1200000000||!Number.isSafeInteger(active)||active<created||active>Math.floor(now/1000))continue;
+            !Number.isSafeInteger(created)||created<1200000000||!Number.isSafeInteger(active)||active<created||active>Math.floor(now/1000)||
+            (range&&(created*1000<range.from||created*1000>=range.to)))continue;
           seen.add(id);
-          records.push({site,id,created,title});
+          records.push({site,id,created,title,...scope});
         }
-        coverage.push({site,name,status:'ok',received:items.length,sampled:seen.size,limitReached:items.length===25});
+        coverage.push({site,name,...scope,status:'ok',received:items.length,sampled:seen.size,limitReached:items.length===25});
       }
       if(!coverage.some(x=>x.status==='ok'))fail(failedCode);
-      return {records,coverage};
+      return {records,coverage,ranges};
     }finally{clearTimeout(timer);}
   }
   // These are signals from the title, not attestations about who wrote it.
@@ -451,15 +455,43 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
     if(!tags.length)tags.push('unverified');
     return {promotion:'none_observed',tags};
   }
+  const normalizeDiscussion=title=>title.toLowerCase()
+    .replace(/&(?:#0*39|#x0*27|apos|rsquo);|[’']/g,' ')
+    .replace(/&(?:#(?:x[a-f0-9]+|[0-9]+)|[a-z]+);/g,' ')
+    .replace(/[^a-z0-9]+/g,' ').trim();
+  async function discussionHistory(db,now,keyword){
+    const {records,coverage,ranges}=await collectCommunitySample(db,now,keyword);
+    const term=normalizeDiscussion(keyword),unique=[];
+    const periodCounts={prior:{observed:0,firsthand:0,shopping:0,maintenance:0,unverified:0,excluded:0,duplicates:0},
+      recent:{observed:0,firsthand:0,shopping:0,maintenance:0,unverified:0,excluded:0,duplicates:0}};
+    for(const {site,id,title,created,window} of records.sort((a,b)=>a.created-b.created||a.site.localeCompare(b.site)||a.id-b.id)){
+      const count=periodCounts[window],phrase=normalizeDiscussion(title),cue=evidenceCues(phrase);
+      if(sensitive(title)||/[<>]/.test(title)||!(' '+phrase+' ').includes(' '+term+' ')||cue.promotion!=='none_observed'){count.excluded++;continue;}
+      if(unique.some(u=>nearDuplicate(u.phrase,phrase)||(u.id===id&&u.site===site))){count.duplicates++;continue;}
+      const tags=cue.tags;
+      const maintenance=tags.some(x=>x==='repair'||x==='sparePart');
+      if(maintenance)count.maintenance++;
+      else if(tags.includes('unverified'))count.unverified++;
+      else {
+        if(tags.includes('experienceCue'))count.firsthand++;
+        if(tags.includes('purchaseCue'))count.shopping++;
+      }
+      count.observed++;
+      unique.push({site,id,created,window,phrase,tags});
+    }
+    const date=t=>new Date(t).toISOString().slice(0,10);
+    return {kind:'discussion_equal_windows',market:null,keyword,runAt:new Date(now).toISOString(),
+      state:coverage.some(c=>c.status!=='ok')?'partial':coverage.some(c=>c.limitReached)?'capped':'available_pages',
+      windows:ranges.map(range=>({id:range.id,start:date(range.from),end:date(range.to-sampleDay),
+        ...periodCounts[range.id],coverage:coverage.filter(c=>c.window===range.id).map(({site,status,sampled,received,limitReached})=>({site,status,sampled,received,limitReached})),
+        links:unique.filter(x=>x.window===range.id).reverse().slice(0,4).map(x=>({site:x.site,id:String(x.id),date:date(x.created*1000),tags:x.tags}))}))};
+  }
   const evidenceEmpty=()=>({experienceCue:0,purchaseCue:0,sparePart:0,repair:0,unverified:0});
   function analyzeCommunitySample({records,coverage},now){
     const observations=[],excluded={unsafe:0,promotion:0,promotionReview:0,unmatched:0};
     for(const {site,id,created,title} of records){
       if(sensitive(title)||/[<>]/.test(title)){excluded.unsafe++;continue;}
-      const phrase=title.toLowerCase()
-        .replace(/&(?:#0*39|#x0*27|apos|rsquo);|[’']/g,' ')
-        .replace(/&(?:#(?:x[a-f0-9]+|[0-9]+)|[a-z]+);/g,' ')
-        .replace(/[^a-z0-9]+/g,' ').trim();
+      const phrase=normalizeDiscussion(title);
       const {promotion,tags}=evidenceCues(phrase);
       if(promotion!=='none_observed'){excluded[promotion==='explicit'?'promotion':'promotionReview']++;continue;}
       const groups=themes.filter(t=>t.fits(phrase));
@@ -891,23 +923,26 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
       return json(capabilities(request, env));
     }
     const radar=path==='/api/research/radar', catalog=path==='/api/research/catalog', listings=path==='/api/research/category-listings', community=path==='/api/research/community-issues';
-    if (!radar&&!catalog&&!listings&&!community&&path !== '/api/research/query') return error(404, 'not_found');
+    const history=path==='/api/research/discussion-history';
+    if (!radar&&!catalog&&!listings&&!community&&!history&&path !== '/api/research/query') return error(404, 'not_found');
     if (request.method !== 'POST') return unsupported('POST');
     if (request.headers.get('origin') !== url.origin) return error(403, 'origin_rejected');
     if (url.search) return error(400, 'invalid_query');
     const body = await readJson(request, 1024);
     if (body instanceof Response) return body;
     const scan=(catalog||listings||community)&&object(body)&&Object.keys(body).length===1&&body.scope==='home_storage';
-    const q = catalog||listings||community?(scan?{provider:community?'lifehacks_community':catalog?'google_taxonomy':'ebay_browse',scan:true}:null):radar?parseRadar(body):parseQuery(body);
+    const phrase=history&&object(body)&&Object.keys(body).length===1&&typeof body.keyword==='string'?body.keyword.trim().toLowerCase().replace(/ +/g,' '):'';
+    const q = history?(/^[a-z][a-z0-9 -]{2,47}$/.test(phrase)&&phrase.split(' ').length<=7&&!sensitive(phrase)?{provider:'discussion_history',keyword:phrase}:null):catalog||listings||community?(scan?{provider:community?'lifehacks_community':catalog?'google_taxonomy':'ebay_browse',scan:true}:null):radar?parseRadar(body):parseQuery(body);
     if (!q) return error(400, 'invalid_query');
     if (catalog||community ? !env?.DB : !capabilities(request, env)[q.provider]) return error(503, 'provider_not_configured');
-    const policy = community?socialPolicy:catalog?taxonomyPolicy:radar?radarPolicy:providers[q.provider];
+    const policy = community||history?socialPolicy:catalog?taxonomyPolicy:radar?radarPolicy:providers[q.provider];
     if (policy.paid && q.acknowledgePaid !== true) return error(422, 'paid_confirmation_required');
     const now = Date.now();
     if (!await reserve(env.DB, policy, now)) return error(429, 'rate_limited');
     try {
       if(catalog)return json(await readTaxonomy(now));
       if(community)return json(await communityIssues(env.DB,now));
+      if(history)return json(await discussionHistory(env.DB,now,q.keyword));
       if(q.provider==='google_trending'||q.provider==='google_planner'){
         const result=await directGoogle(q,env,now);
         const proof=JSON.stringify(result);

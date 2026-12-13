@@ -191,3 +191,50 @@ test('market reference accepts exact retailer pages only; never treats browse/se
  for(const bad of ['https://www.walmart.com/search?q=case','https://www.target.com/c/clothing','https://www.walmart.com/ip/123456?variant=3','https://www.ebay.com/itm/123456789','https://www.walmart.com.attacker.example/ip/1677673146','http://www.walmart.com/ip/1677673146'])
   assert.equal(retailReference(bad),null);
 });
+
+test('discussion history samples equal UTC creation windows, separates title cues, and never claims geography',async t=>{
+ const DB=localD1(),worker=createWorker(null,{}),calls=[];
+ t.after(()=>DB.close());
+ const now=Date.parse('2026-12-13T16:00:00Z');
+ t.mock.method(Date,'now',()=>now);
+ t.mock.method(globalThis,'fetch',async(url)=>{
+  const u=new URL(url),p=u.searchParams,site=p.get('site');
+  calls.push(u);
+  const start=Number(p.get('fromdate')),created=start+10,last=start+20;
+  const recent=start===Date.parse('2026-09-14')/1000;
+  const make=(id,title,creation_date=created)=>({question_id:id,title,creation_date,last_activity_date:last,body:'not returned',owner:'not returned'});
+  return Response.json({items:site==='diy'?(recent?[make(3,'How to fix a towel rack?'),make(4,'Towel rack my affiliate link'),make(5,'Towel rack outside window',start-1)]:[]):
+   [make(recent?6:1,'My towel rack keeps falling every day'),make(recent?7:2,recent?'Where can I buy a towel rack?':'Where to put towel rack?')],quota_remaining:200});
+ });
+ async function req(body,owner=true){return worker.fetch(new Request(origin+'/api/research/discussion-history',{method:'POST',headers:{origin,
+  'content-type':'application/json',...(owner?{'oai-authenticated-user-id':'owner'}:{})},body:JSON.stringify(body)}),{DB});}
+ assert.equal((await req({keyword:'towel rack'},false)).status,401);
+ assert.equal((await req({keyword:'towel rack',geo:'US'})).status,400);
+ assert.equal(calls.length,0);
+ const verified=await req({keyword:'towel rack'});assert.equal(verified.status,200);
+ const d=await verified.json();
+ assert.equal(calls.length,4);
+ assert.ok(calls.every(x=>x.hostname==='api.stackexchange.com'&&x.searchParams.get('sort')==='creation'&&x.searchParams.get('title')==='towel rack'));
+ for(const u of calls)assert.equal(Number(u.searchParams.get('todate'))-Number(u.searchParams.get('fromdate'))+1,90*86400);
+ assert.equal(d.market,null);assert.equal(d.state,'available_pages');
+ assert.deepEqual(d.windows.map(x=>[x.start,x.end,x.observed,x.firsthand,x.shopping,x.maintenance,x.unverified,x.excluded,x.duplicates]),[
+  ['2026-06-16','2026-09-13',2,1,0,0,1,0,0],
+  ['2026-09-14','2026-12-12',2,0,1,1,0,1,1]
+ ]);
+ assert.doesNotMatch(JSON.stringify(d),/not returned|every day|affiliate link/);
+ assert.equal((await req({keyword:'towel rack'})).status,429);
+});
+
+test('time windows share the original Radar limit and preserve incomplete coverage',async t=>{
+ const DB=localD1(),worker=createWorker(null,{});t.after(()=>DB.close());
+ const calls=[];t.mock.method(globalThis,'fetch',async(url)=>{calls.push(url);return Response.json({items:[],backoff:91,quota_remaining:100});});
+ async function req(path,data){
+  return worker.fetch(new Request(origin+'/api/research/'+path,{method:'POST',headers:{origin,'content-type':'application/json','oai-authenticated-user-id':'owner'},body:JSON.stringify(data)}),{DB});
+ }
+ const r=await req('discussion-history',{keyword:'closet storage'});assert.equal(r.status,200);
+ const d=await r.json();
+ assert.equal(d.state,'partial');
+ assert.deepEqual(d.windows.flatMap(w=>w.coverage.map(x=>x.status)),['ok','skipped','skipped','skipped']);
+ assert.equal((await req('community-issues',{scope:'home_storage'})).status,429);
+ assert.equal(calls.length,1);
+});

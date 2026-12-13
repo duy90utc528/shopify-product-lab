@@ -43,9 +43,71 @@ function reset(){
  if(q)url.searchParams.set('q',q);
  $('demand-trends-link').href=url.href;
 }
+const hTerm=$('discussion-history-term'),hGo=$('discussion-history-go'),hOut=$('discussion-history-result');
+const termHints={
+ 'cable storage pouch organizer':'store cables','cable storage organizer':'store cables',
+ 'hanging closet shelf organizer':'closet storage','small closet organizer':'closet storage',
+ 'small bathroom towel rack':'towel rack','small bathroom towel organizer':'towel rack'
+};
+let historyRev=0,historyActive=null;
+function clearHistory(){
+ historyRev++;historyActive?.abort();historyActive=null;hOut.replaceChildren();hGo.disabled=false;
+}
+const historyHosts={lifehacks:['Lifehacks','https://lifehacks.stackexchange.com/questions/'],
+ diy:['Home Improvement','https://diy.stackexchange.com/questions/']};
+function historyNode(tag,text){
+ const el=document.createElement(tag);el.textContent=text;return el;
+}
+function showHistory(d,k){
+ if(d?.kind!=='discussion_equal_windows'||d.market!==null||d.keyword!==k||!Array.isArray(d.windows)||d.windows.length!==2||
+    !['available_pages','partial','capped'].includes(d.state))throw Error('Không xác minh được báo cáo.');
+ const note=historyNode('p',d.state==='partial'?'Một phần nguồn không đọc được. Không so sánh hai kỳ.':
+   d.state==='capped'?'Có nguồn chạm giới hạn một trang. Các số dưới đây chỉ là số thấy trong mẫu.':
+   'Đã đọc một trang trên mỗi nguồn và mỗi kỳ. Số thấp hoặc bằng 0 không chứng minh rằng vấn đề không tồn tại.');
+ hOut.replaceChildren(note);
+ for(const w of d.windows){
+  const article=document.createElement('article');
+  article.append(historyNode('strong',w.start+' đến '+w.end+' (UTC)'),
+    historyNode('p',w.observed+' câu trong mẫu sau lọc · '+w.firsthand+' dấu hiệu vướng mắc · '+w.shopping+
+      ' dấu hiệu hỏi mua · '+w.maintenance+' sửa/linh kiện · '+w.unverified+' chưa rõ. Một câu có thể mang nhiều nhãn.'));
+  const details=historyNode('p',w.coverage.map(x=>(historyHosts[x.site]?.[0]??'Nguồn')+
+   ': '+(x.status==='ok'?x.received+' câu được trả'+(x.limitReached?' (chạm giới hạn)':''):'không có phản hồi')).join(' · '));
+  details.className='quiet';article.append(details);
+  const ul=document.createElement('ul');
+  for(const link of w.links){
+   if(!Object.hasOwn(historyHosts,link.site)||!/^\d{1,14}$/.test(link.id))continue;
+   const li=document.createElement('li'),a=historyNode('a',historyHosts[link.site][0]+' · '+link.date);
+   a.href=historyHosts[link.site][1]+link.id;a.rel='noopener noreferrer';a.target='_blank';li.append(a);ul.append(li);
+  }
+  if(ul.childElementCount)article.append(ul);hOut.append(article);
+ }
+}
+hTerm.addEventListener('input',clearHistory);
+hGo.addEventListener('click',async()=>{
+ const k=clean(hTerm.value);
+ if(!/^[a-z][a-z0-9 -]{2,47}$/.test(k)||k.split(' ').length>7||!term(k)){
+  hOut.replaceChildren(historyNode('p','Nhập cụm từ tiếng Anh ngắn. Không nhập thông tin nhận dạng.'));return;
+ }
+ const current=++historyRev,c=new AbortController();historyActive=c;hGo.disabled=true;
+ hOut.replaceChildren(historyNode('p','Đang đọc hai kỳ 90 ngày…'));
+ const timer=setTimeout(()=>c.abort(),23000);
+ try{
+  const r=await fetch('./api/research/discussion-history',{method:'POST',credentials:'same-origin',cache:'no-store',signal:c.signal,
+    headers:{'content-type':'application/json'},body:JSON.stringify({keyword:k})});
+  const d=await r.json();
+  if(current!==historyRev)return;
+  if(!r.ok)throw Error(d.error==='rate_limited'?'Hạn mức dùng chung với Radar: chờ ít nhất một phút rồi thử lại.':
+    d.error==='provider_quota'?'Nguồn đã giới hạn lượt đọc. Không tự thử lại.':'Nguồn chưa trả dữ liệu.');
+  showHistory(d,k);
+ }catch(e){
+  if(current===historyRev)hOut.replaceChildren(historyNode('p',e.name==='AbortError'?'Đã hết thời gian chờ; chưa có kết quả.':e.message));
+ }finally{clearTimeout(timer);if(current===historyRev){hGo.disabled=false;historyActive=null;}}
+});
 root.OneLabDemand={select(row){
  const panel=$('demand-crosscheck');
  input.value=row.seed;
+ hTerm.value=Object.hasOwn(termHints,row.seed)?termHints[row.seed]:'';
+ clearHistory();
  $('demand-context').textContent=row.name+' · '+row.count+' gợi ý thô trong mẫu. Có thể thử cụm từ khác; số gợi ý vẫn thuộc chủ đề gốc.';
  for(const id of ['demand-trends','demand-planner','demand-start','demand-end'])$(id).value='';
  $('demand-web').checked=false;$('demand-us').checked=false;

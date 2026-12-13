@@ -45,6 +45,14 @@
    <div class="tools"><button class="primary" id="demand-direct" type="button">Đọc trực tiếp từ Google Mỹ</button></div>
    <p>Đọc bảng Trending Now công khai và, nếu đã cấp quyền cho OneLab, số liệu lịch sử từ Google Ads. Hai nguồn không thay thế biểu đồ Trends theo từ khóa.</p>
    <div id="demand-direct-result" role="status" aria-live="polite"></div>
+   <section aria-labelledby="discussion-history-title">
+    <h3 id="discussion-history-title">Lịch sử vấn đề trên diễn đàn</h3>
+    <p>Đối chiếu hai kỳ 90 ngày đã qua, tính theo ngày đăng. Không cần tài khoản. Đây không phải số lượt tìm, dữ liệu riêng của Mỹ hay số đơn.</p>
+    <label for="discussion-history-term">Cụm mô tả vấn đề (nên dùng 2–4 từ tiếng Anh)</label>
+    <input id="discussion-history-term" type="text" maxlength="48" autocomplete="off" placeholder="Ví dụ: towel rack">
+    <button id="discussion-history-go" class="soft" type="button">Đọc hai kỳ từ diễn đàn</button>
+    <div id="discussion-history-result" role="status" aria-live="polite"></div>
+   </section>
    <h3>Đối chiếu bằng tệp nếu cần</h3>
    <div class="disc-fields">
     <div><h3>Google Trends</h3><p>Chọn United States, Web Search, Search term và 12 tháng. Tải CSV Interest over time tiếng Anh.</p>

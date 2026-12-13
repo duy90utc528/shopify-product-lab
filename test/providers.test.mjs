@@ -14,7 +14,7 @@ const demo = {
   KEYWORDTOOL_API_KEY: 'mock-keywordtool-test-only', YOUTUBE_API_KEY: 'mock-youtube-key-test-only',
   GSC_SITE_URL: 'sc-domain:example.com', GSC_ACCESS_TOKEN: 'mock-oauth-test-only-1234'
 };
-const flags = enabled => ({ fastmoss_radar: false, ebay_browse: false, google_planner:false,google_trending:true, ...Object.fromEntries(['dataforseo', 'dataforseo_ideas', 'keywordtool', 'youtube', 'gsc']
+const flags = enabled => ({ fastmoss_radar: false, ebay_browse: false, google_planner:false,google_trending:true,discussion_history:true, ...Object.fromEntries(['dataforseo', 'dataforseo_ideas', 'keywordtool', 'youtube', 'gsc']
   .map(key => [key, enabled])) });
 const answer = (data, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { 'Content-Type': 'application/json' }
