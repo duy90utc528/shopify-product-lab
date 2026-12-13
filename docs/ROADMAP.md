@@ -1,5 +1,7 @@
 # Từ Product Lab đến cửa hàng một sản phẩm
 
+**Thứ tự triển khai hiện tại và trạng thái:** xem [kế hoạch triển khai US](BUILD-PLAN-US.md). Tài liệu này là quy trình vận hành sau khi đã có ứng viên.
+
 Product Lab là bàn điều hành của người bán, không phải storefront hay hệ thống thanh toán. Shopify tiếp tục là nơi khách xem sản phẩm, đặt hàng, thanh toán và nhận thông báo. Nhà cung cấp/đơn vị giao hàng vẫn xử lý hàng thật. Không dùng dữ liệu demo làm căn cứ ra quyết định.
 
 ## Cách biết quy trình đã chạy được
