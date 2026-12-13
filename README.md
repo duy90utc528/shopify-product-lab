@@ -4,7 +4,7 @@ Bàn điều hành tiếng Việt để chọn, kiểm chứng và vận hành *
 
 ## V4: phát hiện ứng viên trước khi vào Keyword Lab
 
-Có hai đường vào: nhập một ngách, hoặc mở **Market Radar** để xem bảng mới niêm yết/bán nhiều của FastMoss từ TikTok Shop Mỹ nếu đã có quyền nguồn. Không cần nhập keyword trước khi mở Radar. Các dòng chỉ để tham khảo, không tính vào điểm hoặc doanh số Shopify. Xem [đối chiếu ứng dụng và điều kiện bật Radar](docs/PRODUCT-RESEARCH-BENCHMARK.md).
+Bấm **Tìm nhóm sản phẩm** trong Market Radar để đọc nhóm sắp xếp nhà cửa từ Google Merchant taxonomy, không cần keyword hoặc khóa. Đây là phân loại, không phải dữ liệu bán. Đối chiếu eBay Mỹ là một nút riêng chỉ mở khi được cấp quyền. FastMoss vẫn là nguồn bổ sung, không phải điều kiện dùng app. Xem [thiết kế và tiến độ](docs/ARCHITECTURE-AND-DELIVERY.md).
 
 Mở **Tìm sản phẩm từ một ngách**, nhập ngách hoặc vấn đề (ví dụ `pet hair on sofa`) và xem kế hoạch. Một lượt có thể hỏi Google US qua DataForSEO và Amazon US qua KeywordTool.io. Mỗi nguồn gọi đúng một lần sau xác nhận; không tự gọi lại, tự chạy quảng cáo hay thay nguồn thất bại bằng dữ liệu giả. Nguồn không cấu hình được tắt mặc định.
 
@@ -12,7 +12,7 @@ Bộ sàng lọc tách cụm chỉ vấn đề, câu hỏi, thương hiệu và 
 
 Hồ sơ **craft US** dùng vài gợi ý đã quan sát trên Google US qua giao diện Keyword.io, không có volume hoặc đơn bán. Có thể thử sàng lọc và chuyển keyword của một ứng viên sang Marketing Lab mà không dùng khóa hay chi phí. Hồ sơ đó không phải một đợt tra cứu API hoặc bằng chứng sản phẩm thắng.
 
-Bản này ở nhánh review riêng; chưa bật nguồn API thật hay đưa lên shop. Đọc [logic đánh giá](docs/DISCOVERY-EVIDENCE.md) và [phạm vi eBay](docs/EBAY-MARKETPLACE.md). Để thử luồng trên máy: chạy preview, sau đó dùng `python3 scripts/qa-product-discovery.py --chromium /path/to/chromium`. Kiểm thử thay phản hồi bên ngoài bằng dữ liệu mô phỏng và không gọi API tính phí.
+Bản này ở nhánh review riêng; đã kiểm thử gọi nguồn Google taxonomy thật trên preview cục bộ, chưa bật eBay production hay đưa lên shop. Đọc [logic đánh giá](docs/DISCOVERY-EVIDENCE.md) và [phạm vi eBay](docs/EBAY-MARKETPLACE.md). Để thử luồng trên máy: chạy preview, sau đó dùng `python3 scripts/qa-product-discovery.py --chromium /path/to/chromium`. Kiểm thử thay phản hồi bên ngoài bằng dữ liệu mô phỏng và không gọi API tính phí.
 
 ## V3: hai công cụ mới, một luồng dữ liệu
 
@@ -69,3 +69,7 @@ Bộ kiểm thử dùng dữ liệu tổng hợp, không cần cửa hàng thậ
 Chạy `node scripts/preview-worker.mjs 4173` từ thư mục này, rồi mở `http://127.0.0.1:4173/`. Cần Node 22 có `node:sqlite` (khuyến nghị Node 22 LTS bản mới hoặc Node 24). Bản xem thử chỉ mở trên loopback, dùng danh tính giả và SQLite **trong bộ nhớ**, mất khi dừng. Không dùng dữ liệu thật trong chế độ xem thử. Mã xem thử và danh tính giả không được đưa vào Worker hosted.
 
 Bản hosted chạy bằng Worker ES module và D1. Trình dựng `node scripts/build-worker.mjs` chỉ nhận manifest Sites của workspace riêng tư cùng binding `DB`, kiểm tra cú pháp và đóng gói danh sách tài sản cố định. Không lưu ID của Site, thông tin đăng nhập, tệp xuất đơn hay dữ liệu thật vào Git.
+
+## Thiết kế và mốc phát hành
+
+[Xem ranh giới frontend/backend, kế hoạch nghiệm thu và lộ trình thương mại](docs/ARCHITECTURE-AND-DELIVERY.md). Private pilot ưu tiên tự tìm ứng viên ở Mỹ. Màn quét loại hàng từ Google Merchant taxonomy không yêu cầu khóa và không đo nhu cầu; bước đối chiếu tin eBay cần quyền production. Chưa gọi một danh mục là kết quả bán.

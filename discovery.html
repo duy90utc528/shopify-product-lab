@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>Product Discovery · OneLab</title>
 <link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./discovery.css">
-<script defer src="./core.js"></script><script defer src="./discovery-engine.js"></script><script defer src="./discovery.js"></script><script defer src="./radar.js"></script>
+<script defer src="./core.js"></script><script defer src="./discovery-engine.js"></script><script defer src="./discovery.js"></script><script defer src="./radar.js"></script><script defer src="./catalog-radar.js"></script>
 </head><body>
 <main id="content" class="discovery">
  <header class="disc-head">
@@ -10,8 +10,22 @@
   <h1>Tìm từ ngách đến sản phẩm</h1>
   <p>Nhập một vấn đề hoặc ngách. OneLab tìm cụm truy vấn liên quan, gom thành ứng viên sản phẩm và cho biết cần kiểm chứng gì tiếp.</p>
  </header>
- <section class="card disc-radar" aria-labelledby="radar-title">
-  <header><p class="eyebrow">MARKET RADAR</p><h2 id="radar-title">Khám phá khi chưa có ý tưởng</h2>
+ <section class="card disc-radar" aria-labelledby="catalog-title">
+  <header><p class="eyebrow">BƯỚC ĐẦU · KHÔNG CẦN KEYWORD</p><h2 id="catalog-title">Quét nhóm sản phẩm: sắp xếp nhà cửa</h2>
+  <p>Bắt đầu với nhóm vật dụng nhỏ, rồi đối chiếu mặt hàng đang chào bán tại Mỹ. Danh mục không phải bằng chứng đang bán chạy.</p></header>
+  <div class="tools"><button id="catalog-go" class="primary" type="button">Tìm nhóm sản phẩm</button>
+   <a href="https://www.ebay.com/b/Home-Organization-Supplies/43502/bn_2311028" target="_blank" rel="noopener noreferrer">Mở danh mục eBay Mỹ</a></div>
+  <p id="catalog-status" role="status" aria-live="polite">Không cần mua gói hoặc kết nối Shopify để quét danh mục Google.</p>
+  <div id="catalog-results" class="disc-fields" hidden></div>
+  <details><summary>Đối chiếu tin đang bán trên eBay</summary>
+   <p id="category-status" role="status" aria-live="polite">Đang kiểm tra quyền eBay Browse…</p>
+   <button id="category-go" class="soft" type="button" disabled>Đọc tin mới đăng · eBay Mỹ</button>
+   <div id="category-results" hidden></div>
+  </details>
+ </section>
+ <details class="card disc-radar" aria-labelledby="radar-title">
+  <summary id="radar-title">FastMoss · nguồn bổ sung tùy chọn</summary>
+  <header><p class="eyebrow">MARKET RADAR</p><h2>Đối chiếu bảng FastMoss</h2>
   <p>Tách sản phẩm mới niêm yết khỏi sản phẩm đang bán nhiều. Dữ liệu từ FastMoss, không phải đơn Shopify của bạn.</p></header>
   <div id="radar-status" role="status" aria-live="polite">Đang kiểm tra kết nối nguồn…</div>
   <form id="radar-form">
@@ -23,7 +37,7 @@
    <div class="tools"><button class="soft" type="submit" id="radar-go" disabled>Lấy bảng FastMoss</button><a href="https://developers.fastmoss.com/api/overview" target="_blank" rel="noopener noreferrer">Tài liệu và hạn mức nguồn</a></div>
   </form>
   <div id="radar-result" hidden></div>
- </section>
+ </details>
  <section class="card disc-start">
   <div><h2>1. Từ khóa gốc</h2><p>Không cần biết trước tên sản phẩm. Bắt đầu bằng cách khách mô tả nhu cầu.</p>
    <label for="seed">Ngách hoặc vấn đề bằng tiếng Anh</label>

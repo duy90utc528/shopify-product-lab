@@ -10,6 +10,17 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
     gsc:              { bucket: 'gsc', paid: false, daily: 30, interval: 3000 }
   };
   const radarPolicy={bucket:'fastmoss_radar',paid:true,daily:10,interval:6000};
+  const taxonomyPolicy={bucket:'google_taxonomy',paid:false,daily:24,interval:3000};
+  const taxonomyURL='https://www.google.com/basepages/producttype/taxonomy-with-ids.en-US.txt';
+  const homeRoot='Home & Garden > Household Supplies > Storage & Organization > ';
+  const homeTypes={
+    '8058':['Household Drawer Organizer Inserts','Khay chia ngăn kéo','drawer organizer insert'],
+    '3561':['Household Storage Bags','Túi đựng đồ','household storage bag'],
+    '6986':['Household Storage Caddies','Giỏ xách đựng đồ','household storage caddy'],
+    '5631':['Household Storage Containers','Hộp đựng đồ','household storage container'],
+    '5559':['Clothing & Closet Storage > Shoe Racks & Organizers','Kệ và bộ xếp giày','shoe rack organizer'],
+    '5707':['Storage Hooks & Racks > Utility Hooks','Móc treo đa dụng','utility storage hook']
+  };
   // Keyword Tool v2 OpenAPI extensions: x-kt-search-types, x-kt-languages-by-provider.
   const platforms = {
     google:  ['en',    ['suggestions', 'related', 'questions', 'prepositions']],
@@ -74,7 +85,8 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
     // Both statements are constants. No user-provided identifier enters SQL.
     const insert = policy.bucket === 'ebay_browse' ?
       'INSERT INTO ebay_research_limits ' : policy.bucket === 'fastmoss_radar' ?
-      'INSERT INTO fastmoss_radar_limits ' : 'INSERT INTO research_limits ';
+      'INSERT INTO fastmoss_radar_limits ' : policy.bucket === 'google_taxonomy' ?
+      'INSERT INTO taxonomy_scan_limits ' : 'INSERT INTO research_limits ';
     const result = await db.prepare(
       insert + '(bucket, utc_day, attempts, last_run_ms) VALUES (?, ?, 1, ?) ' +
       'ON CONFLICT(bucket) DO UPDATE SET utc_day=excluded.utc_day, last_run_ms=excluded.last_run_ms, ' +
@@ -171,7 +183,7 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
     }
     if (provider === 'ebay_browse') {
       const params = new URLSearchParams({
-        q: keyword, limit: '30', filter: 'conditionIds:{1000},deliveryCountry:US,itemLocationCountry:US'
+        ...(q.scan ? { category_ids: '43502', sort: 'newlyListed' } : { q: keyword }), limit: '30', filter: 'conditionIds:{1000},deliveryCountry:US,itemLocationCountry:US'
       });
       return { url: 'https://api.ebay.com/buy/browse/v1/item_summary/search?' + params,
         method: 'GET', headers: { 'x-ebay-c-marketplace-id': 'EBAY_US', 'accept-language': 'en-US' } };
@@ -241,6 +253,54 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
       if (!done) reader.cancel().catch(() => {});
       reader.releaseLock();
     }
+  }
+  // Public taxonomy is a classification of product types, not a feed of
+  // consumer demand or marketplace inventory. Only project the chosen slice.
+  let taxonomyCache=null;
+  async function readTaxonomy(now) {
+    if (taxonomyCache && now>=taxonomyCache.read && now-taxonomyCache.read<15*60000) return taxonomyCache.report;
+    const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),12000);
+    try {
+      const res=await fetch(taxonomyURL,{method:'GET',redirect:'error',credentials:'omit',signal:controller.signal,
+        headers:{accept:'text/plain'},cache:'no-store'});
+      if (!res.ok) statusError(res.status,'google_taxonomy',null);
+      requireData(res.status===200&&res.body&&/^text\/plain(?:;|$)/i.test(res.headers.get('content-type')??''));
+      const reader=res.body.getReader(),decoder=new TextDecoder('utf-8',{fatal:true});
+      let raw='',size=0,done=false;
+      try {
+        while(true){
+          const next=await reader.read();
+          if(next.done){done=true;break;}
+          size+=next.value.byteLength;
+          requireData(size<=1024*1024);
+          raw+=decoder.decode(next.value,{stream:true});
+        }
+        raw+=decoder.decode();
+      } finally {
+        if(!done)reader.cancel().catch(()=>{});
+        reader.releaseLock();
+      }
+      const lines=raw.split(/\r?\n/);
+      const version=/^# Google_Product_Taxonomy_Version: (\d{4}-\d{2}-\d{2}) *$/.exec(lines[0]?.trim())?.[1];
+      requireData(version&&Number.isFinite(Date.parse(version))&&new Date(version).toISOString().slice(0,10)===version&&
+        Date.parse(version)<=now&&lines.length>=2);
+      const matches=new Map();
+      for(const line of lines){
+        const m=/^(\d+) - ([^\x00-\x1f]{1,240})$/.exec(line);
+        if(!m||!Object.hasOwn(homeTypes,m[1]))continue;
+        requireData(!matches.has(m[1])&&m[2]===homeRoot+homeTypes[m[1]][0]);
+        matches.set(m[1],{id:m[1],name:homeTypes[m[1]][1],seed:homeTypes[m[1]][2],path:m[2]});
+      }
+      requireData(matches.size>0);
+      const report={provider:'google_taxonomy',kind:'category_only',locale:'en-US',market:'US',scope:'home_storage',
+        version,runAt:new Date(now).toISOString(),source:taxonomyURL,rows:[...matches.values()]};
+      taxonomyCache={read:now,report};
+      return report;
+    } catch(err){
+      if(controller.signal.aborted||err?.name==='AbortError')fail('provider_timeout');
+      if(err instanceof ProviderError)throw err;
+      fail('provider_unavailable');
+    } finally {clearTimeout(timer);}
   }
   function statusError(status, provider, data) {
     const code = data?.error?.code;
@@ -517,22 +577,25 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
       if (request.method !== 'GET') return unsupported('GET');
       return json(capabilities(request, env));
     }
-    const radar=path==='/api/research/radar';
-    if (!radar&&path !== '/api/research/query') return error(404, 'not_found');
+    const radar=path==='/api/research/radar', catalog=path==='/api/research/catalog', listings=path==='/api/research/category-listings';
+    if (!radar&&!catalog&&!listings&&path !== '/api/research/query') return error(404, 'not_found');
     if (request.method !== 'POST') return unsupported('POST');
     if (request.headers.get('origin') !== url.origin) return error(403, 'origin_rejected');
     if (url.search) return error(400, 'invalid_query');
     const body = await readJson(request, 1024);
     if (body instanceof Response) return body;
-    const q = radar?parseRadar(body):parseQuery(body);
+    const scan=(catalog||listings)&&object(body)&&Object.keys(body).length===1&&body.scope==='home_storage';
+    const q = catalog||listings?(scan?{provider:catalog?'google_taxonomy':'ebay_browse',scan:true}:null):radar?parseRadar(body):parseQuery(body);
     if (!q) return error(400, 'invalid_query');
-    if (!capabilities(request, env)[q.provider]) return error(503, 'provider_not_configured');
-    const policy = radar?radarPolicy:providers[q.provider];
+    if (catalog ? !env?.DB : !capabilities(request, env)[q.provider]) return error(503, 'provider_not_configured');
+    const policy = catalog?taxonomyPolicy:radar?radarPolicy:providers[q.provider];
     if (policy.paid && q.acknowledgePaid !== true) return error(422, 'paid_confirmation_required');
     const now = Date.now();
     if (!await reserve(env.DB, policy, now)) return error(429, 'rate_limited');
     try {
+      if(catalog)return json(await readTaxonomy(now));
       const normalized = await query(env, q, now);
+      if(listings)Object.assign(normalized,{scope:'home_storage',kind:'active_listings',market:'US',sort:'newlyListed'});
       const report = { provider: q.provider, keyword: q.keyword, runAt: new Date(now).toISOString(), ...normalized };
       // Discard any provider echo of a configured credential, even in a permitted field.
       const serialized = JSON.stringify(report);

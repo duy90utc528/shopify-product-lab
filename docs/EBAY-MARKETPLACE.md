@@ -35,3 +35,7 @@ Kết quả có `provider`, `keyword`, `runAt`, `expiresAt`, `limits` và `rows`
 - Nếu gặp lỗi xác thực, kiểm tra quyền production và cấu hình khóa; không dán token hoặc nội dung phản hồi thô vào chat. Khi chưa có cơ sở dữ liệu, cấu hình hoặc quyền, không có kết quả thay thế giả lập.
 
 Kiểm thử: `node --test test/ebay-browse.test.mjs`. Dùng HTTP giả lập và SQLite trong bộ nhớ, không cần khóa thật. Chưa kiểm chứng quyền production, dữ liệu hàng hóa thực, mức sử dụng API hay kết nối mạng từ Site.
+
+### Quét theo danh mục mà không có keyword
+
+`POST /api/research/category-listings` nhận đúng `{"scope":"home_storage"}`, yêu cầu cùng quyền như trên. Đọc tối đa 30 tin từ danh mục **Home Organization Supplies (43502)** theo `sort=newlyListed`, trả tối đa 12 tin đủ tiêu chí đã có. Không có `q`. Cùng quota eBay; nút riêng, không gọi tự động và không dựa vào FastMoss. Chưa nghiệm thu production.

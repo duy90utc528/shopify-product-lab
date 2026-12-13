@@ -28,6 +28,7 @@ with sync_playwright() as p:
             'rows':[{'id':'1732296548196717129','title':'Beginner needlepoint bag charm kit','units':17,'gmv':219.5,'price':16.24}]})
     page.route('**/api/research/radar',radar)
     page.reload()
+    page.locator('#radar-title').click()
     expect(page.locator('#radar-status')).to_contain_text('đã cấu hình')
     expect(page.locator('#seed')).to_have_value('')
     expect(page.locator('#radar-go')).to_be_disabled()
