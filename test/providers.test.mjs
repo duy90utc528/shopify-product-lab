@@ -14,7 +14,7 @@ const demo = {
   KEYWORDTOOL_API_KEY: 'mock-keywordtool-test-only', YOUTUBE_API_KEY: 'mock-youtube-key-test-only',
   GSC_SITE_URL: 'sc-domain:example.com', GSC_ACCESS_TOKEN: 'mock-oauth-test-only-1234'
 };
-const flags = enabled => ({ fastmoss_radar: false, ebay_browse: false, ...Object.fromEntries(['dataforseo', 'dataforseo_ideas', 'keywordtool', 'youtube', 'gsc']
+const flags = enabled => ({ fastmoss_radar: false, ebay_browse: false, google_planner:false,google_trending:true, ...Object.fromEntries(['dataforseo', 'dataforseo_ideas', 'keywordtool', 'youtube', 'gsc']
   .map(key => [key, enabled])) });
 const answer = (data, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { 'Content-Type': 'application/json' }
@@ -43,7 +43,7 @@ function setup(t, upstream, config = {}) {
   let now = Date.parse('2026-03-10T06:59:01Z'); // March 9 in LA, just after DST.
   t.mock.method(Date, 'now', () => now);
   t.mock.method(globalThis, 'fetch', async (url, init) => {
-    sent.push({ url: new URL(url), ...init, body: init.body && JSON.parse(init.body) });
+    sent.push({ url: new URL(url), ...init, body: init.body && (/^[{[]/.test(String(init.body))?JSON.parse(init.body):new URLSearchParams(init.body)) });
     if (!upstream) throw Error('Unexpected call');
     return upstream(sent.length);
   });
@@ -273,4 +273,63 @@ test('provider failures, timeouts, echoes and partial reports never leak secrets
     advance(6000);
   }
   assert.equal(sent.length, cases.length);
+});
+
+const plannerConfig={
+ GOOGLE_ADS_CUSTOMER_ID:'4200001111',GOOGLE_ADS_LOGIN_CUSTOMER_ID:'4200002222',
+ GOOGLE_ADS_DEVELOPER_TOKEN:'fake-developer-token-for-tests-only',
+ GOOGLE_ADS_CLIENT_ID:'demo-oauth-client-123.apps.googleusercontent.com',
+ GOOGLE_ADS_CLIENT_SECRET:'fake-oauth-client-secret-only',GOOGLE_ADS_REFRESH_TOKEN:'fake-refresh-token-only-12345'
+};
+test('native Planner reads only historical Google Search in the US; handles variants, explicit zero and missing months',async t=>{
+ const oauth='test-bearer-token-do-not-export';
+ const {request,sent}=setup(t,n=>n===1?answer({token_type:'Bearer',access_token:oauth}):answer({
+  results:[{text:'travel water bottle',closeVariants:[keywords],keywordMetrics:{avgMonthlySearches:'40',
+   monthlySearchVolumes:[{year:'2026',month:'FEBRUARY',monthlySearches:'0'},{year:'2026',month:'JANUARY'}]}}]
+ }),plannerConfig);
+ const capabilities=await request();assert.equal(capabilities.body.google_planner,true);
+ assert.equal((await request(seed('google_planner'),{headers:{'oai-authenticated-user-email':'other@example.invalid'}})).status,503);
+ assert.equal(sent.length,0);
+ const r=await request(seed('google_planner'));
+ assert.equal(r.status,200);
+ assert.deepEqual(r.body,{kind:'google_ads_historical',market:'US',network:'GOOGLE_SEARCH',language:'en',keyword:keywords,
+   runAt:'2026-03-10T06:59:01.000Z',status:'reported',match:'close_variant',averageMonthly:40,
+   months:[{month:'2026-01',searches:null},{month:'2026-02',searches:0}]});
+ for(const secret of [oauth,...Object.values(plannerConfig)])assert.ok(!JSON.stringify(r.body).includes(secret));
+ assert.equal(sent[0].url.href,'https://oauth2.googleapis.com/token');
+ assert.equal(sent[0].body.get('grant_type'),'refresh_token');
+ assert.equal(sent[1].url.href,'https://googleads.googleapis.com/v26/customers/4200001111:generateKeywordHistoricalMetrics');
+ assert.deepEqual(sent[1].body,{keywords:[keywords],geoTargetConstants:['geoTargetConstants/2840'],language:'languageConstants/1000',keywordPlanNetwork:'GOOGLE_SEARCH'});
+ assert.equal(sent[1].headers['developer-token'],plannerConfig.GOOGLE_ADS_DEVELOPER_TOKEN);
+ assert.equal(sent[1].redirect,'error');
+ assert.equal((await request(seed('google_planner'))).status,429);
+});
+test('native Planner without credentials cannot make an upstream request',async t=>{
+ const no=setup(t);assert.equal((await no.request(seed('google_planner'))).status,503);assert.equal(no.sent.length,0);
+});
+test('native Planner does not retry, echo OAuth provider errors, or perform campaign calls',async t=>{
+ const {request,sent}=setup(t,()=>answer({error_description:'secret-echo-from-Google'},400),plannerConfig);
+ assert.deepEqual(await request(seed('google_planner')),{status:502,body:{error:'provider_auth_failed'}});
+ assert.equal(sent.length,1);
+});
+test('US Trending Now RSS uses one public endpoint and reports absence without implying zero or extending to historical Trends',async t=>{
+ const rss='<rss version="2.0"><channel><title>Trending Now</title>'+
+  '<item><title>Travel bottle</title><pubDate>Tue, 10 Mar 2026 06:50:00 GMT</pubDate></item>'+
+  '<item><title>Some unrelated topic</title><pubDate>Tue, 10 Mar 2026 05:50:00 GMT</pubDate></item></channel></rss>';
+ const {request,sent,advance}=setup(t,()=>new Response(rss,{headers:{'content-type':'application/rss+xml; charset=UTF-8'}}));
+ const r=await request(seed('google_trending'));
+ assert.equal(r.status,200);assert.equal(r.body.status,'exact_title_match');assert.equal(r.body.topicsChecked,2);
+ assert.equal(sent[0].url.href,'https://trends.google.com/trending/rss?geo=US');
+ assert.equal(sent[0].credentials,'omit');
+ advance(11000);
+ const none=(await request({provider:'google_trending',keyword:'small closet shelf'})).body;
+ assert.equal(none.status,'not_in_snapshot');
+ assert.equal(sent.length,1);assert.equal(Object.hasOwn(none,'volume'),false);
+});
+test('malformed/unsafe top-trends feed fails explicitly',async t=>{
+ const rss='<!DOCTYPE rss [<!ENTITY unsafe SYSTEM "https://forbidden.invalid">]><rss><channel></channel></rss>';
+ const {request,sent,advance}=setup(t,()=>new Response(rss,{headers:{'content-type':'text/xml'}}));
+ advance(16*60000); // expire the valid snapshot held by this test isolate
+ assert.deepEqual(await request(seed('google_trending')),{status:502,body:{error:'provider_invalid_response'}});
+ assert.equal(sent.length,1);
 });

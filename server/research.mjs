@@ -7,7 +7,9 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
     keywordtool:      { bucket: 'keywordtool', paid: true, daily: 10, interval: 6000 },
     youtube:          { bucket: 'youtube', paid: false, daily: 20, interval: 3000 },
     ebay_browse:      { bucket: 'ebay_browse', paid: false, daily: 20, interval: 3000 },
-    gsc:              { bucket: 'gsc', paid: false, daily: 30, interval: 3000 }
+    gsc:              { bucket: 'gsc', paid: false, daily: 30, interval: 3000 },
+    google_planner:   { bucket: 'google_planner', paid: false, daily: 20, interval: 10000 },
+    google_trending:  { bucket: 'google_trending', paid: false, daily: 20, interval: 10000 }
   };
   const radarPolicy={bucket:'fastmoss_radar',paid:true,daily:10,interval:6000};
   const socialPolicy={bucket:'lifehacks_community',paid:false,daily:10,interval:60000};
@@ -89,6 +91,14 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
         !url.search && !url.hash && !url.port && url.href === value;
     } catch { return false; }
   }
+  function plannerReady(env){
+    return /^[0-9]{10}$/.test(env.GOOGLE_ADS_CUSTOMER_ID??'')&&
+      (!env.GOOGLE_ADS_LOGIN_CUSTOMER_ID||/^[0-9]{10}$/.test(env.GOOGLE_ADS_LOGIN_CUSTOMER_ID))&&
+      printable(env.GOOGLE_ADS_DEVELOPER_TOKEN,12,256)&&
+      typeof env.GOOGLE_ADS_CLIENT_ID==='string'&&
+      /^[a-zA-Z0-9_-]{12,180}\.apps\.googleusercontent\.com$/.test(env.GOOGLE_ADS_CLIENT_ID)&&
+      printable(env.GOOGLE_ADS_CLIENT_SECRET,12,256)&&printable(env.GOOGLE_ADS_REFRESH_TOKEN,16,4096);
+  }
   function capabilities(request, env) {
     // api() already checked that the gateway injected the authenticated user ID.
     // The private Site audience AND this second owner pin protect shared plan credits.
@@ -98,6 +108,7 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
     const dfs = allowed && printable(env.DATAFORSEO_LOGIN, 3, 254) && !env.DATAFORSEO_LOGIN.includes(':') &&
       printable(env.DATAFORSEO_PASSWORD, 8, 256);
     return {
+      google_trending: !!env?.DB, google_planner: allowed && plannerReady(env),
       dataforseo: dfs, dataforseo_ideas: dfs,
       fastmoss_radar: allowed && printable(env.FASTMOSS_API_KEY, 12, 512),
       ebay_browse: allowed && printable(env.EBAY_CLIENT_ID, 12, 256) && !/[:]|-SBX-/i.test(env.EBAY_CLIENT_ID) &&
@@ -132,7 +143,8 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
       'INSERT INTO ebay_research_limits ' : policy.bucket === 'fastmoss_radar' ?
       'INSERT INTO fastmoss_radar_limits ' : policy.bucket === 'google_taxonomy' ?
       'INSERT INTO taxonomy_scan_limits ' : policy.bucket === 'lifehacks_community' ?
-      'INSERT INTO community_scan_limits ' : 'INSERT INTO research_limits ';
+      'INSERT INTO community_scan_limits ' : ['google_trending','google_planner'].includes(policy.bucket) ?
+      'INSERT INTO google_demand_limits ' : 'INSERT INTO research_limits ';
     const result = await db.prepare(
       insert + '(bucket, utc_day, attempts, last_run_ms) VALUES (?, ?, 1, ?) ' +
       'ON CONFLICT(bucket) DO UPDATE SET utc_day=excluded.utc_day, last_run_ms=excluded.last_run_ms, ' +
@@ -599,6 +611,106 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
     };
   }
 
+  const monthEnums=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+  const normTerm=s=>String(s??'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  const integerField=x=>value(text(x)&&/^\d{1,13}$/.test(x)?Number(x):x,1e12,true);
+  async function directPlanner(env,keyword,now,signal){
+    // No account listing, campaign mutations, forecasts, or upload. No token goes to the browser.
+    const common={signal,redirect:'error',credentials:'omit',cache:'no-store'};
+    const auth=await fetch('https://oauth2.googleapis.com/token',{...common,method:'POST',
+      headers:{'content-type':'application/x-www-form-urlencoded',accept:'application/json'},
+      body:new URLSearchParams({grant_type:'refresh_token',client_id:env.GOOGLE_ADS_CLIENT_ID,
+        client_secret:env.GOOGLE_ADS_CLIENT_SECRET,refresh_token:env.GOOGLE_ADS_REFRESH_TOKEN}).toString()});
+    if(auth.status!==200){
+      if(auth.body)await auth.body.cancel().catch(()=>{});
+      if([400,401,403].includes(auth.status))fail('provider_auth_failed');
+      statusError(auth.status,'google_planner',null);
+    }
+    const {data:credential}=await payload(auth,'google_planner');
+    if(credential?.token_type?.toLowerCase()!=='bearer'||!printable(credential?.access_token,16,8192))fail('provider_auth_failed');
+    const headers={accept:'application/json','content-type':'application/json','developer-token':env.GOOGLE_ADS_DEVELOPER_TOKEN,
+      authorization:'Bearer '+credential.access_token};
+    if(env.GOOGLE_ADS_LOGIN_CUSTOMER_ID)headers['login-customer-id']=env.GOOGLE_ADS_LOGIN_CUSTOMER_ID;
+    const response=await fetch('https://googleads.googleapis.com/v26/customers/'+env.GOOGLE_ADS_CUSTOMER_ID+':generateKeywordHistoricalMetrics',
+       {...common,method:'POST',headers,body:JSON.stringify({keywords:[keyword],geoTargetConstants:['geoTargetConstants/2840'],
+       language:'languageConstants/1000',keywordPlanNetwork:'GOOGLE_SEARCH'})});
+    if(response.status!==200){
+      if(response.body)await response.body.cancel().catch(()=>{});
+      statusError(response.status,'google_planner',null);
+    }
+    const {data}=await payload(response,'google_planner');
+    requireData(object(data)&&!data.error&&(data.results==null||Array.isArray(data.results)&&data.results.length<=1&&data.results.every(object)));
+    const entry=data.results?.[0];
+    if(entry?.closeVariants!=null)requireData(Array.isArray(entry.closeVariants)&&entry.closeVariants.length<=25&&entry.closeVariants.every(v=>text(v)&&v.length<=100));
+    const expected=normTerm(keyword);
+    const match=!!entry&&(normTerm(entry.text)===expected||(entry.closeVariants??[]).some(v=>normTerm(v)===expected));
+    const metrics=match?entry.keywordMetrics:null;
+    const raw=metrics?.monthlySearchVolumes??[];
+    requireData(Array.isArray(raw)&&raw.length<=24);
+    const months=new Map(),current=new Date(now).toISOString().slice(0,7);
+    for(const row of raw){
+      requireData(object(row));
+      const m=monthEnums.indexOf(row.month)+1,y=typeof row.year==='string'&&/^\d{4}$/.test(row.year)?Number(row.year):row.year;
+      requireData(Number.isInteger(y)&&y>=2000&&y<=2100&&m>0);
+      const month=y+'-'+String(m).padStart(2,'0');
+      requireData(month<=current&&!months.has(month));
+      months.set(month,integerField(row.monthlySearches));
+    }
+    const avg=integerField(metrics?.avgMonthlySearches);
+    const summary={kind:'google_ads_historical',market:'US',network:'GOOGLE_SEARCH',language:'en',keyword,
+      runAt:new Date(now).toISOString(),status:metrics&&(avg!==null||[...months.values()].some(n=>n!==null))?'reported':'not_reported',
+      match:match?(normTerm(entry.text)===expected?'requested_term':'close_variant'):'none',
+      averageMonthly:avg,months:[...months].sort(([a],[b])=>a.localeCompare(b)).map(([month,searches])=>({month,searches}))};
+    if(JSON.stringify(summary).includes(credential.access_token))fail();
+    return summary;
+  }
+  const trendingRss='https://trends.google.com/trending/rss?geo=US';
+  let trendingCache=null;
+  async function trendingNow(keyword,now,signal){
+    if(!trendingCache||now<trendingCache.at||now-trendingCache.at>=15*60000){
+      const response=await fetch(trendingRss,{signal,redirect:'error',credentials:'omit',cache:'no-store',headers:{accept:'application/rss+xml, application/xml;q=0.9, text/xml;q=0.8'}});
+      if(!response.ok){if(response.body)await response.body.cancel().catch(()=>{});statusError(response.status,'google_trending',null);}
+      requireData(response.status===200&&response.body&&/^(?:application\/(?:rss\+xml|xml)|text\/xml)(?:;|$)/i.test(response.headers.get('content-type')??''));
+      const reader=response.body.getReader(),decoder=new TextDecoder('utf-8',{fatal:true});
+      let rss='',bytes=0,done=false;
+      try{
+        for(;;){
+          const part=await reader.read();
+          if(part.done){done=true;break;}
+          bytes+=part.value.byteLength;requireData(bytes<=2*1024*1024);
+          rss+=decoder.decode(part.value,{stream:true});
+        }
+        rss+=decoder.decode();
+      }finally{if(!done)reader.cancel().catch(()=>{});reader.releaseLock();}
+      requireData(/<rss(?:\s|>)/i.test(rss)&&/<channel>/.test(rss)&&/<\/rss>\s*$/i.test(rss)&&!/<!(?:DOCTYPE|ENTITY)/i.test(rss));
+      const items=[...rss.matchAll(/<item>([\s\S]*?)<\/item>/g)];
+      requireData(items.length>=1&&items.length<=600);
+      const titles=new Set();let latest=0;
+      for(const [,item] of items){
+        const title=/<title>([^<]{1,200})<\/title>/.exec(item)?.[1];
+        const published=Date.parse(/<pubDate>([^<]{1,80})<\/pubDate>/.exec(item)?.[1]??'');
+        if(!title||!Number.isFinite(published)||published>now+15*60000)continue;
+        latest=Math.max(latest,published);
+        if(now-published>48*3600000||sensitive(title))continue;
+        const clean=normTerm(title.replace(/&amp;/g,' and ').replace(/&apos;|&#39;|&quot;|&lt;|&gt;/g,' '));
+        if(clean)titles.add(clean);
+      }
+      requireData(titles.size>0&&now-latest<=48*3600000);
+      trendingCache={at:now,latest,titles};
+    }
+    const k=normTerm(keyword);
+    return {kind:'google_trending_now_rss',market:'US',source:trendingRss,keyword,
+      fetchedAt:new Date(trendingCache.at).toISOString(),latestPublished:new Date(trendingCache.latest).toISOString(),
+      topicsChecked:trendingCache.titles.size,status:trendingCache.titles.has(k)?'exact_title_match':'not_in_snapshot'};
+  }
+  async function directGoogle(q,env,now){
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
+    try{return q.provider==='google_planner'?await directPlanner(env,q.keyword,now,controller.signal):
+       await trendingNow(q.keyword,now,controller.signal);}
+    catch(e){if(controller.signal.aborted||e?.name==='AbortError'||e?.name==='TimeoutError')fail('provider_timeout');if(e instanceof ProviderError)throw e;fail('provider_unavailable');}
+    finally{clearTimeout(timer);}
+  }
+
   async function query(env, q, now) {
     const { url, ...options } = outbound(env, q, now);
     const controller = new AbortController();
@@ -796,6 +908,14 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
     try {
       if(catalog)return json(await readTaxonomy(now));
       if(community)return json(await communityIssues(env.DB,now));
+      if(q.provider==='google_trending'||q.provider==='google_planner'){
+        const result=await directGoogle(q,env,now);
+        const proof=JSON.stringify(result);
+        const privateKeys=[env.GOOGLE_ADS_DEVELOPER_TOKEN,env.GOOGLE_ADS_CLIENT_ID,env.GOOGLE_ADS_CLIENT_SECRET,env.GOOGLE_ADS_REFRESH_TOKEN,
+          env.GOOGLE_ADS_CUSTOMER_ID,env.GOOGLE_ADS_LOGIN_CUSTOMER_ID];
+        if(privateKeys.some(k=>text(k)&&k.length>=6&&proof.includes(k)))fail();
+        return json(result);
+      }
       const normalized = await query(env, q, now);
       if(listings)Object.assign(normalized,{scope:'home_storage',kind:'active_listings',market:'US',sort:'newlyListed'});
       const report = { provider: q.provider, keyword: q.keyword, runAt: new Date(now).toISOString(), ...normalized };

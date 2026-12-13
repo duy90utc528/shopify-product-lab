@@ -29,12 +29,14 @@ function compare(query,trends,planner,settings={},today=new Date().toISOString()
 if(typeof module!=='undefined'){module.exports={compare};return;}
 const $=id=>document.getElementById(id),out=$('demand-result');
 const trendFile=$('demand-trends'),plannerFile=$('demand-planner'),input=$('demand-term'),run=$('demand-run');
-let revision=0;
+let revision=0,directRun=0,active=null;
+const go=$('demand-direct'),directOut=$('demand-direct-result');
 const statuses={missing:'Chưa có tệp.',no_match:'Không thấy đúng cụm từ trong tệp.',scope:'Chưa xác nhận đúng thị trường và loại tìm kiếm.',
  stale:'Báo cáo đã cũ, nên xuất lại.',period:'Chưa có kỳ đo hợp lệ.',no_value:'Từ khóa không có ước tính.',thin:'Dữ liệu quá mỏng hoặc tập trung vào một điểm.',usable:'Có số liệu để đối chiếu.'};
 function lines(text){out.replaceChildren(...text.map(value=>{const p=document.createElement('p');p.textContent=value;return p;}));}
 function reset(){
  revision++;out.replaceChildren();run.disabled=false;
+ directRun++;active?.abort();active=null;go.disabled=false;directOut.replaceChildren();
  const q=term(input.value);
  const url=new URL('https://trends.google.com/trends/explore');
  url.searchParams.set('geo','US');url.searchParams.set('date','today 12-m');url.searchParams.set('hl','en');
@@ -49,6 +51,60 @@ root.OneLabDemand={select(row){
  $('demand-web').checked=false;$('demand-us').checked=false;
  reset();panel.open=true;panel.scrollIntoView({block:'start'});input.focus({preventScroll:true});
 }};
+const lookupErrors={
+ provider_not_configured:'chưa có quyền/cấu hình Google Ads API cho OneLab',
+ provider_auth_failed:'Google từ chối quyền truy cập',
+ provider_quota:'Google giới hạn lượt đọc. App không tự thử lại',
+ rate_limited:'vừa tra hoặc hết hạn mức nội bộ',
+ provider_timeout:'Google chưa trả dữ liệu trong thời gian chờ',
+ provider_invalid_response:'phản hồi không xác minh được',
+ provider_unavailable:'chưa truy cập được nguồn',
+ storage_unavailable:'chưa truy cập được bộ lưu hạn mức'
+};
+async function readGoogle(provider,q,signal){
+ const r=await fetch('./api/research/query',{method:'POST',credentials:'same-origin',cache:'no-store',signal,
+   headers:{'content-type':'application/json'},body:JSON.stringify({provider,keyword:q})});
+ const d=await r.json();
+ if(!r.ok)throw Error(lookupErrors[d.error]??'chưa nhận được dữ liệu');
+ if(d?.market!=='US'||d.keyword!==q)throw Error('không xác minh được thị trường và từ khóa');
+ return d;
+}
+function directLines(text){directOut.replaceChildren(...text.map(value=>{const p=document.createElement('p');p.textContent=value;return p;}));}
+const fmt=new Intl.NumberFormat('vi-VN');
+go.addEventListener('click',async()=>{
+ const q=term(input.value).replace(/’/g,"'");
+ if(!q){directLines(['Nhập một cụm từ tiếng Anh. Không đưa tên, email hoặc thông tin cá nhân.']);return;}
+ const ticket=++directRun,c=new AbortController();active=c;go.disabled=true;
+ const timeout=setTimeout(()=>c.abort(),19000);directLines(['Đang kiểm nguồn Google Mỹ…']);
+ try{
+  const [tr,ad]=await Promise.allSettled(['google_trending','google_planner'].map(p=>readGoogle(p,q,c.signal)));
+  if(ticket!==directRun)return;
+  const errors=x=>x.reason?.name==='AbortError'?'quá thời gian chờ':x.reason?.message??'không có dữ liệu';
+  const list=[];
+  if(tr.status==='rejected')list.push('Trending Now US: '+errors(tr)+'.');
+  else {
+   const t=tr.value;
+   if(t.kind!=='google_trending_now_rss'||!['exact_title_match','not_in_snapshot'].includes(t.status)||!Number.isSafeInteger(t.topicsChecked)||!Number.isFinite(Date.parse(t.fetchedAt)))
+     list.push('Trending Now US: không xác minh được phản hồi.');
+   else list.push('Trending Now US: '+(t.status==='exact_title_match'?'Có cụm trùng chính xác trên bảng ngắn hạn.':'Không thấy cụm trùng trên bảng ngắn hạn; không có nghĩa là không ai tìm.')+
+    ' '+fmt.format(t.topicsChecked)+' chủ đề tại lần đọc '+t.fetchedAt.slice(0,16).replace('T',' ')+' UTC.');
+  }
+  if(ad.status==='rejected')list.push('Keyword Planner US: '+errors(ad)+'.');
+  else {
+   const d=ad.value;
+   if(d.kind!=='google_ads_historical'||!['reported','not_reported'].includes(d.status)||!Array.isArray(d.months))
+     list.push('Keyword Planner US: không xác minh được phản hồi.');
+   else if(d.status==='not_reported')list.push('Keyword Planner US: không có số được báo cáo cho cụm này. Không quy về 0.');
+   else {
+    list.push('Keyword Planner US: '+(d.averageMonthly===null?'không có trung bình':fmt.format(d.averageMonthly)+' lượt tìm trung bình/tháng')+
+     ', có thể gồm biến thể gần.'+(d.match==='close_variant'?' Google gộp cụm này vào một biến thể.':''));
+    if(d.months.length)list.push('Theo tháng: '+d.months.map(m=>m.month+' '+(m.searches===null?'không báo cáo':fmt.format(m.searches))).join(' · ')+'.');
+   }
+  }
+  list.push('Đây không phải số người mua, doanh số hay nhãn winning.');
+  directLines(list);
+ }finally{clearTimeout(timeout);if(ticket===directRun){go.disabled=false;active=null;}}
+});
 for(const id of ['demand-term','demand-trends','demand-planner','demand-web','demand-us','demand-start','demand-end'])$(id).addEventListener('input',reset);
 run.addEventListener('click',async()=>{
  const ticket=++revision;run.disabled=true;

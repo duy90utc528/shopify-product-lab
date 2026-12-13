@@ -42,6 +42,10 @@
    <label for="demand-term">Từ khóa cần đối chiếu (Mỹ)</label>
    <input id="demand-term" type="text" maxlength="80" autocomplete="off" placeholder="Ví dụ: small bathroom towel organizer">
    <p id="demand-context" class="quiet"></p>
+   <div class="tools"><button class="primary" id="demand-direct" type="button">Đọc trực tiếp từ Google Mỹ</button></div>
+   <p>Đọc bảng Trending Now công khai và, nếu đã cấp quyền cho OneLab, số liệu lịch sử từ Google Ads. Hai nguồn không thay thế biểu đồ Trends theo từ khóa.</p>
+   <div id="demand-direct-result" role="status" aria-live="polite"></div>
+   <h3>Đối chiếu bằng tệp nếu cần</h3>
    <div class="disc-fields">
     <div><h3>Google Trends</h3><p>Chọn United States, Web Search, Search term và 12 tháng. Tải CSV Interest over time tiếng Anh.</p>
      <a id="demand-trends-link" href="https://trends.google.com/trends/explore?geo=US" target="_blank" rel="noopener noreferrer">Mở Google Trends</a>
