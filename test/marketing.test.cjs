@@ -7,7 +7,7 @@ const Lab=require('../core.js');
 const when='2026-12-13T05:00:03Z';
 function useCase(){
  const report=Keyword.imported('Top queries,Clicks,Impressions,CTR,Position\nbeginner needlepoint bag charm kit,0,27,0%,8.3\nbuy twin bag charm kit,2,40,5%,7\none kit vs two kits,1,30,3.3%,10','gsc_csv',true);
- const file=Keyword.exportRows(report.rows.map(row=>({report,row})),when);
+ const file=Keyword.exportRows(report.rows.map(row=>({report:{...report,runAt:when},row})),when);
  const brief={product:'Twin charm test kit',audience:'Two adult beginners in the US',phrase:'Which thread do I use first?',origin:'Synthetic QA notes',pain:'Choosing a thread',objection:'Do I need another needle?',alternative:'Two individual kits',mechanism:'Color-matched thread packets',proof:'Synthetic QA: two packets in sample',reference:'Synthetic internal video reference',offer:'Two kits for USD 34 (test)',shipping:'Test: US delivery 7 days',returns:'Test: 14 days unopened',answer:'Synthetic QA: two needles included.'};
  return {rows:M.parseRows(file),chosen:0,brief,locale:'en',edits:{},verified:true,approved:true};
 }
@@ -110,4 +110,17 @@ test('Same-tab handoff is opt-in, validates first and clears only once, never re
  assert.equal(accepted.rows[0].keyword,'charm kit');assert.equal(raw,null);
  assert.throws(()=>M.handoff('#keyword-handoff',storage,accept,true));
  raw='{"schema":"wrong"}';assert.throws(()=>M.handoff('#keyword-handoff',storage,accept,true));assert.ok(raw);
+});
+test('same phrase keeps report provenance and range through Marketing Lab, including internal JSON restore',()=>{
+ const a=Keyword.imported('Keyword,Avg. monthly searches\nbeginner needlepoint kit,0','planner_csv',true,'',{startDate:'2026-01-01',endDate:'2026-06-30'});
+ const b=Keyword.imported('Keyword,Avg. monthly searches\nbeginner needlepoint kit,100–1K','planner_csv',false,'',{startDate:'2026-07-01',endDate:'2026-11-30'});
+ const x=Keyword.exportRows([a,b].map(report=>({report,row:report.rows[0]})));
+ const parsed=M.parseRows(x);
+ assert.equal(parsed.length,2);assert.equal(parsed[0].volume,0);
+ assert.equal(parsed[1].volume,undefined);assert.equal(parsed[1].market,'unknown');
+ assert.equal(parsed[1].reportId,b.reportId);assert.equal(parsed[1].endDate,'2026-11-30');
+ assert.deepEqual(parsed[1].volumeRange,{lower:100,upper:1000});
+ const state={...useCase(),rows:parsed,chosen:1,angleId:'a1'};
+ const restored=M.readBundle(M.bundle(state));
+ assert.deepEqual(restored.rows,parsed);assert.equal(restored.approved,false);
 });

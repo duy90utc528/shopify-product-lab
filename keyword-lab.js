@@ -55,6 +55,16 @@ function monthlyShift(points){
  return before>=10?{ratio:after/before-1,span:p[0].month+' → '+p[5].month}:null;
 }
 const time=()=>new Date().toISOString();
+let reportSequence=0;
+const newReportId=()=>root.crypto?.randomUUID?.()??('report-'+Date.now()+'-'+(++reportSequence));
+const reportDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!Number.isNaN(Date.parse(s))&&new Date(s).toISOString().slice(0,10)===s?s:null;
+function volumeRange(input){
+ const match=typeof input==='string'&&/^\s*([\d,.]+)\s*([KM]?)\s*[-–—]\s*([\d,.]+)\s*([KM]?)\s*$/i.exec(input);
+ if(!match)return null;
+ const bound=(x,u)=>{const n=enNumber(x);return n===null?NaN:n*({K:1000,M:1000000}[u.toUpperCase()]??1)};
+ const [lower,upper]=[bound(match[1],match[2]),bound(match[3],match[4])];
+ return Number.isSafeInteger(lower)&&Number.isSafeInteger(upper)&&lower>=0&&upper>lower&&upper<=1e12?{lower,upper}:null;
+}
 const normalizeTerm=s=>{
  const word=short(s,150);
  return word&&!secret.test(word)?word:'';
@@ -73,7 +83,7 @@ function normalize(raw,requested){
   if(!k)continue;
   const result={keyword:k,provider:requested,intent:intent(k),cluster:cluster(k)};
   if(isDemand(requested)){
-   result.volume=metric(item.volume);result.cpc=metric(item.cpc);result.competitionIndex=metric(item.competitionIndex,0,100);
+   result.volume=metric(item.volume);result.volumeRange=result.volume===null?volumeRange(item.volumeRange):null;result.cpc=metric(item.cpc);result.competitionIndex=metric(item.competitionIndex,0,100);
    result.competition=short(item.competition,25);
    result.currency=requested.startsWith('dataforseo')?'USD':short(item.currency??raw.currency,3).toUpperCase();
    result.monthly=Array.isArray(item.monthly)?item.monthly.filter(x=>x&&/^\d{4}-(0[1-9]|1[0-2])$/.test(x.month)).slice(-24).map(x=>({month:x.month,volume:metric(x.volume)})):[];
@@ -85,7 +95,7 @@ function normalize(raw,requested){
  }
  const runAt=typeof raw.runAt==='string'&&Number.isFinite(Date.parse(raw.runAt))?new Date(raw.runAt).toISOString():null;
  const assumedMarket=requested.endsWith('_csv')?(raw.market==='US'?'US':'unknown'):(requested==='youtube'?'US-viewable':'US');
- return {provider:requested,keyword:normalizeTerm(raw.keyword)||'',runAt,rows,market:assumedMarket,platform:Object.hasOwn(platforms,raw.platform)?raw.platform:null,suggestionKind:Object.hasOwn(variants,raw.suggestionKind)?raw.suggestionKind:null,startDate:short(raw.startDate,10),endDate:short(raw.endDate,10),costUsd:metric(raw.costUsd),limits:Array.isArray(raw.limits)?raw.limits.slice(0,15).map(x=>short(x,350)).filter(Boolean):[]};
+ return {reportId:newReportId(),provider:requested,keyword:normalizeTerm(raw.keyword)||'',runAt,rows,market:assumedMarket,platform:Object.hasOwn(platforms,raw.platform)?raw.platform:(requested.startsWith('dataforseo')||['planner_csv','gsc','gsc_csv'].includes(requested))?'google':null,suggestionKind:Object.hasOwn(variants,raw.suggestionKind)?raw.suggestionKind:null,startDate:reportDate(raw.startDate),endDate:reportDate(raw.endDate),costUsd:metric(raw.costUsd),limits:Array.isArray(raw.limits)?raw.limits.slice(0,15).map(x=>short(x,350)).filter(Boolean):[]};
 }
 function csvText(bytes){
  if(bytes.byteLength>1200000)fail('Tệp vượt giới hạn 1,2 MB.');
@@ -114,7 +124,9 @@ function enNumber(v,percentage=false){
  if(!/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/.test(stripped))return null;
  return metric(Number(stripped.replace(/,/g,''))/(percentage&&s.endsWith('%')?100:1));
 }
-function imported(text,provider,us=false,platform=''){
+function imported(text,provider,us=false,platform='',period={}){
+ const startDate=reportDate(period.startDate),endDate=reportDate(period.endDate);
+ if((period.startDate||period.endDate)&&(!startDate||!endDate||startDate>endDate))fail('Chọn đủ ngày đầu và cuối hợp lệ của báo cáo.');
  if(typeof text!=='string'||text.length>1200000||!['planner_csv','keywordtool_csv','keywordio_csv','gsc_csv'].includes(provider))fail('Tệp nhập không hợp lệ.');
  const parse=typeof module!=='undefined'?require('./core.js').parseCSV:root.Lab.parseCSV;
  const aliases=provider==='planner_csv'?
@@ -145,7 +157,7 @@ function imported(text,provider,us=false,platform=''){
    if(rows.length>=300)break;
   }
   if(!rows.length)fail('Danh sách không có keyword hợp lệ.');
-  return normalize({provider,runAt:time(),rows,platform,market:us?'US':'unknown',limits:[
+  return normalize({provider,runAt:time(),rows,platform,startDate,endDate,market:us?'US':'unknown',limits:[
    'Keyword.io: chỉ đọc gợi ý trong tệp xuất, không tự gọi hay quét website; không có volume hoặc CPC trong lần nhập này.',
    us?'Mỹ theo bộ lọc bạn xác nhận.':'Địa lý chưa xác nhận.',
    'Tối đa 300 từ khóa duy nhất. Đối chiếu từng từ bằng Keyword Planner hoặc nguồn đo khác.'
@@ -176,33 +188,38 @@ function imported(text,provider,us=false,platform=''){
   seen.add(unique);
   if(provider==='planner_csv'){
    const index=enNumber(values(row,['competition (indexed value)','competition indexed value']));
-   mapped.push({keyword:label,volume:enNumber(values(row,aliases[1])),competitionIndex:index,competition:values(row,['competition']),currency:values(row,['currency'])??''});
+   mapped.push({keyword:label,volume:enNumber(values(row,aliases[1])),volumeRange:values(row,aliases[1]),competitionIndex:index,competition:values(row,['competition']),currency:values(row,['currency'])??''});
   }else if(provider==='keywordtool_csv'){
    const cpc=enNumber(values(row,['cpc','cost per click']));
-   mapped.push({keyword:label,volume:enNumber(values(row,aliases[1])),cpc,competition:values(row,['competition']),currency:values(row,['currency'])??''});
+   mapped.push({keyword:label,volume:enNumber(values(row,aliases[1])),volumeRange:values(row,aliases[1]),cpc,competition:values(row,['competition']),currency:values(row,['currency'])??''});
   }else{
    mapped.push({query:label,clicks:enNumber(values(row,aliases[1])),impressions:enNumber(values(row,aliases[2])),ctr:enNumber(values(row,['ctr']),true),position:enNumber(values(row,['position']))});
   }
  }
  const limits=[us?'Mỹ: theo bộ lọc bạn xác nhận.':'Địa lý chưa xác minh. Không dùng như số liệu chắc chắn của Mỹ.',
-  'Tệp không cung cấp thời điểm đo chuẩn hóa. Ngày hiển thị là ngày nhập, không phải ngày cập nhật số liệu.',
-  provider==='planner_csv'?'Không suy CPC từ giá thầu đầu trang. Nếu tệp chỉ báo một khoảng volume, giữ số là chưa rõ.':provider==='keywordtool_csv'?'Volume từ nền tảng bạn chọn, không chuẩn hóa để so nền tảng khác. Không đoán tiền tệ nếu báo cáo không ghi.':'Impression và click chỉ của website trong tệp. Không thay thế volume thị trường.'];
+  startDate?'Kỳ đo theo ngày bạn xác nhận.':'Chưa rõ kỳ đo. Ngày nhập không phải ngày cập nhật số liệu.',
+  provider==='planner_csv'?'Không suy CPC từ giá thầu đầu trang. Giữ khoảng volume riêng; không dùng trung điểm thay giá trị chính xác.':provider==='keywordtool_csv'?'Volume từ nền tảng bạn chọn, không chuẩn hóa để so nền tảng khác. Không đoán tiền tệ nếu báo cáo không ghi.':'Impression và click chỉ của website trong tệp. Không thay thế volume thị trường.'];
  if(skipped||duplicate)limits.push('Đã bỏ '+skipped+' dòng lỗi/nhạy cảm và '+duplicate+' từ khóa trùng; không cộng trùng các dòng.');
  if(mapped.length>300)limits.push('Chỉ giữ 300 dòng đầu. Lọc lại trong nguồn nếu cần thêm.');
  if(!mapped.length)fail('Tệp không có dòng keyword hợp lệ.');
- return normalize({provider,runAt:time(),rows:mapped.slice(0,300),market:us?'US':'unknown',platform,limits},provider);
+ return normalize({provider,runAt:time(),rows:mapped.slice(0,300),market:us?'US':'unknown',platform,startDate,endDate,limits},provider);
 }
 function exportRows(entries,now=time()){
- const seen=new Set(),rows=[];
+ const seen=new Map(),rows=[];
  for(const {report,row} of entries.slice(0,120)){
   if(report.provider==='youtube')continue;
-  const k=row.provider+'|'+(report.platform??'')+'|'+row.keyword.toLowerCase();
-  if(seen.has(k))continue;
-  seen.add(k);
+  const identity=report.reportId??report;
+  const k=row.keyword.toLowerCase();
+  const terms=seen.get(identity)??new Set();
+  if(terms.has(k))continue;
+  terms.add(k);seen.set(identity,terms);
   const note=(report.market==='US'?'US':'Chưa xác nhận US')+'; '+(report.startDate&&report.endDate?report.startDate+'–'+report.endDate+'; ':'')+
    (report.platform?platforms[report.platform]+'; ':'')+(report.provider==='keywordio_csv'?'gợi ý, không có volume hoặc CPC':isDemand(report.provider)?'volume ước tính hoặc chưa có, không phải doanh số':'click/impression chỉ của website')+
    '; ngày đọc '+(report.runAt?.slice(0,10)??'chưa rõ')+(row.currency&&row.cpc!==null?'; CPC '+row.currency:'')+'.';
-  const output={keyword:row.keyword,provider:row.provider,intent:row.intent,note:buckets[row.cluster]+'; '+note};
+  const output={keyword:row.keyword,provider:row.provider,intent:row.intent,note:buckets[row.cluster]+'; '+note,
+   market:report.market??'unknown',platform:report.platform??null,startDate:report.startDate??null,endDate:report.endDate??null,runAt:report.runAt??null};
+  if(report.reportId)output.reportId=report.reportId;
+  if(row.volumeRange)output.volumeRange={...row.volumeRange};
   for(const f of ['volume','clicks','impressions','cpc'])if(row[f]!==null&&row[f]!==undefined)output[f]=row[f];
   rows.push(output);
  }
@@ -215,6 +232,7 @@ function browser(){
  const notices={provider_not_configured:'Nguồn chưa kết nối.',paid_confirmation_required:'Xác nhận dùng credit cho lần tra cứu này.',invalid_query:'Kiểm tra từ khóa và định dạng.',rate_limited:'Đã chạm giới hạn lượt tra cứu. Không thử lại tự động.',provider_quota:'Nguồn đã chạm quota hoặc credit.',provider_auth_failed:'Nguồn từ chối quyền. Kiểm tra cấu hình phía máy chủ.',provider_unavailable:'Nguồn không phản hồi. Không tự gọi lại.',provider_timeout:'Nguồn quá thời gian. Không tự gọi lại: nhà cung cấp vẫn có thể ghi nhận credit.',provider_invalid_response:'Phản hồi nguồn không khớp định dạng.',sign_in_required:'Cần đăng nhập để gọi nguồn.',origin_rejected:'Không chấp nhận yêu cầu từ ngoài ứng dụng.'};
  const n=new Intl.NumberFormat('en-US',{maximumFractionDigits:2});
  const num=x=>x===null||x===undefined?'—':n.format(x);
+ const shownVolume=r=>r.volume!==null?num(r.volume):r.volumeRange?num(r.volumeRange.lower)+'–'+num(r.volumeRange.upper)+' (khoảng)':'—';
  const pct=x=>x===null||x===undefined?'—':n.format(x*100)+'%';
  const sync={flags:{},reports:[],chosen:new Map(),loading:false,seq:0};
  const provider=()=> $('kw-provider').value;
@@ -265,11 +283,11 @@ function browser(){
   const selections=[...sync.chosen.values()], groups=new Map();
   for(const e of selections){
    const key=e.row.keyword.toLowerCase(),list=groups.get(key)??[];
-   if(!list.some(v=>v.report.provider===e.report.provider&&v.report.platform===e.report.platform&&v.report.market===e.report.market))list.push(e);
+   if(!list.some(v=>v.report.reportId===e.report.reportId))list.push(e);
    groups.set(key,list);
   }
   const matched=[...groups.values()].filter(x=>x.length>1);
-  $('kw-overlap').innerHTML=matched.length?'<h3>Đối chiếu cụm trùng chính xác</h3><p class="note">Trùng cụm không phải bằng chứng độc lập. So theo kỳ, nền tảng và địa lý; không cộng volume với impression.</p><ul>'+matched.slice(0,12).map(list=>'<li><strong>'+esc(list[0].row.keyword)+'</strong> · '+list.map(e=>esc(label[e.report.provider]+(e.report.platform?' / '+platforms[e.report.platform]:'')+(e.report.market==='US'?' / Mỹ':' / địa lý chưa rõ'))+(e.row.volume!==null&&e.row.volume!==undefined?' '+num(e.row.volume)+' volume':'')+(e.row.impressions!==null&&e.row.impressions!==undefined?' '+num(e.row.impressions)+' impression':'')).join(' · ')+'</li>').join('')+'</ul>':'';
+  $('kw-overlap').innerHTML=matched.length?'<h3>Đối chiếu cụm trùng chính xác</h3><p class="note">Trùng cụm không phải bằng chứng độc lập. So theo kỳ, nền tảng và địa lý; không cộng volume với impression.</p><ul>'+matched.slice(0,12).map(list=>'<li><strong>'+esc(list[0].row.keyword)+'</strong> · '+list.map(e=>esc(label[e.report.provider]+(e.report.platform?' / '+platforms[e.report.platform]:'')+(e.report.market==='US'?' / Mỹ':' / địa lý chưa rõ'))+(e.report.startDate?' / '+esc(e.report.startDate)+' đến '+esc(e.report.endDate):' / kỳ chưa rõ')+(e.row.volume!==null&&e.row.volume!==undefined||e.row.volumeRange?' '+shownVolume(e.row)+' volume':'')+(e.row.impressions!==null&&e.row.impressions!==undefined?' '+num(e.row.impressions)+' impression':'')).join(' · ')+'</li>').join('')+'</ul>':'';
  }
  function render(){
   const report=sync.reports.find(v=>v.id===$('kw-view').value)??sync.reports[0];
@@ -305,7 +323,7 @@ function browser(){
      const shift=monthlyShift(row.monthly);
      return '<tr><td><input type="checkbox" data-key="'+id+'" aria-label="Chọn '+esc(row.keyword)+'" '+(sync.chosen.has(id)?'checked':'')+'></td><td><strong>'+esc(row.keyword)+'</strong>'+
       (monthly?'<div class="monthly">'+monthly+'</div>':'')+(shift?'<div class="monthly">3 tháng cuối so 3 tháng trước: '+pct(shift.ratio)+' · '+esc(shift.span)+'</div>':'')+'</td><td>'+esc(lex[row.intent])+'<div class="note">'+esc(buckets[row.cluster])+'</div>'+'</td>'+
-      (market?'<td>'+num(row.volume)+'</td><td>'+num(row.cpc)+(row.cpc!==null&&row.currency?' '+esc(row.currency):'')+'</td><td>'+esc(row.competition||'—')+(row.competitionIndex!==null?' · '+num(row.competitionIndex)+'/100':'')+'</td>':
+      (market?'<td>'+shownVolume(row)+'</td><td>'+num(row.cpc)+(row.cpc!==null&&row.currency?' '+esc(row.currency):'')+'</td><td>'+esc(row.competition||'—')+(row.competitionIndex!==null?' · '+num(row.competitionIndex)+'/100':'')+'</td>':
        '<td>'+num(row.clicks)+'</td><td>'+num(row.impressions)+'</td><td>'+pct(row.ctr)+'</td><td>'+num(row.position)+'</td>')+'</tr>';
     }).join('')+'</tbody></table>';
   drawCount();
@@ -334,7 +352,7 @@ function browser(){
   const file=$('kw-file').files[0];
   if(!file){message('Chọn tệp báo cáo trước.');return;}
   if(file.size>1200000){message('Tệp vượt giới hạn 1,2 MB.');return;}
-  try{const r=imported(csvText(await file.arrayBuffer()),$('kw-import').value,$('kw-us').checked,$('kw-import-platform').value);setReport(r);message('Đã đọc '+r.rows.length+' dòng trên thiết bị, không tải lên máy chủ.');}
+  try{const r=imported(csvText(await file.arrayBuffer()),$('kw-import').value,$('kw-us').checked,$('kw-import-platform').value,{startDate:$('kw-start').value,endDate:$('kw-end').value});setReport(r);message('Đã đọc '+r.rows.length+' dòng trên thiết bị, không tải lên máy chủ.');}
   catch(e){message(e.message);}
  });
  for(const id of ['kw-view','kw-filter','kw-intent','kw-group'])$(id).addEventListener(id==='kw-filter'?'input':'change',render);

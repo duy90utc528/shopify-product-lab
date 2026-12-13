@@ -43,12 +43,17 @@ function parseRows(data){
  check(data?.schema===KEYS&&Array.isArray(data.rows)&&data.rows.length>0&&data.rows.length<=5000,'Chọn JSON onelab-keywords/v1 gồm 1–5.000 từ khóa.');
  return data.rows.map((item,i)=>{
   check(item&&typeof item==='object'&&!Array.isArray(item));
-  const row={keyword:text(item.keyword,300),provider:text(item.provider,150),note:text(item.note,1500),intent:text(item.intent,150),runAt:text(item.runAt||data.runAt,80)};
+  const row={keyword:text(item.keyword,300),provider:text(item.provider,150),note:text(item.note,1500),intent:text(item.intent,150),runAt:text(Object.hasOwn(item,'runAt')?item.runAt:data.runAt,80),reportId:text(item.reportId,80),market:text(item.market,32),platform:text(item.platform,32),startDate:text(item.startDate,10),endDate:text(item.endDate,10)};
   check(row.keyword&&row.provider,'Dòng '+(i+1)+' thiếu từ khóa hoặc nguồn.');
   for(const key of ['volume','clicks','impressions','cpc']){
    const v=item[key];if(v===null||v===undefined||v==='')continue;
    check((typeof v==='number'||(typeof v==='string'&&/^\d+(?:\.\d+)?$/.test(v)))&&Number.isFinite(Number(v))&&Number(v)>=0&&Number(v)<=1e15,'Kiểm tra cột '+key+' ở dòng '+(i+1));
    row[key]=Number(v);
+  }
+  if(item.volumeRange!=null){
+   const {lower,upper}=item.volumeRange;
+   check(row.volume===undefined&&Number.isSafeInteger(lower)&&lower>=0&&Number.isSafeInteger(upper)&&upper>lower&&upper<=1e12,'Khoảng volume không hợp lệ ở dòng '+(i+1));
+   row.volumeRange={lower,upper};
   }
   return row;
  });
@@ -218,7 +223,7 @@ function guarded(fn){
  return async e=>{try{await fn(e)}catch(err){status(err instanceof SyntaxError?'Không đọc được JSON. Kiểm tra tệp.':err.message,true)}};
 }
 const fmt=x=>x==null?'—':x.toLocaleString('en-US',{maximumFractionDigits:5});
-const signals=r=>`<span>Volume ${fmt(r.volume)}</span><span>Nhấp ${fmt(r.clicks)}</span><span>Hiển thị ${fmt(r.impressions)}</span><span>CPC ${fmt(r.cpc)}</span>`;
+const signals=r=>`<span>Volume ${r.volumeRange?fmt(r.volumeRange.lower)+'–'+fmt(r.volumeRange.upper)+' (khoảng)':fmt(r.volume)}</span><span>Nhấp ${fmt(r.clicks)}</span><span>Hiển thị ${fmt(r.impressions)}</span><span>CPC ${fmt(r.cpc)}</span>`;
 function download(name,mime,value){
  const url=URL.createObjectURL(new Blob([value],{type:mime+';charset=utf-8'}));
  const a=document.createElement('a');a.href=url;a.download='onelab-'+name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);
@@ -237,6 +242,11 @@ function showRows(){
  <div class="signal"><b>${intentNames[type]}</b>${signals(r)}</div>
  ${button(s.chosen===i?'Đã chọn':'Chọn','pick',i,s.chosen===i?'primary':'soft')}</div>`).join('')+(visible.length<matches.length?'<p>Đang hiện 100 dòng đầu. Nhập từ khóa để thu hẹp.</p>':''):'<p class="empty">Chưa có truy vấn phù hợp. Nhập danh sách hoặc thêm tay.</p>';
 }
+function sameQueryEvidence(row){
+ const matches=s.rows.filter(r=>r!==row&&r.keyword.toLowerCase()===row.keyword.toLowerCase()).slice(0,12);
+ if(!matches.length)return '';
+ return '<section class="card"><h3>Cùng cụm, báo cáo riêng</h3><p>Đối chiếu phạm vi trước khi diễn giải. Không cộng volume, click hay impression.</p><ul>'+matches.map(r=>'<li><b>'+esc(r.provider)+'</b> · '+esc(r.market==='US'?'US':'Thị trường chưa rõ')+(r.platform?' · '+esc(r.platform):'')+' · '+(r.startDate&&r.endDate?esc(r.startDate)+' đến '+esc(r.endDate):'Kỳ chưa rõ')+'<div class="signal">'+signals(r)+'</div></li>').join('')+'</ul></section>';
+}
 function draw(){
  $('steps').innerHTML=labels.map((title,i)=>`<button type="button" data-command="step" data-id="${i}" ${i===step?'aria-current="step"':''} ${i&&!current()?'disabled':''}><span>0${i+1}</span>${title}</button>`).join('');
  for(let i=0;i<4;i++)$('step'+i).hidden=i!==step;
@@ -245,7 +255,7 @@ function draw(){
  if(!step)showRows();
  else{
   const d=diagnose(row);
-  $('source'+step).innerHTML=`<div class="sourceRow"><div><h2>${esc(row.keyword)}</h2><p>${esc(row.provider)} · ${esc(intentNames[classify(row)])} · ${esc(row.runAt||'Chưa rõ thời điểm')}</p><div class="signal">${signals(row)}</div><p>${esc(row.note)}</p><p class="searchAction">${d.ctr!==null?'<b>CTR website: '+fmt(d.ctr*100)+'% · </b>':''}${esc(d.action)}</p></div>${button('Đổi truy vấn','step',0)}</div>`;
+  $('source'+step).innerHTML=`<div class="sourceRow"><div><h2>${esc(row.keyword)}</h2><p>${esc(row.provider)} · ${esc(intentNames[classify(row)])} · ${esc(row.runAt||'Chưa rõ thời điểm')}</p><div class="signal">${signals(row)}</div><p>${esc(row.note)}</p><p class="searchAction">${d.ctr!==null?'<b>CTR website: '+fmt(d.ctr*100)+'% · </b>':''}${esc(d.action)}</p></div>${button('Đổi truy vấn','step',0)}</div>${sameQueryEvidence(row)}`;
   if(step===1)showBrief();
   if(step===2)showAngles();
   if(step===3)showLanding();

@@ -29,3 +29,9 @@ Có hai kết luận riêng: (1) bằng chứng đủ mạnh để chọn một 
 ### Kiểm tra giao diện Keyword.io ngoài đời
 
 Ngày 13/12/2026, tìm `beginner needlepoint kit` trên giao diện công khai Keyword.io, nền tảng Google, chọn `United States (en)`. Giao diện hiển thị 306 gợi ý; điều này **không** có nghĩa 306 lượt tìm. Hai ví dụ quan sát thủ công dùng cho bài kiểm tra giao dữ liệu là `what supplies do you need for needlepoint` và `beginner needlepoint kit bag charm`. Nút xuất báo yêu cầu tài khoản; không đăng ký, không qua mặt để xuất hàng loạt, không gọi API Keyword.io, không tự đoán volume. Hai ví dụ được nhập dưới dạng danh sách kiểm tra ngắn.
+
+### Bảo toàn bằng chứng khi chuyển góc bán
+
+Các báo cáo có cùng keyword vẫn giữ riêng theo mã báo cáo, nền tảng, thị trường và kỳ đo (nếu người dùng cung cấp). Chỉ bỏ trùng khi cùng dòng được chọn hai lần trong cùng báo cáo. Khoảng như 100–1K giữ hai cận, không biến thành 550 hoặc xếp hạng như volume chính xác. Ngày nhập không thay thế kỳ dữ liệu.
+
+Với pilot charm, dùng `beginner needlepoint kit` làm từ khóa rộng để đối chiếu, không làm bằng chứng chính cho bộ đôi. Chạy cùng phạm vi cho `needlepoint bag charm kit`, `beginner needlepoint bag charm kit`, `self finishing needlepoint bag charm`, `needlepoint kit for two` và `needlepoint bag charm`. Đây là các giả thuyết truy vấn, không phải kết quả đã đo. Kiểm tra một cụm cụ thể và một cụm rộng đến tận bản nháp Marketing Lab trước khi nghiệm thu.

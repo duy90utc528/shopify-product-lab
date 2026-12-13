@@ -60,3 +60,26 @@ test('Keyword.io autocomplete lists keep demand unknown; terms and provenance su
  const e=exportRows([{report:r,row:r.rows[0]}],when).rows[0];assert.match(e.note,/YouTube.*gợi ý/);assert.equal(Object.hasOwn(e,'volume'),false);
  assert.equal(imported('beginner needlepoint kit\nneedlepoint bag charm','keywordio_csv').rows.length,2);
 });
+test('same keyword in different reports retains market and period in both selection orders',()=>{
+ const make=(us,startDate,endDate,v)=>imported('Keyword,Avg. monthly searches\nbeginner needlepoint kit,'+v,'planner_csv',us,'',{startDate,endDate});
+ const a=make(true,'2026-01-01','2026-06-30','320');
+ const b=make(false,'2026-01-01','2026-06-30','90');
+ const c=make(true,'2026-07-01','2026-11-30','100–1K');
+ const one=report=>({report,row:report.rows[0]});
+ for(const chosen of [[a,b,c,a],[c,b,a,b]]){
+  const out=exportRows(chosen.map(one),when);
+  assert.equal(out.rows.length,3);
+  assert.equal(out.rows.find(x=>x.reportId===a.reportId).volume,320);
+  assert.equal(out.rows.find(x=>x.reportId===b.reportId).market,'unknown');
+  assert.equal(out.rows.find(x=>x.reportId===b.reportId).volume,90);
+  const band=out.rows.find(x=>x.reportId===c.reportId);
+  assert.equal(band.startDate,'2026-07-01');
+  assert.equal(band.endDate,'2026-11-30');
+  assert.deepEqual(band.volumeRange,{lower:100,upper:1000});
+  assert.equal(Object.hasOwn(band,'volume'),false);
+ }
+ const missing=make(true,'','','—');
+ assert.equal(missing.rows[0].volume,null);
+ assert.equal(missing.rows[0].volumeRange,null);
+ assert.throws(()=>make(true,'2026-02-29','2026-06-30','100'),/ngày/);
+});
