@@ -11,14 +11,21 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
   };
   const radarPolicy={bucket:'fastmoss_radar',paid:true,daily:10,interval:6000};
   const socialPolicy={bucket:'lifehacks_community',paid:false,daily:10,interval:60000};
-  const socialSource='https://lifehacks.stackexchange.com/';
+  const socialSources=[
+    {site:'lifehacks',name:'Lifehacks',path:'https://lifehacks.stackexchange.com/'},
+    {site:'diy',name:'Home Improvement',path:'https://diy.stackexchange.com/'}
+  ];
   const themes=[
     {id:'food-boxes',name:'Hộp và nắp đựng đồ ăn khó sắp xếp',seed:'food container lid organizer',
       idea:'So sánh cách cất cả bộ với khay chia nắp theo kích thước.',fits:t=>/\b(food containers?|tupperware|container lids?|food storage containers?)\b/.test(t)&&/\b(organiz\w*|stor\w*|stack\w*|lids?|space)\b/.test(t)},
     {id:'fridge',name:'Đồ trong hoặc trên tủ lạnh khó giữ gọn',seed:'refrigerator organizer',
       idea:'Tách nhu cầu chống đổ/rơi khỏi nhu cầu ngăn chia và làm sạch.',fits:t=>/\b(fridge|refrigerator)\b/.test(t)&&/\b(stor\w*|organiz\w*|spill\w*|fall\w*|space|shel\w*)\b/.test(t)},
     {id:'closet',name:'Tủ quần áo thiếu chỗ hoặc khó tìm đồ',seed:'small closet organizer',
-      idea:'Xem khách cần treo thẳng đứng, phân khu hay cất đồ trái mùa.',fits:t=>/\b(closet|wardrobe|drawers?)\b/.test(t)&&/\b(organiz\w*|stor\w*|clothes|clothing|space)\b/.test(t)},
+      idea:'Xem khách cần treo thẳng đứng, phân khu hay cất đồ trái mùa.',fits:t=>(/\b(closet|wardrobe)\b/.test(t)||(/\bdrawers?\b/.test(t)&&/\b(clothes|clothing|socks?)\b/.test(t)))&&/\b(organiz\w*|stor\w*|clothes|clothing|space)\b/.test(t)},
+    {id:'rental',name:'Cần chỗ để đồ mà không làm hỏng nhà thuê',seed:'freestanding storage for rental apartment',
+      idea:'Kiểm tra nhu cầu kệ đặt sàn, không khoan. Tránh giả định dụng cụ chịu được tải trọng.',fits:t=>/\b(rental|renters?|no drill|without drilling|repairable)\b/.test(t)&&/\b(shel\w*|rack|stor\w*|organiz\w*|hang\w*)\b/.test(t)},
+    {id:'shelf',name:'Kệ để đồ thiếu ổn định hoặc lắp không tiện',seed:'freestanding storage shelf',
+      idea:'So phương án kệ đặt sàn và tủ thấp. Không suy sức chịu tải từ câu hỏi.',fits:t=>/\b(stor\w*|cabinet|kitchen|garage)\b/.test(t)&&/\b(shel\w*|rack)\b/.test(t)&&/\b(wobbl\w*|instal\w*|mount\w*|unstable)\b/.test(t)},
     {id:'bathroom',name:'Đồ phòng tắm thiếu chỗ treo hoặc bị ẩm',seed:'small bathroom towel organizer',
       idea:'Kiểm tra không gian, thoát ẩm và cách gắn không khoan trước khi chọn hàng.',fits:t=>/\b(bathroom|shower|towels?)\b/.test(t)&&/\b(stor\w*|organiz\w*|dry\w*|wet|hang\w*|holster|space|shel\w*)\b/.test(t)},
     {id:'cables',name:'Dây và phụ kiện điện tử khó tìm hoặc rối',seed:'cable storage organizer',
@@ -319,62 +326,102 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
       fail('provider_unavailable');
     } finally {clearTimeout(timer);}
   }
+  const sampleDay=86400000;
+  const period=(when,now)=>now-when<90*sampleDay?'recent90':now-when<180*sampleDay?'prior90':'older';
+  const duplicateTokens=phrase=>new Set(phrase.split(' '));
+  function nearDuplicate(left,right){
+    if(left===right)return true;
+    if((left.match(/\b\d+\b/g)||[]).join(',')!==(right.match(/\b\d+\b/g)||[]).join(','))return false;
+    const a=duplicateTokens(left),b=duplicateTokens(right);
+    if(Math.min(a.size,b.size)<6)return false;
+    let common=0;
+    for(const t of a)if(b.has(t))common++;
+    return common/(a.size+b.size-common)>=0.85;
+  }
   async function communityIssues(db,now){
-    const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),12000);
-    // Safe filter from the Stack Exchange API. Includes only question ID,
-    // title, creation/activity timestamps, and response quota/backoff.
-    const params=new URLSearchParams({site:'lifehacks',q:'storage',sort:'activity',order:'desc',pagesize:'25',
-      filter:'!-.GhD2Ejv)pR*PJtQT179usL'});
-    try{
+    const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),18000);
+    let upstreamPause=false,failedCode='provider_unavailable';
+    async function pause(seconds){
+      if(!Number.isSafeInteger(seconds)||seconds<=0||seconds>86400)return;
+      await db.prepare('UPDATE community_scan_limits SET last_run_ms=MAX(last_run_ms, ?) WHERE bucket=?')
+        .bind(now+seconds*1000,socialPolicy.bucket).run();
+      upstreamPause=true;
+    }
+    async function readSource(site){
+      // Safe filter: ID, title, creation/activity, quota and backoff only.
+      const params=new URLSearchParams({site,q:'storage',sort:'activity',order:'desc',pagesize:'25',
+        filter:'!-.GhD2Ejv)pR*PJtQT179usL'});
       const r=await fetch('https://api.stackexchange.com/2.3/search/advanced?'+params,{
         method:'GET',headers:{accept:'application/json'},signal:ac.signal,redirect:'error',credentials:'omit',cache:'no-store'});
-      async function wait(seconds){
-        if(Number.isSafeInteger(seconds)&&seconds>0&&seconds<=86400)
-          await db.prepare('UPDATE community_scan_limits SET last_run_ms=MAX(last_run_ms, ?) WHERE bucket=?')
-            .bind(now+seconds*1000,socialPolicy.bucket).run();
-      }
       if(!r.ok){
         const retry=r.headers.get('retry-after');
-        await wait(Number(retry)||Math.ceil((Date.parse(retry)-now)/1000));
+        await pause(Number(retry)||Math.ceil((Date.parse(retry)-now)/1000));
+        if(r.status===429)upstreamPause=true;
       }
       let data;
       try{({data}=await payload(r,'lifehacks_community'));}
       catch(e){if(r.ok||ac.signal.aborted)throw e;statusError(r.status,'lifehacks_community',null);}
       if(data?.backoff!=null){
         requireData(Number.isSafeInteger(data.backoff)&&data.backoff>=1&&data.backoff<=86400);
-        await wait(data.backoff);
+        await pause(data.backoff);
       }
       if(!r.ok)statusError(r.status,'lifehacks_community',data);
       requireData(object(data)&&r.status===200);
-      if(data.error_id||data.quota_remaining===0)fail('provider_quota');
+      if(data.quota_remaining===0){upstreamPause=true; fail('provider_quota');}
+      if(data.error_id)fail('provider_unavailable');
       requireData(Array.isArray(data.items)&&data.items.length<=25&&data.items.every(object));
-      const seen=new Set(),texts=new Set(),matches=new Map();
-      let sampled=0;
-      for(const q of data.items){
-        const {question_id:id,title,creation_date:created,last_activity_date:active}=q;
-        if(!Number.isSafeInteger(id)||id<1||seen.has(id)||!text(title)||title.length>300||
-          !Number.isSafeInteger(created)||created<1200000000||!Number.isSafeInteger(active)||active<created||active>Math.floor(now/1000))continue;
-        seen.add(id);sampled++;
-        if(sensitive(title)||/[<>]/.test(title))continue;
-        const phrase=title.toLowerCase().replace(/&(?:#(?:x[a-f0-9]+|[0-9]+)|[a-z]+);/g,' ').replace(/[^a-z0-9]+/g,' ').trim();
-        if(!phrase||texts.has(phrase))continue;
-        texts.add(phrase);
-        const groups=themes.filter(t=>t.fits(phrase));
-        if(groups.length!==1)continue;
-        const group=matches.get(groups[0].id)??[];
-        group.push({questionId:String(id),createdAt:new Date(created*1000).toISOString().slice(0,10)});
-        matches.set(groups[0].id,group);
+      return data.items;
+    }
+    try{
+      const seen=new Set(),observations=[],coverage=[];
+      for(const {site,name} of socialSources){
+        if(upstreamPause||ac.signal.aborted){coverage.push({site,name,status:'skipped',sampled:0});continue;}
+        let items;
+        try{items=await readSource(site);}
+        catch(e){
+          failedCode=ac.signal.aborted?'provider_timeout':e instanceof ProviderError?e.message:'provider_unavailable';
+          coverage.push({site,name,status:'unavailable',sampled:0});continue;
+        }
+        let sampled=0;
+        for(const q of items){
+          const {question_id:id,title,creation_date:created,last_activity_date:active}=q, key=site+':'+id;
+          if(!Number.isSafeInteger(id)||id<1||seen.has(key)||!text(title)||title.length>300||
+            !Number.isSafeInteger(created)||created<1200000000||!Number.isSafeInteger(active)||active<created||active>Math.floor(now/1000))continue;
+          seen.add(key);sampled++;
+          if(sensitive(title)||/[<>]/.test(title))continue;
+          const phrase=title.toLowerCase().replace(/&(?:#(?:x[a-f0-9]+|[0-9]+)|[a-z]+);/g,' ').replace(/[^a-z0-9]+/g,' ').trim();
+          if(!phrase)continue;
+          const groups=themes.filter(t=>t.fits(phrase));
+          // Direct constraints (e.g. rental/no-drill) take precedence over broad shelf intent.
+          const main=groups.find(x=>x.id==='rental')??(groups.length===1?groups[0]:null);
+          if(main)observations.push({site,id,created,phrase,theme:main.id});
+        }
+        coverage.push({site,name,status:'ok',sampled});
       }
-      const rows=themes.filter(t=>matches.has(t.id)).map(({fits,...t})=>{
-        const group=matches.get(t.id);
-        return {...t,count:group.length,repeatInSample:group.length>=2,examples:group.slice(0,3)};
-      }).sort((a,b)=>b.count-a.count);
+      if(!coverage.some(x=>x.status==='ok'))fail(failedCode);
+      const unique=[];
+      let duplicates=0;
+      // A cross-post does not become newer independent evidence on repost.
+      for(const r of observations.sort((a,b)=>a.created-b.created||a.site.localeCompare(b.site)||a.id-b.id)){
+        if(unique.some(u=>u.theme===r.theme&&nearDuplicate(u.phrase,r.phrase))){duplicates++;continue;}
+        unique.push(r);
+      }
+      const rows=themes.flatMap(({fits,...t})=>{
+        const group=unique.filter(x=>x.theme===t.id);
+        if(!group.length)return [];
+        const age={recent90:0,prior90:0,older:0};
+        for(const x of group)age[period(x.created*1000,now)]++;
+        const sources=[...new Set(group.map(x=>x.site))];
+        const recent=group.filter(x=>period(x.created*1000,now)==='recent90');
+        const signal=recent.length>=3&&new Set(recent.map(x=>x.site)).size>=2?'cross_community_recent':
+          group.length>=2?'repeated_in_sample':'single_observation';
+        return [{...t,count:group.length,repeatInSample:group.length>=2,age,sources,signal,
+          examples:group.slice().sort((a,b)=>b.created-a.created).slice(0,3)
+            .map(x=>({site:x.site,questionId:String(x.id),createdAt:new Date(x.created*1000).toISOString().slice(0,10)}))}];
+      }).sort((a,b)=>b.age.recent90-a.age.recent90||b.count-a.count);
       return {provider:'lifehacks_community',kind:'discussion_sample',geography:'unknown',scope:'home_storage',topic:'storage',
-        source:socialSource,order:'activity',runAt:new Date(now).toISOString(),sampled,rows};
-    }catch(e){
-      if(ac.signal.aborted||e?.name==='AbortError')fail('provider_timeout');
-      if(e instanceof ProviderError)throw e;
-      fail('provider_unavailable');
+        network:'Stack Exchange',order:'activity',runAt:new Date(now).toISOString(),sampled:coverage.reduce((n,x)=>n+x.sampled,0),
+        coverage,duplicates,rows};
     }finally{clearTimeout(timer);}
   }
   function statusError(status, provider, data) {

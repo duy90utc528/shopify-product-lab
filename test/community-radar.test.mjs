@@ -9,7 +9,7 @@ function setup(t,data){
  t.after(()=>DB.close());
  let now=Date.parse('2026-12-13T11:50:00Z');
  t.mock.method(Date,'now',()=>now);
- t.mock.method(globalThis,'fetch',async(url,options)=>{requests.push({url,options});return typeof data==='function'?data():Response.json(data);});
+ t.mock.method(globalThis,'fetch',async(url,options)=>{requests.push({url,options});return typeof data==='function'?data(new URL(url)):Response.json(new URL(url).searchParams.get('site')==='lifehacks'?data:{items:[],quota_remaining:200});});
  async function call(body={scope:'home_storage'},signed=true){
   const r=await worker.fetch(new Request(origin+'/api/research/community-issues',{method:'POST',headers:{origin,
     'content-type':'application/json',...(signed?{'oai-authenticated-user-id':'owner'}:{})},body:JSON.stringify(body)}),{DB});
@@ -47,6 +47,40 @@ test('one community source with no matching titles returns no hypotheses, no fab
  const x=setup(t,{items:[post(1,'Plant tree')],quota_remaining:200});
  const r=await x.call();
  assert.equal(r.status,200);assert.deepEqual(r.body.rows,[]);
+});
+test('reposts across sources count once, recency uses creation, and partial coverage is visible',async t=>{
+ const recent=Math.floor(Date.parse('2026-11-30T00:00:00Z')/1000);
+ const make=(id,title,creation_date=recent)=>({...post(id,title),creation_date,last_activity_date:recent+86400});
+ const x=setup(t,url=>Response.json(url.searchParams.get('site')==='lifehacks'?{items:[
+  make(1,'How to organize food containers by lid size?'),
+  make(2,'Need ideas to store kitchen food containers when the drawer is shallow')
+ ]}:{items:[
+  make(1,'How to organize food containers by lid size!'),
+  make(2,'Can I stack food containers without losing the matching lids'),
+  make(3,'How should I dry wet towels in the bathroom?',1700000000),
+  make(4,'Can I stack food containers without losing the matching lids safely?')
+ ]}));
+ let r=await x.call();
+ assert.equal(r.status,200);
+ assert.equal(r.body.sampled,6);
+ assert.equal(r.body.duplicates,2);
+ assert.deepEqual(r.body.coverage.map(x=>x.sampled),[2,4]);
+ assert.equal(r.body.rows[0].signal,'cross_community_recent');
+ assert.deepEqual(r.body.rows[0].age,{recent90:3,prior90:0,older:0});
+ assert.deepEqual(r.body.rows[1].age,{recent90:0,prior90:0,older:1});
+});
+test('provider backoff prevents reading the second community and labels incomplete coverage',async t=>{
+ const x=setup(t,()=>Response.json({items:[],backoff:190,quota_remaining:100}));
+ const r=await x.call();
+ assert.equal(r.status,200);
+ assert.deepEqual(r.body.coverage.map(x=>x.status),['ok','skipped']);
+ assert.equal(x.requests.length,1);
+ x.advance(65000);
+ assert.equal((await x.call()).status,429);
+});
+test('second community fetch error does not masquerade as a valid empty source',async t=>{
+ const x=setup(t,url=>url.searchParams.get('site')==='diy'?new Response('down',{status:502}):Response.json({items:[]}));
+ assert.deepEqual((await x.call()).body.coverage.map(x=>x.status),['ok','unavailable']);
 });
 test('upstream retry-after is shared and no automatic retry occurs',async t=>{
  const x=setup(t,()=>new Response('error',{status:429,headers:{'retry-after':'180'}}));

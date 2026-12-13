@@ -21,7 +21,8 @@ with sync_playwright() as pw:
     data=flow.value.json()
     assert flow.value.ok,(flow.value.status,data)
     assert data['provider']=='lifehacks_community' and data['geography']=='unknown'
-    assert 0<data['sampled']<=25 and len(data['rows'])>=1
+    assert 0<data['sampled']<=50 and len(data['rows'])>=1
+    assert set((x['site'],x['status']) for x in data['coverage'])=={('lifehacks','ok'),('diy','ok')},data['coverage']
     expect(pg.locator('#community-results article')).to_have_count(len(data['rows']))
     expect(pg.locator('#community-status')).to_contain_text('Không biết địa lý/người mua')
     pg.locator('#community-results button').first.click()
@@ -30,4 +31,4 @@ with sync_playwright() as pw:
     assert posts==[a.base+'api/research/community-issues'],posts
     assert pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
     assert not errors,errors
-    print(data['runAt'],data['sampled'],[(r['id'],r['count']) for r in data['rows']])
+    print(data['runAt'],data['coverage'],data['duplicates'],[(r['id'],r['count'],r['age']) for r in data['rows']])

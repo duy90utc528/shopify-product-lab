@@ -3,22 +3,37 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const el=(tag,t,cls)=>{const x=document.createElement(tag);if(t)x.textContent=t;if(cls)x.className=cls;return x;};
+const sourcesById={lifehacks:{name:'Lifehacks',url:'https://lifehacks.stackexchange.com/'},diy:{name:'Home Improvement',url:'https://diy.stackexchange.com/'}};
 const status=$('community-status'),target=$('community-results'),run=$('community-go');
 function render(d){
  const stamp=Date.parse(d?.runAt);
  if(d?.provider!=='lifehacks_community'||d.kind!=='discussion_sample'||d.geography!=='unknown'||d.scope!=='home_storage'||
-    !Number.isFinite(stamp)||!Number.isInteger(d.sampled)||d.sampled<0||d.sampled>25||!Array.isArray(d.rows)||d.rows.length>6)
+    !Number.isFinite(stamp)||!Number.isInteger(d.sampled)||d.sampled<0||d.sampled>50||!Array.isArray(d.rows)||d.rows.length>8||
+    !Array.isArray(d.coverage)||d.coverage.length!==2||!Number.isInteger(d.duplicates)||d.duplicates<0||d.duplicates>d.sampled)
    throw Error('Kết quả nguồn không đúng định dạng.');
+ const labels=[];
+ const visited=new Set();
+ for(const c of d.coverage){
+  if(!c||!Object.hasOwn(sourcesById,c.site)||visited.has(c.site)||!['ok','unavailable','skipped'].includes(c.status)||
+     !Number.isInteger(c.sampled)||c.sampled<0||c.sampled>25||(c.status!=='ok'&&c.sampled>0))throw Error('Độ phủ nguồn không hợp lệ.');
+  visited.add(c.site);
+  labels.push(sourcesById[c.site].name+': '+(c.status==='ok'?c.sampled+' câu':c.status==='skipped'?'chưa đọc do hạn mức hoặc chờ quá lâu':'nguồn không trả dữ liệu'));
+ }
+ if(d.coverage.reduce((n,y)=>n+y.sampled,0)!==d.sampled)throw Error('Tổng mẫu không hợp lệ.');
  const cards=d.rows.map(row=>{
   if(typeof row.name!=='string'||row.name.length>180||typeof row.idea!=='string'||row.idea.length>220||
     typeof row.seed!=='string'||!/^[a-z][a-z -]{1,79}$/.test(row.seed)||!Number.isInteger(row.count)||
-    row.count<1||row.count>d.sampled||!Array.isArray(row.examples)||row.examples.length>3)throw Error('Nhóm vấn đề không hợp lệ.');
+    row.count<1||row.count>d.sampled||!Array.isArray(row.examples)||row.examples.length>3||
+    !Array.isArray(row.sources)||!row.sources.length||row.sources.length>2||new Set(row.sources).size!==row.sources.length||
+    !row.sources.every(site=>Object.hasOwn(sourcesById,site))||!['cross_community_recent','repeated_in_sample','single_observation'].includes(row.signal)||
+    !['recent90','prior90','older'].every(k=>Number.isInteger(row.age?.[k])&&row.age[k]>=0)||
+    row.age.recent90+row.age.prior90+row.age.older!==row.count)throw Error('Nhóm vấn đề không hợp lệ.');
   const card=el('article',null,'card');
   const sources=el('ul');
   for(const ex of row.examples){
-   if(typeof ex?.questionId!=='string'||!/^\d+$/.test(ex.questionId)||!/^\d{4}-\d\d-\d\d$/.test(ex.createdAt))continue;
-   const li=el('li'),a=el('a','Câu hỏi gốc · '+ex.createdAt);
-   a.href='https://lifehacks.stackexchange.com/questions/'+ex.questionId;a.target='_blank';a.rel='noopener noreferrer';li.append(a);sources.append(li);
+   if(!Object.hasOwn(sourcesById,ex?.site)||typeof ex?.questionId!=='string'||!/^\d+$/.test(ex.questionId)||!/^\d{4}-\d\d-\d\d$/.test(ex.createdAt))continue;
+   const li=el('li'),a=el('a',sourcesById[ex.site].name+' · '+ex.createdAt);
+   a.href=sourcesById[ex.site].url+'questions/'+ex.questionId;a.target='_blank';a.rel='noopener noreferrer';li.append(a);sources.append(li);
   }
   const button=el('button','Dò giải pháp sản phẩm','soft');button.type='button';
   button.addEventListener('click',()=>{
@@ -27,13 +42,16 @@ function render(d){
    status.textContent='Đã điền cụm giả thuyết. Chưa gửi từ khóa hoặc gọi nguồn khác.';
   });
   card.append(el('strong',row.name),
-    el('p',row.count>=2?row.count+' câu trong mẫu có cùng chủ đề':'Chỉ có 1 câu trong mẫu','quiet'),
+    el('p',row.count+' thảo luận sau lọc trùng · '+row.sources.length+' cộng đồng','quiet'),
+    el('p','90 ngày qua: '+row.age.recent90+' · 90 ngày trước đó: '+row.age.prior90+' · Cũ hơn: '+row.age.older,'quiet'),
+    el('p',row.signal==='cross_community_recent'?'Ưu tiên kiểm chứng · lặp gần đây ở hai cộng đồng':
+     row.signal==='repeated_in_sample'?'Có lặp trong mẫu · chưa đủ căn cứ thị trường':'Một câu · chỉ là giả thuyết'),
     el('p',row.idea),sources,button);
   return card;
  });
- if(d.rows.reduce((n,r)=>n+r.count,0)>d.sampled)throw Error('Số câu vượt quá mẫu.');
- status.textContent=d.sampled+' câu hỏi được xem · '+new Date(stamp).toISOString()+
-   ' · Sắp theo hoạt động, có thể gồm câu cũ. Không biết địa lý/người mua; không phải volume hay doanh số.';
+ if(d.rows.reduce((n,r)=>n+r.count,0)+d.duplicates>d.sampled)throw Error('Số câu vượt quá mẫu.');
+ status.textContent=labels.join(' · ')+' · Bỏ '+d.duplicates+' bản trùng/gần trùng · '+new Date(stamp).toISOString()+
+   '. Mẫu sắp theo hoạt động, không đo tăng trưởng. Không biết địa lý/người mua; không phải volume hay doanh số.';
  target.replaceChildren(...(cards.length?cards:[el('p','Chưa có câu đủ khớp nhóm vấn đề. Không có dữ liệu để kết luận.')]));
  target.hidden=false;
 }
@@ -42,8 +60,8 @@ const messages={rate_limited:'Hãy chờ ít nhất một phút hoặc kiểm tr
  provider_invalid_response:'Phản hồi nguồn không đúng định dạng.'};
 run.addEventListener('click',async()=>{
  if(run.disabled)return;run.disabled=true;target.hidden=true;target.replaceChildren();
- status.textContent='Đang đọc tối đa 25 câu hỏi công khai…';
- const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),15000);
+ status.textContent='Đang đọc tối đa 50 câu hỏi từ hai cộng đồng…';
+ const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),22000);
  try{
   const r=await fetch('./api/research/community-issues',{method:'POST',headers:{'content-type':'application/json'},
     credentials:'same-origin',cache:'no-store',signal:ac.signal,body:JSON.stringify({scope:'home_storage'})});
