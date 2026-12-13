@@ -10,7 +10,26 @@ Mục tiêu OneLab: tìm ứng viên cho một cửa hàng Shopify, ưu tiên th
 | [Dropship.io](https://help.dropship.io/en/articles/18967120-how-accurate-are-the-sales-and-revenue-numbers) | Theo dõi thời gian, dùng ngày đã kết thúc và gắn cảnh báo dữ liệu ước tính. | Ước tính đối thủ không phải số đơn xác nhận hoặc bằng chứng nhu cầu riêng của SKU mình. |
 | [Sell The Trend](https://www.sellthetrend.com/faq) | Đưa nghiên cứu đi tiếp tới tìm hàng và vận hành thử, thay vì lưu một danh sách để quên. | Số đơn từ một nhóm nguồn không đại diện toàn thị trường; chưa có quote và mẫu thì chưa duyệt SKU. |
 
-## Phần đưa vào OneLab trong lần sửa này
+## Các công cụ tạo dữ liệu như thế nào?
+
+Phần dưới tách điều hãng công khai với quyết định thiết kế của OneLab. Không suy đoán cách vượt quyền của đối thủ hoặc coi họ công khai toàn bộ quy trình nội bộ.
+
+| Công cụ | Cơ chế được công khai | OneLab tự triển khai |
+| --- | --- | --- |
+| [Keyword.io](https://www.keyword.io/) | Bắt đầu từ seed và gom gợi ý autocomplete trên nhiều nền tảng. Gợi ý là cụm từ, không phải volume. | Tự sinh seed từ nhóm sản phẩm vừa tìm được, tạo biến thể theo tên gọi/công dụng/vấn đề, khử trùng, gom theo sản phẩm và tách ý định mua, so sánh, tìm cách dùng. Không gắn số cho cụm do app tự tạo. |
+| [Keyword Tool](https://keywordtool.io/api) | Họ tách gợi ý khỏi phần đo nhu cầu. Với Google/Bing dùng dữ liệu Keyword Planner tương ứng; [nhiều nền tảng khác lấy clickstream bên thứ ba để ước tính](https://help.keywordtool.io/en/articles/1184768). | Khi có quyền, gọi thẳng [Google Ads Keyword Planning](https://developers.google.com/google-ads/api/docs/keyword-planning/generate-keyword-ideas), ghi phạm vi US, close variants và chuỗi tháng. Không cộng các cụm mà nguồn đã nhóm chung. Không có đo lường Amazon/TikTok thì để thiếu. |
+| [FastMoss](https://developers.fastmoss.com/api/overview) / [Kalodata](https://www.kalodata.com/knowledge.html) | Nối lịch sử mặt hàng với shop, video và creator; lọc theo ngành và thời gian. Kalodata nói rõ doanh số/GMV được mô hình hóa từ thông tin công khai, không phải dữ liệu giao dịch từ seller. FastMoss công khai dữ liệu trả về và bộ lọc, không đủ căn cứ để khẳng định cách thu thập hay hiệu chỉnh nội bộ giống Kalodata. | Tạo hồ sơ theo nhóm hàng, ghi ID mã nguồn khi được phép, nối đúng biến thể, đối chiếu mức tập trung theo creator nếu dữ liệu cho phép. Một video nhiều view không làm tăng bằng chứng về giao dịch. |
+| [Dropship.io](https://help.dropship.io/en/articles/18967131-where-does-dropship-s-data-come-from) | Họ mô tả đọc số lượng bán lũy kế công khai của cùng sản phẩm TikTok Shop theo ngày rồi lấy chênh lệch. Doanh thu là ước tính dựa trên giá các biến thể. Không áp công thức này sang Shopify đối thủ. | Chỉ tính thay đổi bộ đếm nếu nguồn trực tiếp cho phép việc lấy và giữ dữ liệu đó. Cùng ID, cùng kỳ, cùng đơn vị; bộ đếm làm tròn giữ dưới dạng khoảng; thiếu ngày không điền 0; giảm/reset không ghi là đơn âm hoặc tự gán thành hoàn. Vẫn là thay đổi quan sát, không phải đơn xác nhận. |
+| [Minea](https://www.minea.com/performing-ads) | Lập chỉ mục quảng cáo và liên kết với sản phẩm/cửa hàng; lọc theo ngày chạy, tương tác và phạm vi. Những số chi tiêu là tín hiệu ước tính. | Dùng video/quảng cáo được phép tham chiếu để tách khách hàng, vấn đề, hook, cách demo, lời hứa, offer. Đưa sang một thử nghiệm organic do mình quay. Không tải lại clip đối thủ, không coi tuổi thọ quảng cáo là lãi. |
+
+### Phạm vi xây v1: chiều sâu ở một ngách
+
+1. Ưu tiên một danh mục cố định ở Mỹ (ví dụ đồ sắp xếp nhà cửa hoặc đồ thủ công), không yêu cầu người dùng chuẩn bị keyword. API danh mục có quyền sản xuất là cổng đầu tiên; [eBay Browse](https://developer.ebay.com/api-docs/buy/api-browse.html) là ứng viên danh mục, chỉ chứng minh nguồn cung đang chào bán.
+2. Luồng: **danh mục → nhóm sản phẩm → cụm nhu cầu Google → bằng chứng nội dung → lý do thử/loại**. Mỗi hồ sơ giữ siêu dữ liệu tối thiểu: nguồn, thị trường, biến thể, kỳ đo, đơn vị, độ phủ, loại số đo (quan sát/ước tính/đơn xác nhận) và lý do thiếu. Không lưu danh mục đối tác nếu quyền không cho giữ hoặc dẫn xuất.
+3. Đóng vòng bằng đơn và biên lợi nhuận organic của chính cửa hàng ở giai đoạn sau. Không coi một danh mục cập nhật gần nhất là lịch sử. Xây lịch sử được phép giữ trước khi gọi một mặt hàng là đang lên.
+4. Mỗi tích hợp chỉ được gọi là hoạt động khi chạy qua giao diện với phản hồi thật. Không mua gói trung gian, không dựa vào công cụ giả lập hoặc chia sẻ khóa. Xem [kế hoạch triển khai và nghiệm thu](BUILD-PLAN-US.md).
+
+## Adapter FastMoss đã viết trước đây (tùy chọn)
 
 **Market Radar** là đường vào thứ hai của Discovery. Trước đây cần biết ít nhất một ngách hoặc vấn đề. Nay khi có nguồn FastMoss hợp lệ, có thể xem bảng mới niêm yết hoặc bảng bán nhiều của Mỹ **không cần nhập trước keyword**. Chọn một dòng để đề xuất tên loại hàng chung; phải người dùng kiểm tra/sửa lại trước khi dùng để tra ý định tìm. Nếu không bóc được tên chung, app để trống. Không có thao tác tự đăng, tự đặt mẫu hoặc chạy ads.
 
