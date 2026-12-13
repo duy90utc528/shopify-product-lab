@@ -8,17 +8,18 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: ['22', '24']
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
-          node-version: '22'
+          node-version: ${{ matrix.node }}
           package-manager-cache: false
-      - name: Check JavaScript
-        run: |
-          node --check app.js
-          node --check core.js
-      - name: Test app and Shopify adapter
+      - name: Compile Worker and validate app assets
+        run: node --input-type=module -e 'import {compileWorker} from "./scripts/build-worker.mjs"; compileWorker()'
+      - name: Test workspace, research and Shopify adapter
         run: node --test

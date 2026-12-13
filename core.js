@@ -66,8 +66,8 @@ function parseCSV(text){
  return rows;
 }
 const metricKey=r=>[r.date,r.channel,r.medium,r.creative].join('|');
-function validateMetric(r,p){
- check(validDate(r.date)&&r.date<=day(),'Ngày báo cáo phải hợp lệ, không ở tương lai');
+function validateMetric(r,p,today=day()){
+ check(validDate(r.date)&&r.date<=today,'Ngày báo cáo phải hợp lệ, không ở tương lai');
  check(/^[a-z0-9_]{1,48}$/.test(r.channel)&&mediumList.includes(r.medium),'Kênh hoặc loại traffic không hợp lệ');
  check(r.creative==='unknown'||p.posts.some(v=>v.id===r.creative),'Mã clip không có trong kế hoạch');
  check(numeric.every(k=>num(r[k]))&&numeric.slice(0,6).every(k=>Number.isInteger(r[k])),'Cần số không âm; số lượt/đơn phải nguyên');
@@ -92,10 +92,18 @@ function upsert(oldRows,rows,key){
 }
 function checkText(s,max=5000){return typeof s==='string'&&s.length<=max}
 const texts=(obj,fields)=>fields.every(k=>checkText(obj[k]));
-function validateState(s){
+function validateState(s,today=day()){
  check(s?.schema==='onelab/v1'&&typeof s.demo==='boolean'&&Array.isArray(s.products)&&s.products.length>0&&s.products.length<=250,'Định dạng sao lưu không hỗ trợ');
  check(s.products.some(p=>p.id===s.active)&&new Set(s.products.map(p=>p.id)).size===s.products.length&&new Set(s.products.map(p=>p.sku.toLowerCase())).size===s.products.length,'Trùng SKU hoặc thiếu sản phẩm đang chọn');
+ check(s.nominee===undefined||s.nominee===''||s.products.some(p=>p.id===s.nominee),'SKU ưu tiên không tồn tại');
  for(const p of s.products){
+  check(['scores','checks','angles','evidence','quotes','posts','orders','metrics'].every(k=>Array.isArray(p[k])),'Thiếu danh sách dữ liệu');
+  for(const rows of [p.evidence,p.quotes])check(rows.every(r=>checkText(r.id,80)&&r.id.trim())&&new Set(rows.map(r=>r.id)).size===rows.length,'Mã dòng rỗng hoặc trùng');
+  if(p.sample!==undefined){
+   const v=p.sample;
+   check(v&&texts(v,['date','result','note','quote'])&&['pass','fail','pending'].includes(v.result)&&(!v.date||validDate(v.date))&&
+    (v.result==='pending'||(v.date&&v.note.trim()&&v.quote===p.selected&&v.quote&&p.quotes.some(q=>q.id===v.quote))),'Mẫu phải có ngày, ghi chú và đúng báo giá đã chọn');
+  }
   check(texts(p,['id','name','sku','query','buyer','difference','selected'])&&p.name.trim()&&/^[A-Za-z0-9_-]{1,48}$/.test(p.sku)&&/^[A-Za-z0-9_-]{1,80}$/.test(p.id));
   check(p.scores.length===weights.length&&p.scores.every(x=>Number.isInteger(x)&&x>=0&&x<=5)&&p.checks.length===criteria.length&&p.checks.every(x=>typeof x==='boolean'));
   check(p.angles.length===3&&p.angles.every(x=>checkText(x,150)));
@@ -106,7 +114,7 @@ function validateState(s){
   const def=draftProduct();check(p.posts.length===12&&p.posts.every((v,i)=>v.id===def.posts[i].id&&texts(v,['date','channel','hook','demo','status','link'])&&(!v.link||urlOK(v.link))&&(!v.date||validDate(v.date))));
   check(p.orders.every(o=>texts(o,['ref','date','due','status','note'])&&statusList.includes(o.status)&&validDate(o.date)&&(!o.due||validDate(o.due))&&num(o.paid)&&num(o.refunded)&&Number.isInteger(o.qty)&&o.qty>0));
   check(new Set(p.orders.map(r=>r.ref)).size===p.orders.length);
-  p.metrics.forEach(r=>validateMetric(r,p));check(new Set(p.metrics.map(metricKey)).size===p.metrics.length);
+  p.metrics.forEach(r=>validateMetric(r,p,today));check(new Set(p.metrics.map(metricKey)).size===p.metrics.length);
  }
  return s;
 }
@@ -137,6 +145,106 @@ function demoState(){
  p.orders=p.metrics.flatMap((r,i)=>Array.from({length:r.orders},(_,j)=>({ref:'M-'+(100+i*2+j),date:r.date,due:day(i),qty:1,paid:39,refunded:0,status:statusList[i<4?3:i<6?2:1],note:'Đơn minh họa'})));
  return {schema:'onelab/v1',demo:true,active:p.id,products:[p]};
 }
-const api={uid,day,validDate,money,num,urlOK,check,statusList,sources,scoreNames,weights,criteria,costNames,metricCols,numeric,mediumList,fields,draftProduct,rank,calc,aggregate,gate,overdue,slug,utm,csv,parseCSV,metricKey,validateMetric,importMetrics,upsert,validateState,shopOrders,demoState};
+// Operational gates are deliberately independent of self-reported scores.
+// Evidence is grouped by host/provider; this is not proof a source is independent.
+function inspect(p){
+ const entries=p.evidence.filter(e=>e.note.trim()&&e.date<=day()&&urlOK(e.url));
+ const hosts=new Set(entries.map(e=>new URL(e.url).hostname.toLowerCase().replace(/^(www|m)\./,'')));
+ const signals=sources.map(k=>({name:k,count:entries.filter(e=>e.source===k).length}));
+ const checks=[
+  ['Nêu rõ khách hàng và khác biệt',!!(p.buyer.trim()&&p.difference.trim())],
+  ['Có tín hiệu nhu cầu',signals[0].count>0],
+  ['Có giao dịch SKU tương tự, không chỉ giá đăng',signals[1].count>0],
+  ['Có phản hồi từ người dùng',signals[2].count>0],
+  ['Có đối thủ để so sánh',signals[3].count>0],
+  ['Có từ 3 tên miền nguồn khác nhau',hosts.size>=3]
+ ];
+ const gaps=checks.filter(r=>!r[1]).map(r=>r[0]);
+ return {hosts:hosts.size,signals,checks,gaps,pass:!gaps.length,covered:checks.length-gaps.length};
+}
+function shortlist(items){
+ return items.map(p=>({p,review:inspect(p),score:rank(p)}))
+  .sort((a,b)=>b.review.covered-a.review.covered||b.score-a.score||a.p.sku.localeCompare(b.p.sku));
+}
+function mergePilot(old,pilot){
+ validateState(pilot);check(!pilot.demo&&pilot.products.every(p=>!p.metrics.length&&!p.orders.length),'Hồ sơ không phải bản nghiên cứu');
+ if(!old.products.length||old.demo)return validateState(pilot);
+ const additions=pilot.products.filter(p=>!old.products.some(x=>p.id===x.id||p.sku.toLowerCase()===x.sku.toLowerCase()));
+ check(additions.length,'Các ứng viên này đã có trong danh sách. Không ghi đè.');
+ return validateState({...old,products:[...old.products,...additions]});
+}
+function economics(c){
+ const base=calc(c);
+ const netFactor=1-c.rate/100;
+ const required=c.unit+c.ship+c.duty+c.flat+c.reserve+c.other+c.keep+c.buffer;
+ const minPrice=netFactor>0&&c.unit>0?money(Math.max(0,Math.ceil((required/netFactor+c.discount-c.shippingIn-1e-8)*100)/100)):null;
+ const maxLanded=c.price>0?money(base.revenue*netFactor-c.flat-c.reserve-c.other-c.keep-c.buffer):null;
+ return {...base,minPrice,maxLanded};
+}
+function workflow(state,p){
+ const focus=p.id===state.nominee,review=inspect(p),g=gate(p);
+ const offers=p.quotes.filter(q=>q.unit>0&&q.name.trim()&&q.days>=1);
+ const count=new Set(offers.map(q=>q.name.trim().toLowerCase())).size;
+ const selected=offers.find(q=>q.id===p.selected);
+ const goodQuote=!!selected&&['unit','ship','duty'].every(k=>selected[k]===p.costs[k]);
+ const sample=p.sample?.quote===p.selected&&p.selected?p.sample:null;
+ const tested=sample?.result==='pass'&&!!sample.note.trim()&&!!sample.date&&sample.date<=day()&&p.checks[0];
+ const costs=p.costs;
+ const priced=costs.price>costs.discount&&costs.reserve>0&&costs.keep>0&&costs.buffer>0&&costs.unit>0&&(costs.flat>0||costs.rate>0);
+ const profit=calc(costs).stress>0;
+ const offer=p.offer;
+ const copy=!!(offer.title.trim()&&offer.copy.trim()&&offer.policy.trim()&&slug(offer.code))&&!/draft only|do not publish/i.test(offer.policy);
+ const launched=copy&&urlOK(offer.url)&&p.checks[3]&&p.checks[4];
+ const published=p.posts.filter(v=>v.status==='Đã đăng'&&v.date&&v.date<=day()&&v.hook.trim()&&v.demo.trim()&&urlOK(v.link));
+ const videos=new Set(published.map(v=>v.link)).size;
+ const organic=p.metrics.filter(r=>r.medium==='organic');
+ const matched=organic.filter(r=>r.orders>r.refundOrders&&r.sessions>0&&published.some(v=>v.id===r.creative&&slug(v.channel)===r.channel&&v.date<=r.date));
+ const tracked=new Set(matched.map(r=>r.creative)).size;
+ const measured=tracked>=2&&new Set(matched.map(r=>r.date)).size>=3&&organic.every(r=>!r.orders||r.cost>0)&&p.checks[5];
+ const delivery=p.orders.filter(o=>o.status==='Đã giao'&&o.paid>o.refunded&&o.date<=day()).length;
+ const issues=p.orders.filter(o=>overdue(o)||o.status==='Yêu cầu trả');
+ const ready=focus&&review.pass&&goodQuote&&count>=2&&tested&&p.checks[1]&&p.checks[2]&&priced&&profit;
+ const stages=[
+  ['Sàng lọc','search',review.pass,review.gaps.length?'Cần kiểm chứng: '+review.gaps[0]:'Đã ghi đủ 6 tiêu chí nghiên cứu'],
+  ['Chốt một SKU','search',focus,focus?'Đang ưu tiên '+p.sku:'Chọn một giả thuyết để thử, không phải tuyên bố thắng'],
+  ['So báo giá','box',count>=2&&goodQuote&&p.checks[1],count<2?'Cần 2 nhà cung cấp khác nhau, có giá và thời gian giao':!goodQuote?'Áp dụng một báo giá cho SKU':'Đối chiếu giao hàng, tracking và đổi trả'],
+  ['Kiểm mẫu','box',!!(tested&&p.checks[2]),sample?.result==='fail'?'Mẫu không đạt. Dừng, đổi nguồn hoặc thử lại.':tested?'Xác nhận an toàn và quyền sử dụng':'Thử mẫu thật và ghi kết quả cho báo giá đã chọn'],
+  ['Lợi nhuận','wallet',priced&&profit,!priced?'Nhập giá, phí thanh toán, dự phòng hoàn, mức giữ và chi phí tăng':profit?'Còn lãi sau kịch bản xấu':'Kịch bản xấu không còn dư địa. Đàm phán lại hoặc dừng.'],
+  ['Trang Shopify','store',launched,!copy?'Thay nội dung nháp bằng thông tin và chính sách đã xác minh':'Xác nhận URL thật, trang bán, checkout và nhận tiền'],
+  ['Thử organic','video',videos===12,videos+'/12 clip có nội dung, ngày đăng và URL riêng'],
+  ['Đo lường','chart',measured,tracked+' clip có đơn. Cần 2 clip, 3 ngày, phiên, chi phí và đối soát UTM.'],
+  ['Giao & hoàn','truck',delivery>=3&&!issues.length&&p.checks[6],issues.length?issues.length+' đơn trễ hoặc có yêu cầu trả cần xử lý':delivery+'/3 đơn giao có thu tiền. Xác nhận đối soát.'],
+  ['Xét thử ads','wallet',g.pass&&!state.demo,g.rules.find(r=>!r[1])?.[0]||'Chỉ cân nhắc thử nhỏ; không bảo đảm có lãi']
+ ].map(([name,page,ok,why])=>({name,page,ok,why}));
+ stages[9].ok=stages.every(s=>s.ok);
+ const first=stages.find(s=>!s.ok);
+ const next=issues.length?stages[8]:first;
+ return {review,stages,next,ready,pass:!first&&!state.demo,canExport:ready&&copy&&!state.demo,videos,count,tracked,g};
+}
+
+// Independent optimistic-concurrency queue: at most one request in flight,
+// snapshots coalesce; a failed write never advances the revision.
+function workspaceWriter(revision,send,onChange){
+ let pending=null,busy=false,error=null;
+ const status=()=>({revision,busy,dirty:!!pending,error});
+ const update=()=>onChange(status());
+ async function flush(){
+  if(busy||!pending||error)return;
+  busy=true;update();
+  try{
+   while(pending){
+    const current=pending;
+    const result=await send({revision,state:current});
+    check(result?.revision===revision+1,'Máy chủ trả phiên bản không hợp lệ');
+    revision=result.revision;if(pending===current)pending=null;
+   }
+  }catch(e){error=e}
+  finally{busy=false;update()}
+ }
+ return {status,queue(snapshot){check(!snapshot.demo,'Không lưu mẫu lên máy chủ');pending=JSON.parse(JSON.stringify(snapshot));return flush()},
+  retry(){check(error?.status!==409,'Tải bản hiện tại và mở lại bản máy chủ trước.');error=null;return flush()}};
+}
+
+const api={inspect,shortlist,economics,workflow,mergePilot,workspaceWriter,uid,day,validDate,money,num,urlOK,check,statusList,sources,scoreNames,weights,criteria,costNames,metricCols,numeric,mediumList,fields,draftProduct,rank,calc,aggregate,gate,overdue,slug,utm,csv,parseCSV,metricKey,validateMetric,importMetrics,upsert,validateState,shopOrders,demoState};
 if(typeof module!=='undefined')module.exports=api;else scope.Lab=api;
 })(globalThis);

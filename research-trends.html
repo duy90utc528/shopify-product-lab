@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Đọc xu hướng tìm kiếm · OneLab</title>
+<link rel="stylesheet" href="./styles.css">
+<style>#content.research-tool{max-width:920px} .research-tool ol{padding-left:24px;line-height:1.7} .research-tool .card input,.research-tool .card textarea{margin:8px 0 14px} .research-tool #trend-msg{min-height:1.4em} .research-tool a.soft{padding:10px 14px;text-decoration:none;border-radius:9px}</style>
+<script defer src="./core.js"></script>
+<script defer src="./research-trends.js"></script>
+</head>
+<body>
+<main class="research-tool" id="content">
+<div class="row lead"><div><h1>Kiểm tra nhu cầu tìm kiếm</h1><p>So bốn tuần đã kết thúc với bốn tuần trước. Tệp chỉ được đọc trên thiết bị này.</p></div><a class="soft" href="./#search">Về OneLab</a></div>
+<section class="card">
+<h2>Nhập dữ liệu Google Trends</h2>
+<ol>
+<li>Mở <a href="https://trends.google.com/trends/explore?date=today%2012-m&amp;geo=US&amp;hl=en-US" target="_blank" rel="noreferrer noopener">Google Trends · Mỹ · 12 tháng</a>.</li>
+<li>Tìm tên vấn đề và từ khóa sản phẩm. Tải CSV từ biểu đồ <strong>Interest over time</strong> theo tuần.</li>
+<li>Chọn tệp ở dưới, rồi đưa bản ghi vào mục Bằng chứng của ứng viên.</li>
+</ol>
+<label for="trend-file">Tệp CSV của Google Trends</label>
+<input id="trend-file" type="file" accept=".csv,text/csv">
+<p id="trend-msg" role="status" aria-live="polite"></p>
+</section>
+<section class="card">
+<h2>Ghi chú để đưa vào hồ sơ</h2>
+<label for="trend-result">Kết quả kiểm tra</label>
+<textarea id="trend-result" readonly rows="13" placeholder="Kết quả hiện tại đây sau khi chọn tệp hợp lệ."></textarea>
+<div class="tools"><button id="trend-copy" type="button" class="primary" disabled>Sao chép ghi chú</button><button id="trend-save" type="button" class="soft" disabled>Tải ghi chú</button></div>
+<p>Điểm 0–100 là mức quan tâm tương đối. “Nền thấp” và “tập trung vào một tuần” là cờ để kiểm thêm, không phải tín hiệu mua hay dự báo bán.</p>
+</section>
+</main>
+</body>
+</html>

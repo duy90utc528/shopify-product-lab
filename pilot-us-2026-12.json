@@ -1,0 +1,582 @@
+{
+  "schema": "onelab/v1",
+  "demo": false,
+  "active": "us-charm-duo-01",
+  "products": [
+    {
+      "id": "us-charm-duo-01",
+      "name": "Kit thêu 2 charm treo túi cho người mới",
+      "sku": "US-CHARM-DUO-01",
+      "query": "beginner needlepoint bag charm kit",
+      "buyer": "Người lớn ở Mỹ muốn làm craft cùng bạn, chưa từng thêu needlepoint",
+      "difference": "Hai charm nguyên bản trong cùng bộ: mỗi người một túi chỉ phân màu, mặt lưng và móc. Video hướng dẫn cả đoạn hoàn thiện, không giả định có dụng cụ khác. Giả thuyết; cần người mới dùng thử.",
+      "scores": [
+        4,
+        0,
+        5,
+        3,
+        0
+      ],
+      "evidence": [
+        {
+          "id": "us-charm-duo-01-e1",
+          "source": "Nhu cầu",
+          "date": "2026-12-13",
+          "url": "https://www.etsy.com/seller-handbook/article/1473931456647",
+          "note": "Etsy ghi nhận tìm kiếm “beginner needlepoint kits” +175% so cùng kỳ trong 3 tháng đến 10/02/2026. Dữ liệu cấp từ khóa, cũ hơn vòng thử, không phải doanh số SKU."
+        },
+        {
+          "id": "us-charm-duo-01-e2",
+          "source": "Nhu cầu",
+          "date": "2026-12-13",
+          "url": "https://www.faire.com/news/faire-independent-retail-pulse-holiday-trends-2026",
+          "note": "Faire ghi nhận nhóm embroidery/needlepoint tăng khoảng 80% trở lên theo đơn bán sỉ tháng 6–9/2026 so cùng kỳ. Có thể chịu ảnh hưởng mùa quà tặng. Không đại diện doanh số bán lẻ Mỹ riêng của SKU."
+        },
+        {
+          "id": "us-charm-duo-01-e3",
+          "source": "Cạnh tranh",
+          "date": "2026-12-13",
+          "url": "https://www.unwind.studio/collections/needlepoint-bag-charms",
+          "note": "Đã có nhiều kit charm tương tự. Giá khởi điểm niêm yết không tương đương bộ 2 kit hoàn chỉnh và không xác nhận đơn đã bán."
+        },
+        {
+          "id": "us-charm-duo-01-e4",
+          "source": "Cạnh tranh",
+          "date": "2026-12-13",
+          "url": "https://needlepointandchill.com/collections/kits",
+          "note": "Đã có bên bán kit đầy đủ; đủ linh kiện không phải khác biệt riêng. Phải thử khả năng khách chọn gói làm cùng bạn thay vì mua hai kit rời."
+        },
+        {
+          "id": "us-charm-duo-01-e5",
+          "source": "Phản hồi",
+          "date": "2026-12-13",
+          "url": "https://www.reddit.com/r/Needlepoint/comments/1y5otni/beginner/",
+          "note": "Một thảo luận người mới gặp khó khi chọn chỉ, chỉ dùng để đặt câu hỏi demo, không đại diện cả thị trường."
+        },
+        {
+          "id": "us-charm-duo-01-e6",
+          "source": "Nguồn hàng",
+          "date": "2026-12-13",
+          "url": "https://www.needlepaint.com/about/",
+          "note": "Đầu mối tùy chỉnh và wholesale tại Mỹ. Chưa có báo giá, MOQ, thời gian giao hoặc xác nhận họ nhận làm charm hoàn chỉnh."
+        },
+        {
+          "id": "us-charm-duo-01-e7",
+          "source": "Nguồn hàng",
+          "date": "2026-12-13",
+          "url": "https://storytellerstitchery.com/pages/wholesale",
+          "note": "Đầu mối bán sỉ kit needlepoint/embroidery. Chưa có báo giá hay xác nhận nhận OEM, đóng gói bộ đôi hoặc giao thẳng."
+        }
+      ],
+      "quotes": [],
+      "selected": "",
+      "checks": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "costs": {
+        "price": 0,
+        "discount": 0,
+        "shippingIn": 0,
+        "unit": 0,
+        "ship": 0,
+        "duty": 0,
+        "rate": 0,
+        "flat": 0,
+        "reserve": 0,
+        "other": 0,
+        "buffer": 0,
+        "keep": 0
+      },
+      "offer": {
+        "title": "Two Mini Bag Charms, One Stitch Date",
+        "copy": "A beginner needlepoint kit concept for two adults. Make a matching pair of mini bag charms together. Two original designs, sorted thread packs, backing and clips, plus a step-by-step guide from the first stitch to attaching the charm. Final box contents must match the verified sample.",
+        "policy": "Draft only. Do not publish until the sample, box contents, delivery promise and returns policy are verified.",
+        "url": "",
+        "code": "duo1"
+      },
+      "angles": [
+        "Hoạt động làm cùng bạn",
+        "Người mới không phải đoán loại chỉ",
+        "Làm xong và tự gắn lên túi"
+      ],
+      "posts": [
+        {
+          "id": "a1h1v1",
+          "channel": "tiktok",
+          "date": "",
+          "hook": "Two friends, two charms. Here’s what’s in the box.",
+          "demo": "Quay hai người lớn mở hai túi riêng, làm thử mỗi người một charm; không giả định hoàn thành nhanh. Lần quay 1. Chỉ quay sau khi có mẫu thật.",
+          "status": "Ý tưởng",
+          "link": ""
+        },
+        {
+          "id": "a1h1v2",
+          "channel": "tiktok",
+          "date": "",
+          "hook": "Two friends, two charms. Here’s what’s in the box.",
+          "demo": "Quay hai người lớn mở hai túi riêng, làm thử mỗi người một charm; không giả định hoàn thành nhanh. Lần quay 2. Chỉ quay sau khi có mẫu thật.",
+          "status": "Ý tưởng",
+          "link": ""
+        },
+        {
+          "id": "a1h2v1",
+          "channel": "tiktok",
+          "date": "",
+          "hook": "A craft night where you both take something home.",
+          "demo": "Quay hai người lớn mở hai túi riêng, làm thử mỗi người một charm; không giả định hoàn thành nhanh. Lần quay 1. Chỉ quay sau khi có mẫu thật.",
+          "status": "Ý tưởng",
+          "link": ""
+        },
+        {
+          "id": "a1h2v2",
+          "channel": "tiktok",
+          "date": "",
+          "hook": "A craft night where you both take something home.",
+          "demo": "Quay hai người lớn mở hai túi riêng, làm thử mỗi người một charm; không giả định hoàn thành nhanh. Lần quay 2. Chỉ quay sau khi có mẫu thật.",
+          "status": "Ý tưởng",
+          "link": ""
+        },
+        {
+          "id": "a2h1v1",
+          "channel": "tiktok",
+          "date": "",
+          "hook": "Never picked needlepoint thread before? Start here.",
+          "demo": "Quay tay người mới chọn túi chỉ theo mẫu rồi thử mũi đầu, giữ lại thao tác sửa nếu có. Lần quay 1. Chỉ quay sau khi có mẫu thật.",
+          "status": "Ý tưởng",
+          "link": ""
+        },
+        {
+          "id": "a2h1v2",
+          "channel": "tiktok",
+          "date": "",
+          "hook": "Never picked needlepoint thread before? Start here.",
+          "demo": "Quay tay người mới chọn túi chỉ theo mẫu rồi thử mũi đầu, giữ lại thao tác sửa nếu có. Lần quay 2. Chỉ quay sau khi có mẫu thật.",
+          "status": "Ý tưởng",
+          "link": ""
+        },
+        {
+          "id": "a2h2v1",
+          "channel": "tiktok",
+          "date": "",
+          "hook": "What a true beginner does on the first stitch.",
+          "demo": "Quay tay người mới chọn túi chỉ theo mẫu rồi thử mũi đầu, giữ lại thao tác sửa nếu có. Lần quay 1. Chỉ quay sau khi có mẫu thật.",
+          "status": "Ý tưởng",
+          "link": ""
+        },
+        {
+          "id": "a2h2v2",
+          "channel": "tiktok",
+          "date": "",
+          "hook": "What a true beginner does on the first stitch.",
+          "demo": "Quay tay người mới chọn túi chỉ theo mẫu rồi thử mũi đầu, giữ lại thao tác sửa nếu có. Lần quay 2. Chỉ quay sau khi có mẫu thật.",
+          "status": "Ý tưởng",
+          "link": ""
+        },
+        {
+          "id": "a3h1v1",
+          "channel": "tiktok",
+          "date": "",
+          "hook": "From the first stitch to the bag clip.",
+          "demo": "Quay liên tục lắp mặt lưng và gắn móc từ mẫu thật; không che công đoạn khó. Lần quay 1. Chỉ quay sau khi có mẫu thật.",
+          "status": "Ý tưởng",
+          "link": ""
+        },
+        {
+          "id": "a3h1v2",
+          "channel": "tiktok",
+          "date": "",
+          "hook": "From the first stitch to the bag clip.",
+          "demo": "Quay liên tục lắp mặt lưng và gắn móc từ mẫu thật; không che công đoạn khó. Lần quay 2. Chỉ quay sau khi có mẫu thật.",
+          "status": "Ý tưởng",
+          "link": ""
+        },
+        {
+          "id": "a3h2v1",
+          "channel": "tiktok",
+          "date": "",
+          "hook": "The step most charm tutorials skip: finishing the back.",
+          "demo": "Quay liên tục lắp mặt lưng và gắn móc từ mẫu thật; không che công đoạn khó. Lần quay 1. Chỉ quay sau khi có mẫu thật.",
+          "status": "Ý tưởng",
+          "link": ""
+        },
+        {
+          "id": "a3h2v2",
+          "channel": "tiktok",
+          "date": "",
+          "hook": "The step most charm tutorials skip: finishing the back.",
+          "demo": "Quay liên tục lắp mặt lưng và gắn móc từ mẫu thật; không che công đoạn khó. Lần quay 2. Chỉ quay sau khi có mẫu thật.",
+          "status": "Ý tưởng",
+          "link": ""
+        }
+      ],
+      "metrics": [],
+      "orders": []
+    },
+    {
+      "id": "us-denim-repair-01",
+      "name": "Kit vá denim có họa tiết cho người mới",
+      "sku": "US-DENIM-REPAIR-01",
+      "query": "beginner visible mending denim kit",
+      "buyer": "Người Mỹ muốn sửa một món denim bị rách thay vì bỏ",
+      "difference": "Mỗi kit cho một vết rách nhỏ có thẻ chọn miếng vá theo vải và video cho từng bước. Cần xác định khả năng giặt và đối tượng phù hợp.",
+      "scores": [
+        2,
+        0,
+        5,
+        2,
+        0
+      ],
+      "evidence": [
+        {
+          "id": "us-denim-repair-01-e1",
+          "source": "Nhu cầu",
+          "date": "2026-12-13",
+          "url": "https://www.etsy.com/seller-handbook/article/seller-trend-report-fall-and-winter-2026/1521255894814",
+          "note": "Etsy đưa visible mending vào xu hướng chất liệu và kỹ thuật. Không có số tăng trưởng dành riêng cho kit vá denim ở nguồn này."
+        },
+        {
+          "id": "us-denim-repair-01-e2",
+          "source": "Cạnh tranh",
+          "date": "2026-12-13",
+          "url": "https://www.brooklynhaberdashery.com/collections/mending-darning",
+          "note": "Nhà bán Mỹ có kit vá denim và vật tư phòng thủng. Có cạnh tranh thực; giá niêm yết không phải giá đã giao dịch."
+        }
+      ],
+      "quotes": [],
+      "selected": "",
+      "checks": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "costs": {
+        "price": 0,
+        "discount": 0,
+        "shippingIn": 0,
+        "unit": 0,
+        "ship": 0,
+        "duty": 0,
+        "rate": 0,
+        "flat": 0,
+        "reserve": 0,
+        "other": 0,
+        "buffer": 0,
+        "keep": 0
+      },
+      "offer": {
+        "title": "",
+        "copy": "",
+        "policy": "",
+        "url": "",
+        "code": "o1"
+      },
+      "angles": [
+        "Nỗi đau cụ thể",
+        "Demo đối chứng",
+        "Gỡ rào cản"
+      ],
+      "posts": [
+        {
+          "id": "a1h1v1",
+          "channel": "tiktok",
+          "date": "",
+          "hook": "",
+          "demo": "",
+          "status": "Ý tưởng",
+          "link": ""
+        },
+        {
+          "id": "a1h1v2",
+          "channel": "tiktok",
+          "date": "",
+          "hook": "",
+          "demo": "",
+          "status": "Ý tưởng",
+          "link": ""
+        },
+        {
+          "id": "a1h2v1",
+          "channel": "tiktok",
+          "date": "",
+          "hook": "",
+          "demo": "",
+          "status": "Ý tưởng",
+          "link": ""
+        },
+        {
+          "id": "a1h2v2",
+          "channel": "tiktok",
+          "date": "",
+          "hook": "",
+          "demo": "",
+          "status": "Ý tưởng",
+          "link": ""
+        },
+        {
+          "id": "a2h1v1",
+          "channel": "tiktok",
+          "date": "",
+          "hook": "",
+          "demo": "",
+          "status": "Ý tưởng",
+          "link": ""
+        },
+        {
+          "id": "a2h1v2",
+          "channel": "tiktok",
+          "date": "",
+          "hook": "",
+          "demo": "",
+          "status": "Ý tưởng",
+          "link": ""
+        },
+        {
+          "id": "a2h2v1",
+          "channel": "tiktok",
+          "date": "",
+          "hook": "",
+          "demo": "",
+          "status": "Ý tưởng",
+          "link": ""
+        },
+        {
+          "id": "a2h2v2",
+          "channel": "tiktok",
+          "date": "",
+          "hook": "",
+          "demo": "",
+          "status": "Ý tưởng",
+          "link": ""
+        },
+        {
+          "id": "a3h1v1",
+          "channel": "tiktok",
+          "date": "",
+          "hook": "",
+          "demo": "",
+          "status": "Ý tưởng",
+          "link": ""
+        },
+        {
+          "id": "a3h1v2",
+          "channel": "tiktok",
+          "date": "",
+          "hook": "",
+          "demo": "",
+          "status": "Ý tưởng",
+          "link": ""
+        },
+        {
+          "id": "a3h2v1",
+          "channel": "tiktok",
+          "date": "",
+          "hook": "",
+          "demo": "",
+          "status": "Ý tưởng",
+          "link": ""
+        },
+        {
+          "id": "a3h2v2",
+          "channel": "tiktok",
+          "date": "",
+          "hook": "",
+          "demo": "",
+          "status": "Ý tưởng",
+          "link": ""
+        }
+      ],
+      "metrics": [],
+      "orders": []
+    },
+    {
+      "id": "us-mahjong-rack-01",
+      "name": "Bộ giá đỡ mahjong nhỏ gọn mang đi",
+      "sku": "US-MAHJONG-RACK-01",
+      "query": "travel American mahjong racks and pushers",
+      "buyer": "Người chơi mahjong Mỹ mang bộ bài quân tới nhà bạn",
+      "difference": "Bốn giá gọn, nêu rõ kích cỡ quân tương thích và đo vận chuyển trước. Không dùng thương hiệu hay mẫu trang trí của bên khác.",
+      "scores": [
+        4,
+        0,
+        3,
+        2,
+        0
+      ],
+      "evidence": [
+        {
+          "id": "us-mahjong-rack-01-e1",
+          "source": "Nhu cầu",
+          "date": "2026-12-13",
+          "url": "https://www.etsy.com/seller-handbook/article/1473931456647",
+          "note": "Etsy ghi nhận tìm kiếm “mahjong racks” +228% so cùng kỳ trong dữ liệu xu hướng xuân hè. Chưa xác nhận nhu cầu riêng của loại du lịch."
+        },
+        {
+          "id": "us-mahjong-rack-01-e2",
+          "source": "Cạnh tranh",
+          "date": "2026-12-13",
+          "url": "https://ohmymahjong.com/collections/racks-pushers",
+          "note": "Có đối thủ bán rack/pusher. Cần xác minh chi phí vận chuyển, tương thích và giá giao dịch cho bản nhỏ gọn."
+        }
+      ],
+      "quotes": [],
+      "selected": "",
+      "checks": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "costs": {
+        "price": 0,
+        "discount": 0,
+        "shippingIn": 0,
+        "unit": 0,
+        "ship": 0,
+        "duty": 0,
+        "rate": 0,
+        "flat": 0,
+        "reserve": 0,
+        "other": 0,
+        "buffer": 0,
+        "keep": 0
+      },
+      "offer": {
+        "title": "",
+        "copy": "",
+        "policy": "",
+        "url": "",
+        "code": "o1"
+      },
+      "angles": [
+        "Nỗi đau cụ thể",
+        "Demo đối chứng",
+        "Gỡ rào cản"
+      ],
+      "posts": [
+        {
+          "id": "a1h1v1",
+          "channel": "tiktok",
+          "date": "",
+          "hook": "",
+          "demo": "",
+          "status": "Ý tưởng",
+          "link": ""
+        },
+        {
+          "id": "a1h1v2",
+          "channel": "tiktok",
+          "date": "",
+          "hook": "",
+          "demo": "",
+          "status": "Ý tưởng",
+          "link": ""
+        },
+        {
+          "id": "a1h2v1",
+          "channel": "tiktok",
+          "date": "",
+          "hook": "",
+          "demo": "",
+          "status": "Ý tưởng",
+          "link": ""
+        },
+        {
+          "id": "a1h2v2",
+          "channel": "tiktok",
+          "date": "",
+          "hook": "",
+          "demo": "",
+          "status": "Ý tưởng",
+          "link": ""
+        },
+        {
+          "id": "a2h1v1",
+          "channel": "tiktok",
+          "date": "",
+          "hook": "",
+          "demo": "",
+          "status": "Ý tưởng",
+          "link": ""
+        },
+        {
+          "id": "a2h1v2",
+          "channel": "tiktok",
+          "date": "",
+          "hook": "",
+          "demo": "",
+          "status": "Ý tưởng",
+          "link": ""
+        },
+        {
+          "id": "a2h2v1",
+          "channel": "tiktok",
+          "date": "",
+          "hook": "",
+          "demo": "",
+          "status": "Ý tưởng",
+          "link": ""
+        },
+        {
+          "id": "a2h2v2",
+          "channel": "tiktok",
+          "date": "",
+          "hook": "",
+          "demo": "",
+          "status": "Ý tưởng",
+          "link": ""
+        },
+        {
+          "id": "a3h1v1",
+          "channel": "tiktok",
+          "date": "",
+          "hook": "",
+          "demo": "",
+          "status": "Ý tưởng",
+          "link": ""
+        },
+        {
+          "id": "a3h1v2",
+          "channel": "tiktok",
+          "date": "",
+          "hook": "",
+          "demo": "",
+          "status": "Ý tưởng",
+          "link": ""
+        },
+        {
+          "id": "a3h2v1",
+          "channel": "tiktok",
+          "date": "",
+          "hook": "",
+          "demo": "",
+          "status": "Ý tưởng",
+          "link": ""
+        },
+        {
+          "id": "a3h2v2",
+          "channel": "tiktok",
+          "date": "",
+          "hook": "",
+          "demo": "",
+          "status": "Ý tưởng",
+          "link": ""
+        }
+      ],
+      "metrics": [],
+      "orders": []
+    }
+  ]
+}

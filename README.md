@@ -1,18 +1,19 @@
 # OneLab · Shopify Product Lab
 
-Bàn điều hành tiếng Việt để chọn và thử **một sản phẩm Shopify tại thị trường Mỹ**. Mỗi SKU có dữ liệu riêng. Ứng dụng tĩnh, không cần cài thư viện, không gửi dữ liệu đến máy chủ phân tích và không tự động chi tiền.
+Bàn điều hành tiếng Việt để chọn, kiểm chứng và vận hành **một sản phẩm Shopify tại Mỹ**. V2 bổ sung không gian riêng trên đám mây, kiểm soát phiên bản lưu và hồ sơ thử thật. V1 vẫn có trên nhánh `main` trong lúc V2 được nghiệm thu.
 
-## Chạy trên máy cá nhân
+## Bắt đầu một vòng thật
 
-Giải nén toàn bộ dự án. Dùng trình duyệt hiện đại mở `index.html` để thử nhanh. Để có vùng lưu ổn định hơn, chạy máy chủ **chỉ trên máy bạn** tại thư mục dự án:
+1. Mở bản V2 riêng tư, đăng nhập và nhìn trạng thái lưu trước khi nhập dữ liệu.
+2. Nạp hồ sơ US nếu muốn kiểm tra ứng viên đã nghiên cứu, hoặc tạo SKU riêng. Xem [hồ sơ pilot](docs/PILOT-US.md) để đọc nguồn, giả thuyết, đầu mối báo giá và điều kiện mua mẫu. Hồ sơ không có doanh số, chi phí hay báo giá giả.
+3. Dùng công cụ đọc Google Trends theo tuần để lưu bằng chứng. Nó đọc CSV trên thiết bị, so 4 tuần đã kết thúc với 4 tuần trước và cảnh báo nền thấp. Đây không phải công cụ tính volume tuyệt đối hoặc doanh số.
+4. Duyệt một SKU để làm mẫu và chuẩn bị nháp. Chỉ mở bán sau khi người bán đã kiểm mẫu, chi phí đến tay khách, checkout và chính sách đổi trả ở Shopify. Theo dõi đơn và lãi; không tự bật ads.
 
-```sh
-python -m http.server 8787 --bind 127.0.0.1
-```
+## Dữ liệu và phạm vi
 
-Windows có thể dùng `py -m http.server 8787 --bind 127.0.0.1`. Mở [http://127.0.0.1:8787/](http://127.0.0.1:8787/). Không đặt tệp bí mật, báo cáo hay bản sao lưu trong thư mục web. Chỉ triển khai tĩnh bốn tệp `index.html`, `styles.css`, `core.js`, `app.js` trên máy chủ riêng, qua HTTPS.
+Bản hosted sử dụng xác thực của Site và lưu dữ liệu riêng theo tài khoản. Mỗi lần ghi gửi revision để phát hiện cập nhật từ tab/thiết bị khác. Sao lưu JSON vẫn cần thiết; lịch sử lưu là nhật ký, không phải các bản sao để hoàn tác. Trước khi mang dữ liệu V1 sang, xuất sao lưu V1 và xác nhận trước khi ghi vào workspace V2. Không nhập thông tin khách, dữ liệu thẻ, email, địa chỉ hoặc khóa API vào bất kỳ trường nào.
 
-**Lần đầu:** dữ liệu giả lập được gắn nhãn. Chọn **Bắt đầu** để tạo không gian thật trống. Mỗi trình duyệt, thiết bị, địa chỉ web và cổng có vùng lưu riêng. Chỉ mở một tab làm việc. Vào **Dữ liệu → Sao lưu toàn bộ JSON** sau mỗi phiên. Khôi phục thay thế toàn bộ không gian hiện tại, không ghép. Chỉ dùng bản sao lưu tin cậy; không lưu hoặc gửi bí mật, tên, địa chỉ hay email khách. Dữ liệu trình duyệt không được mã hóa bởi ứng dụng, có thể mất khi xóa bộ nhớ. Không dùng máy công cộng.
+Không có Shopify OAuth, thông tin nhà cung cấp hay tài khoản ads gắn sẵn. Nhập đơn qua [CLI chỉ đọc](docs/SHOPIFY.md); tệp kết quả đã giảm dữ liệu nhận dạng và không được ghi vào Git. Shopify vẫn là nguồn gốc cho checkout, thanh toán và trạng thái đơn; app không tự đăng sản phẩm, đặt mẫu, giao/hoàn tiền hay chi tiền.
 
 ## Vòng thử nghiệm
 
@@ -22,7 +23,7 @@ Windows có thể dùng `py -m http.server 8787 --bind 127.0.0.1`. Mở [http://
 4. **Nội dung.** Lên lịch 3 góc × 2 câu mở đầu × 2 lần quay. Mã a1h2v1 nghĩa là góc 1, hook 2, lần quay 1. Giữ một ưu đãi cho mỗi vòng. Link chung chỉ ghi nguồn kênh, không gán cho từng clip. Đổi tên góc cũng đổi nhóm lịch sử; sao lưu trước khi đổi vòng.
 5. **Đo lường.** Nhập tay hoặc tải CSV mẫu, thay bằng số tổng hợp thực tế rồi nhập lại. Một dòng duy nhất cho mỗi ngày + kênh + loại traffic + mã clip, trong SKU đang chọn. Cùng khóa sẽ được thay thế. Không cộng trùng báo cáo tổng và báo cáo chi tiết. Ngày theo cùng múi giờ; USD, dấu chấm thập phân; CSV UTF-8. Không nạp tệp đơn Shopify thô vào đây.
 6. **Giao & hoàn.** Cập nhật bằng mã ẩn danh và ngày hẹn hoặc [nhập ảnh chụp Shopify chỉ đọc](docs/SHOPIFY.md). Đối chiếu giao và hoàn thật bên Shopify. Sổ vận hành không được cộng vào số liệu chiến dịch.
-7. **Lợi nhuận.** Sáu điều kiện là gợi ý để cân nhắc thử nhỏ, **không bảo đảm thắng**. Không có cơ chế đăng bài, mua hàng, vận chuyển, hoàn tiền hay chạy quảng cáo tự động. Xem [phạm vi triển khai](docs/ROADMAP.md).
+7. **Lợi nhuận.** Các kiểm tra từ chọn SKU, chuẩn bị bán, giao hàng đến biên lợi nhuận chỉ là điều kiện để cân nhắc thử nhỏ, **không bảo đảm thắng**. Không có cơ chế đăng bài, mua hàng, vận chuyển, hoàn tiền hay chạy quảng cáo tự động. Xem [phạm vi triển khai](docs/ROADMAP.md).
 
 ## Quy ước báo cáo
 
@@ -40,4 +41,10 @@ node --check core.js
 node --test
 ```
 
-Bộ kiểm thử dùng dữ liệu tổng hợp, không cần cửa hàng thật. Chưa kiểm chứng quy trình nhập sản phẩm, checkout, vận chuyển và thanh toán trên cửa hàng thật của bạn.
+Bộ kiểm thử dùng dữ liệu tổng hợp, không cần cửa hàng thật. [Danh sách nghiệm thu](docs/RELEASE-REVIEW.md) phân biệt kiểm thử trên máy, hạ tầng hosted, và thao tác trên Shopify thật. Chưa kiểm chứng nhập sản phẩm, checkout, vận chuyển hay thanh toán tại shop của bạn.
+
+### Xem thử bản Worker trên máy
+
+Chạy `node scripts/preview-worker.mjs 4173` từ thư mục này, rồi mở `http://127.0.0.1:4173/`. Cần Node 22 có `node:sqlite` (khuyến nghị Node 22 LTS bản mới hoặc Node 24). Bản xem thử chỉ mở trên loopback, dùng danh tính giả và SQLite **trong bộ nhớ**, mất khi dừng. Không dùng dữ liệu thật trong chế độ xem thử. Mã xem thử và danh tính giả không được đưa vào Worker hosted.
+
+Bản hosted chạy bằng Worker ES module và D1. Trình dựng `node scripts/build-worker.mjs` chỉ nhận manifest Sites của workspace riêng tư cùng binding `DB`, kiểm tra cú pháp và đóng gói danh sách tài sản cố định. Không lưu ID của Site, thông tin đăng nhập, tệp xuất đơn hay dữ liệu thật vào Git.

@@ -12,3 +12,8 @@ product-lab-backup*.json
 onelab-*.json
 *-metrics.csv
 *-orders.csv
+.openai/
+.wrangler/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
