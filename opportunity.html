@@ -6,13 +6,13 @@
 <header class="op-hero"><nav aria-label="Điều hướng"><a href="./">OneLab</a><a href="./discovery.html">Discovery</a><a href="./marketing-lab.html">Marketing Lab</a></nav>
 <p class="op-kicker">ONE PRODUCT STUDIO / US</p><h1>Hồ sơ cơ hội</h1>
 <p>Lý do để khách đổi sang sản phẩm của mình. Mỗi hồ sơ đi từ một vấn đề đến một phép thử có thể bác bỏ ý tưởng.</p>
-<div class="op-toolbar"><button type="button" id="op-new" class="op-primary">Tạo hồ sơ</button><a href="./discovery.html">Tìm vấn đề từ Radar</a></div></header>
+<div class="op-toolbar"><button type="button" id="op-new" class="op-primary">Tạo hồ sơ</button><button type="button" id="op-cadia" class="soft">Mở hồ sơ thật: Cadia</button><a href="./discovery.html">Tìm vấn đề từ Radar</a></div></header>
 <div class="op-layout">
 <aside class="op-rail"><section class="op-card"><p class="op-kicker">WORKSPACE RIÊNG</p><h2>Hồ sơ đã lưu</h2>
 <div id="op-list" role="list"><p>Đang tải…</p></div><p class="op-muted">Tối đa 30 hồ sơ. Không lưu tài khoản người đăng hoặc thông tin khách.</p></section>
 <section class="op-card" aria-labelledby="op-gate-title"><p class="op-kicker">TRẠNG THÁI</p><h2 id="op-gate-title">Cần nghiên cứu</h2>
 <p id="op-gate-sub">Tạo hoặc mở một hồ sơ để xem bước tiếp theo.</p>
-<div id="op-money"></div><ul id="op-next"></ul><div id="op-advice"></div>
+<div id="op-money" aria-live="polite"></div><ul id="op-next"></ul><div id="op-advice"></div>
 </section></aside>
 <section id="op-empty" class="op-card"><h2>Đừng chốt hàng chỉ vì trend</h2><p>Bắt đầu bằng một việc khách đã thử mà không hiệu quả. So cách giải quyết đang bán, rồi ghi phép thử có thể làm mình đổi ý.</p>
 <ol><li>Ghi nguồn và đánh dấu đâu là tín hiệu, đâu là bằng chứng đã đọc.</li><li>So với cách thay thế đang có.</li><li>Ghi giới hạn giao hàng, lãi đóng góp và tiêu chí thử mẫu trước khi quay.</li></ol></section>
@@ -47,18 +47,40 @@
   <p id="op-tested-scope" class="op-muted" aria-live="polite"></p>
  </section>
  <section class="op-card" aria-labelledby="op-cost"><p class="op-kicker">04 / ĐẾN TAY KHÁCH</p><h2 id="op-cost">Lãi trên một đơn trong kịch bản xấu</h2>
-  <p class="op-muted">USD, mỗi đơn một sản phẩm. Để trống nếu chưa biết; nhập 0 chỉ khi chi phí đó thật sự bằng 0. Không mặc định rằng báo giá là tồn kho hay cam kết giao.</p>
+  <p class="op-muted">Tách ba loại giá. Mẫu và giá sỉ là thông tin tham khảo; chỉ báo giá giao một đơn đến một ZIP tại Mỹ mới được đưa vào tính lãi. Tất cả bằng USD.</p>
   <div class="op-grid">
-   <label>Tên nguồn / nhà cung cấp (giữ nguyên khi chỉ cập nhật giá)<input data-field="quoteLabel" maxlength="160" placeholder="Tên nguồn, màu/kích thước, hình thức giao"></label>
-   <label>Link báo giá công khai nếu có<input data-field="quoteUrl" type="url" maxlength="350" placeholder="https://…"></label>
-   <label>SKU hoặc mã biến thể ở nhà cung cấp<input data-field="supplierSku" maxlength="90" placeholder="Mã biến thể thực, không lấy tên listing"></label>
-   <label>Cấu hình đúng mẫu (kích cỡ, số lượng, vật liệu)<input data-field="variantSpec" maxlength="220" placeholder="Ví dụ: 1 thanh, ngoàm 1 mm, cửa 35 mm"></label>
-   <label>Ngày xác nhận báo giá<input data-field="quoteDate" type="date"></label>
-   <label>Số ngày giao (kịch bản chậm)<input data-field="days" type="number" min="1" step="1" inputmode="numeric"></label>
+   <label>Tên nhà cung cấp<input data-field="quoteLabel" maxlength="160" placeholder="Tên nguồn, giữ nguyên khi chỉ cập nhật giá"></label>
+   <label>Link nguồn giá công khai (nếu có)<input data-field="quoteUrl" type="url" maxlength="350" placeholder="https://…"><a id="op-cost-source" target="_blank" rel="noopener noreferrer" hidden>Mở nguồn giá</a></label>
+   <label>Mã biến thể của nhà cung cấp<input data-field="supplierSku" maxlength="90" placeholder="Mã thực, không lấy tên trang bán"></label>
+   <label>Cấu hình đúng mẫu<input data-field="variantSpec" maxlength="220" placeholder="Số thanh, kích cỡ, vật liệu"></label>
+  </div>
+  <fieldset class="op-cost-group"><legend>Giá mẫu và giá sỉ tham khảo</legend>
+   <div class="op-grid">
+    <label>Giá một bộ mẫu<input data-cost="samplePrice" type="number" min="0" step=".01" inputmode="decimal"></label>
+    <label>Cước gửi mẫu<input data-cost="sampleShip" type="number" min="0" step=".01" inputmode="decimal"></label>
+   </div>
+   <p id="op-sample-cost" class="op-muted"></p>
+   <div class="op-section-head"><h3>Bậc giá sỉ</h3><button id="op-bulk-add" type="button" class="soft">Thêm bậc giá</button></div>
+   <div id="op-bulk" class="op-bulk"></div><p id="op-bulk-cost" class="op-muted"></p>
+  </fieldset>
+  <fieldset class="op-cost-group"><legend>Báo giá giao một đơn ở Mỹ</legend>
+   <p class="op-muted">Chưa biết thì để trống. Chỉ nhập 0 nếu đã xác nhận không có khoản phí đó. Một ZIP dùng để kiểm chứng, không đại diện cho toàn nước Mỹ.</p>
+   <div class="op-grid">
+    <label>ZIP giao hàng (5 số)<input data-cost="zip" type="text" maxlength="5" inputmode="numeric" autocomplete="off"></label>
+    <label>Ngày xác nhận giá một đơn<input data-field="quoteDate" type="date"></label>
+    <label>Giá hàng cho một đơn<input data-cost="unitPrice" type="number" min="0" step=".01" inputmode="decimal"></label>
+    <label>Cước giao một đơn<input data-cost="orderShip" type="number" min="0" step=".01" inputmode="decimal"></label>
+    <label>Thuế nhập và phụ phí khác mỗi đơn<input data-cost="importCost" type="number" min="0" step=".01" inputmode="decimal"></label>
+    <label>Số ngày giao (kịch bản chậm)<input data-field="days" type="number" min="1" step="1" inputmode="numeric"></label>
+   </div>
+   <label>Căn cứ báo giá một đơn<input data-cost="proof" maxlength="260" placeholder="Ví dụ: bảng giá chính thức hoặc trang báo cước cho SKU và ZIP này; không ghi thông tin cá nhân"></label>
+   <label><input type="checkbox" data-cost="confirmed"> Báo giá này đúng một đơn, đúng biến thể và ZIP nêu trên; không phải giá mẫu hay giá sỉ.</label>
+   <p id="op-legacy-cost" class="op-muted"></p>
+  </fieldset>
+  <div class="op-grid">
    <label>Giới hạn ngày giao<input data-field="maxDays" type="number" min="1" step="1" inputmode="numeric"></label>
    <label>Biên lãi tối thiểu (%)<input data-field="margin" type="number" min="0" max="100" step=".01" inputmode="decimal"></label>
    <label>Tiền thu sau giảm giá (chưa gồm thuế)<input data-field="price" type="number" min="0" step=".01" inputmode="decimal"></label>
-   <label>Giá vốn + vận chuyển + thuế nhập nếu có<input data-field="landed" type="number" min="0" step=".01" inputmode="decimal"></label>
    <label>Phí thanh toán / nền tảng<input data-field="fees" type="number" min="0" step=".01" inputmode="decimal"></label>
    <label>Đệm cho hoàn hàng, lỗi và đổi trả<input data-field="returns" type="number" min="0" step=".01" inputmode="decimal"></label>
    <label>Đóng gói, xử lý và chi phí biến đổi khác<input data-field="handling" type="number" min="0" step=".01" inputmode="decimal"></label>

@@ -2,12 +2,18 @@
 'use strict';
 const Core=globalThis.OpportunityCore,$=id=>document.getElementById(id),form=$('op-form');
 const fields=new Map([...form.querySelectorAll('[data-field]')].map(el=>[el.dataset.field,el]));
+const costFields=new Map([...form.querySelectorAll('[data-cost]')].map(el=>[el.dataset.cost,el]));
+const quoteFields=new Set(['quoteLabel','quoteUrl','quoteDate','supplierSku','variantSpec','days']);
+const directCostFields=new Set(['unitPrice','orderShip','importCost','zip','proof']);
 const testedFields=['observed','observedNote','resultDate'],confirmMeasure=$('op-bind-measurement');
-const labels={research:'Cần nghiên cứu',sample:'Kiểm mẫu / hoàn thiện',organic:'Có thể thử organic nhỏ',stop:'Dừng hoặc sửa giả thuyết'};
+const labels={research:'Cần nghiên cứu',sample:'Chưa đủ điều kiện thử bán',organic:'Có thể thử organic nhỏ',stop:'Dừng hoặc sửa giả thuyết'};
 const items={
  problem:'Ghi khách nào và việc họ đang vướng.',pain:'Đọc một nguồn gốc và ghi rõ vướng mắc trực tiếp; giữ các tín hiệu chưa đọc ở mục thô.',
  alternative:'Đối chiếu một giải pháp đang có: nguồn, ngày và điểm chưa đáp ứng.',hypothesis:'Viết lý do để khách đổi sang sản phẩm của mình.',
- plan:'Chốt trước cách thử mẫu, ngưỡng và ngày chốt.',quote:'Xác nhận báo giá đến tay cho đúng biến thể và ngày giao ước tính.',
+ plan:'Chốt trước cách thử mẫu, ngưỡng và ngày chốt.',quote:'Chưa đủ báo giá giao một đơn. Không dùng giá mẫu hoặc giá sỉ để tính lãi.',
+ offerIdentity:'Xác nhận nhà cung cấp, mã và cấu hình biến thể.',offerZip:'Nhập ZIP 5 số dùng để kiểm giá giao.',
+ offerBreakdown:'Xác nhận giá hàng, cước giao và phí nhập/phụ phí của đúng một đơn.',offerSource:'Ghi căn cứ báo giá giao một đơn, không chỉ link giá sỉ.',
+ offerDate:'Ghi ngày xác nhận và thời gian giao dự kiến.',offerConfirm:'Xác nhận đây là giá giao một đơn cho đúng ZIP và biến thể.',
  staleQuote:'Lấy lại báo giá, bản hiện tại quá 30 ngày.',economics:'Điền giá và đủ chi phí biến đổi cho một đơn.',
  deliveryTarget:'Đặt giới hạn số ngày giao.',sample:'Thử mẫu, nhập kết quả, ngày và quan sát thật.',sampleScope:'Kết quả cũ không xác nhận đúng SKU, cấu hình hoặc tiêu chí đang xét. Kiểm và ghi lại kết quả tương ứng.',
  counter:'Có bằng chứng ngược: xử lý hoặc dừng trước khi thử organic.',paused:'Anh đã tạm dừng hồ sơ.',
@@ -21,6 +27,7 @@ const notices={
  invalid_link:'Dùng link HTTPS công khai, bỏ tham số theo dõi, phần sau dấu # và thông tin đăng nhập.',
  invalid_date:'Kiểm tra ngày: không ở tương lai và kết quả mẫu không trước ngày chốt cách thử.',
  invalid_number:'Số nằm ngoài phạm vi; dùng số không âm với tối đa 2 số thập phân. Số ngày phải là số nguyên dương.',
+ invalid_offer_cost:'Kiểm tra ZIP và chi phí; dùng số không âm, tối đa hai số lẻ.',invalid_bulk_tier:'Mỗi bậc sỉ cần số lượng từ 2, giá dương và không trùng ngưỡng.',
  invalid_observation:'Mỗi bằng chứng cần loại, ngày và link hợp lệ.',duplicate_reference:'Hai dòng dẫn cùng một nguồn. Giữ một dòng và bổ sung ghi chú.',
  observation_note_required:'Nguồn đã đọc cần có ghi chú anh đã xác nhận gì.',pause_reason_required:'Ghi lý do trước khi tạm dừng.',
  sign_in_required:'Cần mở bản riêng đã đăng nhập để lưu.',storage_unavailable:'Chưa kết nối kho dữ liệu. Bản đang nhập vẫn còn ở màn hình này.',
@@ -50,8 +57,19 @@ function renderDecision(d){
  title.className='op-gate--'+d.state;title.textContent=labels[d.state];
  $('op-gate-sub').textContent=d.state==='organic'?'Đủ điều kiện đầu vào để thử nhỏ. Chưa xác nhận đơn hàng.':
   d.state==='stop'?'Không tiến sang bán thử trong trạng thái này.':'Xem các điều kiện còn thiếu, không xếp hạng bằng lượt nhắc.';
- $('op-money').textContent=d.economics?'Dự kiến '+money.format(d.economics.netUsd)+' / đơn · '+dec.format(d.economics.marginPercent)+'%':'';
- $('op-next').replaceChildren(...[...new Set([...d.stop,...d.reviewBar,...d.next])].map(k=>el('li',items[k]??k)));
+ const offer=d.offer;
+ const source=$('op-cost-source'),href=Core.reference(fields.get('quoteUrl').value);
+ if(href)source.href=href;else source.removeAttribute('href');
+ source.hidden=!href;
+ $('op-money').textContent=d.economics?'Dự kiến '+money.format(d.economics.netUsd)+' / đơn · '+dec.format(d.economics.marginPercent)+'% · ZIP '+offer.quoteZip:
+  offer.landedUsd!==null?'Chi phí đến tay '+money.format(offer.landedUsd)+' · ZIP '+offer.quoteZip+' · chưa đủ dữ liệu tính lãi':
+  'Chưa tính lãi: chưa có báo giá giao một đơn còn hiệu lực.';
+ if(offer.sampleTotalUsd!==null)$('op-sample-cost').textContent='Giá mẫu + cước mẫu: '+money.format(offer.sampleTotalUsd)+'. Không dùng để tính lãi.';
+ else $('op-sample-cost').textContent=costFields.get('samplePrice').value?'Chưa biết tổng chi phí mẫu: còn thiếu cước.':'Chưa đủ giá và cước mẫu.';
+ $('op-bulk-cost').textContent=offer.bulkMinimumUsd===null?'Chưa có bậc giá sỉ hợp lệ.':'Tiền hàng ở bậc nhỏ nhất: '+money.format(offer.bulkMinimumUsd)+'; chưa gồm vận chuyển và phí.';
+ $('op-legacy-cost').textContent=offer.legacyLandedUsd===null?'':'Giá đã lưu trước đây: '+money.format(offer.legacyLandedUsd)+'. Không dùng để xét hồ sơ cho đến khi bổ sung báo giá đúng phạm vi.';
+ const next=d.next.flatMap(k=>k==='quote'?[k,...offer.gaps]:[k]);
+ $('op-next').replaceChildren(...[...new Set([...d.stop,...d.reviewBar,...next])].map(k=>el('li',items[k]??k)));
  $('op-advice').textContent=d.notes.map(k=>items[k]).join(' ');
  const test=d.tested;
  $('op-tested-scope').textContent=test?(test.matches?'Mẫu dùng cho đánh giá: ':'Mẫu cũ không dùng cho đánh giá: ')+[test.supplier,test.sku,test.variant,test.date].join(' · '):'';
@@ -81,14 +99,38 @@ function addObservation(value={kind:'signal',date:today(),url:'',note:''}){
  }
  box.append(head,grid,url,inputFor('note','Ghi chú ngắn','textarea',value.note,320));host.append(box);
 }
+function addBulk(tier={min:null,unitPrice:null}){
+ const host=$('op-bulk');
+ if(host.children.length>=5)return;
+ const row=el('div','','op-grid op-bulk-row');
+ const qty=inputFor('min','Từ số bộ','number',tier.min);
+ const price=inputFor('unitPrice','USD / bộ','number',tier.unitPrice);
+ const q=qty.firstElementChild,p=price.firstElementChild;
+ q.min='2';q.step='1';q.inputMode='numeric';p.min='.01';p.step='.01';p.inputMode='decimal';
+ const remove=el('button','Bỏ bậc','soft');remove.type='button';
+ remove.addEventListener('click',()=>{row.remove();changed();});row.append(qty,price,remove);
+ host.append(row);
+}
+function numeric(node,err='invalid_offer_cost'){
+ if(node.validity.badInput)throw Error(err);
+ return node.value===''?null:node.valueAsNumber;
+}
 function values(){
  const data=Core.defaults();
+ data.landed=current?.data?.landed??null;
  for(const [key,node] of fields){
   if(Core.numbers.includes(key)){
    if(node.validity.badInput)throw Error('invalid_number');
    data[key]=node.value===''?null:node.valueAsNumber;
   }else data[key]=node.value;
  }
+ for(const [key,node] of costFields){
+  data.offerCosts[key]=Core.costKeys.includes(key)?numeric(node):key==='confirmed'?node.checked:node.value;
+ }
+ data.offerCosts.tiers=[...$('op-bulk').children].flatMap(row=>{
+  const min=numeric(row.querySelector('[data-key="min"]'),'invalid_bulk_tier'),unitPrice=numeric(row.querySelector('[data-key="unitPrice"]'),'invalid_bulk_tier');
+  return min===null&&unitPrice===null?[]:[{min,unitPrice}];
+ });
  data.observations=[...$('op-observations').children].flatMap(box=>{
   const row=Object.fromEntries([...box.querySelectorAll('[data-key]')].map(n=>[n.dataset.key,n.value]));
   return row.url||row.note?[row]:[];
@@ -99,6 +141,9 @@ function fill(record){
  current=record;dirty=false;version++;confirmMeasure.checked=false;
  const data=record.data;
  for(const [key,node] of fields)node.value=data[key]??'';
+ const cost=data.offerCosts??Core.costDefaults();
+ for(const [key,node] of costFields)if(key==='confirmed')node.checked=cost[key];else node.value=cost[key]??'';
+ $('op-bulk').replaceChildren();cost.tiers.forEach(addBulk);
  $('op-measurement').open=data.observed!==null;
  $('op-observations').replaceChildren();data.observations.forEach(addObservation);
  const recent=record.history??[];
@@ -112,10 +157,10 @@ function fill(record){
 }
 function changed(){
  dirty=true;version++;status('Có thay đổi chưa lưu.');
- try{const d=values();if(!d.title)d.title='Bản đang sửa';const clean=Core.profile(d,today());renderDecision(Core.review(clean,today(),confirmMeasure.checked?Core.bindMeasurement(clean):current?.sampleBasis));}catch{renderDecision(Core.review(Core.defaults(),today()));}
+ try{const d=values();if(!d.title)d.title='Bản đang sửa';const clean=Core.profile(d,today());renderDecision(Core.review(clean,today(),confirmMeasure.checked?Core.bindMeasurement(clean):current?.sampleBasis));}catch(e){renderDecision(Core.review(Core.defaults(),today()));$('op-money').textContent=notices[e.message]??'Chưa thể đánh giá bản đang nhập.';}
 }
 function allowed(){return !busy&&(!dirty||window.confirm('Bỏ các thay đổi chưa lưu ở hồ sơ này?'));}
-function lock(value){busy=value;form.inert=value;form.setAttribute('aria-busy',String(value));$('op-new').disabled=value;}
+function lock(value){busy=value;form.inert=value;form.setAttribute('aria-busy',String(value));$('op-new').disabled=value;$('op-cadia').disabled=value;}
 async function req(path,method='GET',body){
  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),12000);
  try{
@@ -136,9 +181,9 @@ async function readCase(id){
  finally{lock(false);}
 }
 function open(id){ if(allowed())void readCase(id); }
-function fresh(handoff){
+function fresh(handoff,example=false){
  if(!allowed())return;
- const d=Core.defaults();
+ const d=example?Core.cadiaExample():Core.defaults();
  if(handoff){
   if(typeof handoff.title==='string'&&handoff.title.length<=100)d.title=handoff.title;
   if(typeof handoff.keyword==='string'&&handoff.keyword.length<=80)d.keyword=handoff.keyword;
@@ -150,16 +195,22 @@ function fresh(handoff){
   }
  }
  fill({id:crypto.randomUUID(),revision:0,data:d});
- if(handoff)dirty=true;
- status(handoff?'Đã chuyển gợi ý thô. Đọc nguồn trước khi nâng nhãn.':'Hồ sơ mới chưa lưu.');fields.get('title').focus();
+ if(handoff||example)dirty=true;
+ status(example?'Đã mở hồ sơ thật chưa lưu. Chưa có giá giao từng đơn hay mẫu đã thử.':handoff?'Đã chuyển gợi ý thô. Đọc nguồn trước khi nâng nhãn.':'Hồ sơ mới chưa lưu.');fields.get('title').focus();
 }
 $('op-new').addEventListener('click',()=>fresh());
+$('op-cadia').addEventListener('click',()=>fresh(null,true));
+$('op-bulk-add').addEventListener('click',()=>{
+ if($('op-bulk').children.length>=5){status('Tối đa 5 bậc giá sỉ.');return;}
+ addBulk();changed();
+});
 $('op-observation-add').addEventListener('click',()=>{
  if($('op-observations').children.length>=10){status('Tối đa 10 nguồn cho một hồ sơ.');return;}
  addObservation();changed();
 });
 form.addEventListener('input',e=>{
  const field=e.target.dataset.field;
+ if(quoteFields.has(field)||directCostFields.has(e.target.dataset.cost))costFields.get('confirmed').checked=false;
  if(Core.scopeKeys.includes(field)&&fields.get('observed').value!==''){
   confirmMeasure.checked=false;
   for(const k of testedFields)fields.get(k).value='';
@@ -194,6 +245,7 @@ $('op-export').addEventListener('click',()=>{
   test:{metric:data.metric,unit:data.unit,direction:data.direction,target:data.target,protocol:data.protocol,observed:data.observed,resultDate:data.resultDate},
   testedScope:a.tested,
   next:[...new Set([...a.stop,...a.reviewBar,...a.next,...a.notes])].map(k=>items[k]),economics:a.economics,
+  offer:a.offer,offerCosts:{...data.offerCosts,proof:undefined},pricingSource:data.quoteUrl,
   sourceReferences:data.observations.map(o=>({kind:o.kind,date:o.date,url:o.url})),statusNote:data.pauseNote,
   note:'Tóm tắt công việc nội bộ, không xác nhận sức mua hoặc tự phát hành.'};
  const href=URL.createObjectURL(new Blob([JSON.stringify(documentData,null,2)+'\n'],{type:'application/json;charset=utf-8'}));

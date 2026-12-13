@@ -8,7 +8,8 @@ const draft=()=>({...Engine.defaults(),title:'Thanh treo khăn không làm cấn
 const hypothesis=()=>({...draft(),problem:'Móc hiện có làm khăn dồn lại.',segment:'Người dùng cửa mở quay',observations:[observe('pain')],
   alternative:'Móc thường',alternativeUrl:'https://www.target.com/p/-/A-87429151',alternativeDate:recent,gap:'Không trải khăn.',
   hypothesis:'Vẫn đóng được cửa khi khăn trải ngang.',metric:'Số lần cấn trong 30 lần đóng cửa',unit:'lần',target:0,direction:'atMost',planDate:recent,protocol:'Thử 30 chu kỳ trên cửa thử, có khăn ướt.'});
-const ready=()=>({...hypothesis(),quoteLabel:'Nguồn A',supplierSku:'A-ONE-35',variantSpec:'Một thanh, cửa 35 mm',quoteDate:recent,days:8,price:35,landed:14,fees:2,returns:3,handling:1,
+const offer=()=>({...Engine.costDefaults(),unitPrice:8,orderShip:5,importCost:1,zip:'02108',proof:'Phép thử giá giao giả lập cho một đơn',confirmed:true});
+const ready=()=>({...hypothesis(),quoteLabel:'Nguồn A',supplierSku:'A-ONE-35',variantSpec:'Một thanh, cửa 35 mm',quoteDate:recent,days:8,price:35,offerCosts:offer(),fees:2,returns:3,handling:1,
   observed:0,resultDate:'2026-12-09',observedNote:'Mẫu không cấn khi thử 30 lần.'});
 
 test('a raw signal works as an idea but cannot itself pass to sampling',()=>{
@@ -89,7 +90,7 @@ test('owner list cap and history retention do not write stale or oversized data'
 test('sample binds to the quoted supplier, SKU, spec and hypothesis but not a price-only update',()=>{
  const a=Engine.profile(ready(),now),basis=Engine.bindMeasurement(a);
  assert.equal(Engine.review(a,now).state,'sample');
- assert.equal(Engine.review({...a,landed:16},now,basis).state,'organic');
+ assert.equal(Engine.review({...a,offerCosts:{...a.offerCosts,orderShip:7}},now,basis).state,'organic');
  for(const changed of [{quoteLabel:'Nguồn B'},{supplierSku:'A-TWO-35'},{variantSpec:'Hai thanh, cửa 35 mm'},{hypothesis:'Khăn khô nhanh hơn móc treo'}]){
   const modified={...a,...changed};
   const held=Engine.review(modified,now,basis);
@@ -105,7 +106,7 @@ test('server requires explicit sample confirmation and does not reassign a saved
  const no=await send(0,a);assert.equal(no.status,422);assert.equal(no.data.error,'measurement_confirmation_required');
  const incomplete=await send(0,{...a,supplierSku:''},true);assert.equal(incomplete.data.error,'measurement_scope_required');
  const own=await send(0,a,true);assert.equal(own.status,201);assert.equal(own.data.assessment.state,'organic');
- const price=await send(1,{...a,landed:16});assert.equal(price.data.assessment.state,'organic');
+ const price=await send(1,{...a,offerCosts:{...a.offerCosts,orderShip:7}});assert.equal(price.data.assessment.state,'organic');
  const newSku={...a,supplierSku:'B-TWO',variantSpec:'Hai thanh, bắt khác'};
  const changed=await send(2,newSku);
  assert.equal(changed.status,200);assert.equal(changed.data.assessment.state,'sample');assert.equal(changed.data.assessment.passed,null);
@@ -129,4 +130,51 @@ test('legacy unbound organic decisions are demoted in current views, without rew
  assert.equal(view.data.observed,0);assert.equal(view.sampleBasis,null);assert.equal(view.assessment.state,'sample');
  assert.ok(view.assessment.next.includes('sampleScope'));
  assert.equal((await db.prepare('SELECT snapshot FROM opportunity_cases WHERE case_id=?').bind(id).first()).snapshot,body);
+});
+
+test('Cadia live listing cannot promote three wholesale tiers or the one-set sample to order costs',()=>{
+ const d=Engine.profile(Engine.cadiaExample(),now),r=Engine.review(d,now);
+ assert.equal(d.offerCosts.samplePrice,15);
+ assert.deepEqual(d.offerCosts.tiers,[{min:100,unitPrice:5.9},{min:5000,unitPrice:5},{min:20000,unitPrice:3.9}]);
+ assert.equal(r.offer.bulkMinimumUsd,590);
+ assert.equal(r.offer.sampleTotalUsd,null);assert.equal(r.offer.landedUsd,null);assert.equal(r.economics,null);
+ assert.equal(r.state,'sample');assert.ok(r.notes.includes('counter'));
+ const optimistic=Engine.profile({...d,price:21.9,landed:3.9,quoteDate:recent,days:5,handling:0,fees:0,returns:0},now);
+ assert.equal(Engine.review(optimistic,now).economics,null);
+});
+test('one-order landed requires all charges, evidence, confirmation and a US ZIP; expiration removes projection',()=>{
+ const d=Engine.profile(ready(),now);
+ const r=Engine.review(d,now,Engine.bindMeasurement(d));
+ assert.equal(r.offer.landedUsd,14);assert.equal(r.offer.quoteZip,'02108');assert.equal(r.economics.netUsd,15);
+ for(const [change,gap] of [[{orderShip:null},'offerBreakdown'],[{importCost:null},'offerBreakdown'],[{zip:''},'offerZip'],[{proof:''},'offerSource'],[{confirmed:false},'offerConfirm']]){
+  const partial=Engine.profile({...d,offerCosts:{...d.offerCosts,...change}},now),result=Engine.review(partial,now,Engine.bindMeasurement(partial));
+  assert.equal(result.economics,null);assert.equal(result.state,'sample');assert.ok(result.offer.gaps.includes(gap));
+ }
+ const zeroAllowed=Engine.profile({...d,offerCosts:{...d.offerCosts,importCost:0}},now);
+ assert.equal(Engine.review(zeroAllowed,now).offer.landedUsd,13);
+ const stale=Engine.review(d,'2027-01-02',Engine.bindMeasurement(d));
+ assert.equal(stale.offer.state,'expired');assert.equal(stale.economics,null);assert.ok(stale.next.includes('staleQuote'));
+});
+test('cost schema accepts bounded tiers and rejects duplicated quantities, private references and malformed ZIP',()=>{
+ const a=ready();
+ for(const c of [{zip:'CA'},{zip:'12345-1234'},{proof:'call hello@example.com'},{orderShip:-1},{orderShip:1.234}])
+  assert.throws(()=>Engine.profile({...a,offerCosts:{...a.offerCosts,...c}},now),/invalid_offer_cost/);
+ for(const tiers of [[{min:1,unitPrice:2}],[{min:10,unitPrice:0}],[{min:10,unitPrice:1},{min:10,unitPrice:2}],[{min:10,unitPrice:1,currency:'USD'}]])
+  assert.throws(()=>Engine.profile({...a,offerCosts:{...a.offerCosts,tiers}},now),/invalid_bulk_tier/);
+ const {offerCosts:oldCosts,...legacy}=a;
+ const imported=Engine.profile({...legacy,landed:14},now);
+ assert.equal(Engine.review(imported,now,Engine.bindMeasurement(imported)).offer.legacyLandedUsd,14);
+ assert.equal(Engine.review(imported,now,Engine.bindMeasurement(imported)).economics,null);
+});
+test('private API persists the real Cadia case and repeats the hold on readback without claiming the sample or margin',async t=>{
+ const {call,gen}=setup(t),id=gen();
+ const saved=await call(id,{method:'PUT',body:{revision:0,data:Engine.cadiaExample()}});
+ assert.equal(saved.status,201);
+ assert.equal(saved.data.assessment.offer.bulkMinimumUsd,590);
+ const loaded=(await call(id)).data;
+ assert.equal(loaded.data.offerCosts.samplePrice,15);
+ assert.equal(loaded.assessment.economics,null);assert.equal(loaded.assessment.passed,null);
+ assert.equal(loaded.history[0].assessment.offer.state,'missing');
+ assert.ok(!JSON.stringify(loaded.history).includes('Nhà cung cấp'));
+ assert.equal((await call()).data.cases[0].state,'sample');
 });

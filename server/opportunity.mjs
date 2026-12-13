@@ -2,7 +2,7 @@ export function createOpportunity({Core,json,error,unsupported,readJson}){
  const validId=id=>typeof id==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(id);
  const decode=raw=>{
   const {sampleBasis=null,...data}=JSON.parse(raw);
-  return {data:{supplierSku:'',variantSpec:'',...data},sampleBasis};
+  return {data:{supplierSku:'',variantSpec:'',offerCosts:Core.costDefaults(),...data},sampleBasis};
  };
  const canonicalToday=()=>new Date(Date.now()+14*3600000).toISOString().slice(0,10);
  return async function opportunity(request,db,owner,url){
@@ -11,12 +11,13 @@ export function createOpportunity({Core,json,error,unsupported,readJson}){
   const id=parts[1];
   if(!id){
    if(request.method!=='GET')return unsupported('GET');
-   const {results}=await db.prepare(`SELECT case_id AS id, revision, updated_at AS updatedAt,
-     json_extract(snapshot,'$.title') AS title,
-     CASE WHEN decision_state='organic' AND COALESCE(json_type(snapshot,'$.sampleBasis'),'')<>'object'
-       THEN 'sample' ELSE decision_state END AS state
+   const {results}=await db.prepare(`SELECT case_id AS id, revision, updated_at AS updatedAt,snapshot
      FROM opportunity_cases WHERE owner_key=? ORDER BY updated_at DESC,case_id LIMIT 30`).bind(owner).all();
-   return json({cases:results,limit:30});
+   const today=canonicalToday();
+   return json({cases:results.map(({snapshot,...row})=>{
+    const {data,sampleBasis}=decode(snapshot);
+    return {...row,title:data.title,state:Core.review(data,today,sampleBasis).state};
+   }),limit:30});
   }
   const get=()=>db.prepare('SELECT revision,snapshot,updated_at FROM opportunity_cases WHERE owner_key=? AND case_id=?').bind(owner,id).first();
   if(request.method==='GET'){

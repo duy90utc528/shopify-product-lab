@@ -1,15 +1,17 @@
 /* Shared by the opportunity workbench and its authenticated API. */
 ((root)=>{
 'use strict';
-const DAY=86400000, version='opportunity-v1',logicVersion='opportunity-scope-v2';
+const DAY=86400000, version='opportunity-v1',logicVersion='opportunity-cost-v3';
 const limits={title:100,segment:180,problem:600,keyword:80,hypothesis:650,alternative:220,gap:460,quoteLabel:160,supplierSku:90,variantSpec:220,
  metric:140,unit:40,protocol:600,observedNote:490,pauseNote:360};
 const amounts=['price','landed','fees','returns','handling'];
+const costKeys=['samplePrice','sampleShip','unitPrice','orderShip','importCost'];
+const costDefaults=()=>({samplePrice:null,sampleShip:null,tiers:[],unitPrice:null,orderShip:null,importCost:null,zip:'',proof:'',confirmed:false});
 const numbers=[...amounts,'days','maxDays','margin','target','observed'];
 const dates=['quoteDate','planDate','resultDate'];
 const defaults=()=>({version,market:'US',...Object.fromEntries(Object.keys(limits).map(k=>[k,''])),
  ...Object.fromEntries(numbers.map(k=>[k,null])),...Object.fromEntries(dates.map(k=>[k,''])),
- alternativeUrl:'',quoteUrl:'',alternativeDate:'',direction:'atMost',status:'open',observations:[],margin:20,maxDays:10});
+ alternativeUrl:'',quoteUrl:'',alternativeDate:'',direction:'atMost',status:'open',observations:[],offerCosts:costDefaults(),margin:20,maxDays:10});
 const kinds=['signal','pain','context','counter','counterResolved'];
 const matchKeys=(value,keys)=>!!value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length===keys.length&&keys.every(k=>Object.hasOwn(value,k));
 const day=value=>{
@@ -37,9 +39,24 @@ function reference(value){
   return u.href;
  }catch{return null;}
 }
+const cents=n=>Math.round(n*100);
+const usd=n=>n===null||(Number.isFinite(n)&&n>=0&&n<=1e6&&Math.abs(n*100-cents(n))<=1e-7);
+function normalizeCosts(c){
+ if(!matchKeys(c,Object.keys(costDefaults()))||typeof c.confirmed!=='boolean'||typeof c.zip!=='string'||! /^(?:[0-9]{5})?$/.test(c.zip)
+   ||!plain(c.proof,260)||!Array.isArray(c.tiers)||c.tiers.length>5||costKeys.some(k=>!usd(c[k])))
+  throw Error('invalid_offer_cost');
+ const tiers=c.tiers.map(t=>{
+  if(!matchKeys(t,['min','unitPrice'])||!Number.isSafeInteger(t.min)||t.min<2||t.min>1e7||!usd(t.unitPrice)||!(t.unitPrice>0))
+    throw Error('invalid_bulk_tier');
+  return {min:t.min,unitPrice:t.unitPrice};
+ }).sort((a,b)=>a.min-b.min);
+ if(new Set(tiers.map(t=>t.min)).size!==tiers.length)throw Error('invalid_bulk_tier');
+ return {...c,tiers,proof:c.proof.trim()};
+}
 function profile(raw,today=new Date().toISOString().slice(0,10)){
  const end=day(today), keys=Object.keys(defaults());
- if(!Number.isFinite(end)||!matchKeys(raw,keys)||raw.version!==version||raw.market!=='US')throw Error('invalid_case');
+ const legacy=matchKeys(raw,keys.filter(k=>k!=='offerCosts'));
+ if(!Number.isFinite(end)||(!legacy&&!matchKeys(raw,keys))||raw.version!==version||raw.market!=='US')throw Error('invalid_case');
  const result=defaults();
  for(const [key,max] of Object.entries(limits)){
   if(!plain(raw[key],max))throw Error('invalid_text');
@@ -47,6 +64,7 @@ function profile(raw,today=new Date().toISOString().slice(0,10)){
  }
  if(!result.title||!['atMost','atLeast'].includes(raw.direction)||!['open','paused'].includes(raw.status))throw Error('invalid_case');
  result.direction=raw.direction;result.status=raw.status;
+ result.offerCosts=normalizeCosts(legacy?costDefaults():raw.offerCosts);
  if(raw.status==='paused'&&!result.pauseNote)throw Error('pause_reason_required');
  for(const k of numbers){
   const n=raw[k],max=k==='margin'?100:k==='maxDays'||k==='days'?365:1e6;
@@ -92,6 +110,25 @@ function measurementMatches(c,basis){
  return !!candidate&&!!basis&&JSON.stringify(basis.scope)===JSON.stringify(candidate.scope)&&
   basis.observed===candidate.observed&&basis.date===candidate.date&&basis.note===candidate.note;
 }
+function quoteSummary(c,today){
+ const cost=c.offerCosts??costDefaults();
+ const orderFields=['unitPrice','orderShip','importCost'];
+ const entered=orderFields.every(k=>Number.isFinite(cost[k]))&&cost.unitPrice>0;
+ const gaps=[];
+ if(!c.quoteLabel||!c.supplierSku||!c.variantSpec)gaps.push('offerIdentity');
+ if(!/^[0-9]{5}$/.test(cost.zip))gaps.push('offerZip');
+ if(!entered)gaps.push('offerBreakdown');
+ if(!cost.proof)gaps.push('offerSource');
+ if(!c.quoteDate||!Number.isFinite(day(c.quoteDate))||!(day(c.quoteDate)<=day(today))||c.days===null)gaps.push('offerDate');
+ if(!cost.confirmed)gaps.push('offerConfirm');
+ const complete=gaps.length===0;
+ const stale=complete&&day(today)-day(c.quoteDate)>30*DAY;
+ const sampleTotal=Number.isFinite(cost.samplePrice)&&Number.isFinite(cost.sampleShip)?(cents(cost.samplePrice)+cents(cost.sampleShip))/100:null;
+ return {state:stale?'expired':complete?'ready':'missing',gaps,
+  landedUsd:complete&&!stale?orderFields.reduce((total,k)=>total+cents(cost[k]),0)/100:null,
+  sampleTotalUsd:sampleTotal,bulkMinimumUsd:cost.tiers.length?cost.tiers[0].min*cents(cost.tiers[0].unitPrice)/100:null,
+  quoteZip:complete?cost.zip:'',quoteDate:complete?c.quoteDate:'',legacyLandedUsd:c.landed??null};
+}
 function review(c,today=new Date().toISOString().slice(0,10),sampleBasis=null){
  const next=[],notes=[];
  const pain=c.observations.some(o=>o.kind==='pain');
@@ -103,14 +140,12 @@ function review(c,today=new Date().toISOString().slice(0,10),sampleBasis=null){
  const plan=!!(c.metric&&c.unit&&c.protocol&&c.planDate&&c.target!==null);
  if(!plan)next.push('plan');
  const researchGaps=next.length;
- const quote=!!(c.quoteLabel&&c.supplierSku&&c.variantSpec&&c.quoteDate&&c.landed>0&&c.days!==null);
- const stale=quote&&day(today)-day(c.quoteDate)>30*DAY;
- if(!quote||stale)next.push(stale?'staleQuote':'quote');
+ const offer=quoteSummary(c,today), quote=offer.state==='ready';
+ if(!quote)next.push(offer.state==='expired'?'staleQuote':'quote');
  let economics=null;
- if(amounts.every(k=>c[k]!==null)&&c.price>0){
-  const cents=k=>Math.round(c[k]*100);
-  const net=cents('price')-amounts.slice(1).reduce((n,k)=>n+cents(k),0);
-  economics={netUsd:net/100,marginPercent:net/cents('price')*100};
+ if(quote&&['price','fees','returns','handling'].every(k=>c[k]!==null)&&c.price>0){
+  const net=cents(c.price)-[offer.landedUsd,c.fees,c.returns,c.handling].reduce((n,v)=>n+cents(v),0);
+  economics={netUsd:net/100,marginPercent:net/cents(c.price)*100};
  }
  if(!economics||c.margin===null)next.push('economics');
  if(c.maxDays===null)next.push('deliveryTarget');
@@ -121,16 +156,31 @@ function review(c,today=new Date().toISOString().slice(0,10),sampleBasis=null){
  const stop=[];
  if(c.status==='paused')stop.push('paused');
  if(passed===false)stop.push('failedSample');
- if(quote&&!stale&&economics&&economics.netUsd<=0)stop.push('loss');
+ if(quote&&economics&&economics.netUsd<=0)stop.push('loss');
  const reviewBar=[];
- if(quote&&!stale&&c.maxDays!==null&&c.days>c.maxDays)reviewBar.push('late');
- if(quote&&!stale&&economics&&c.margin!==null&&economics.marginPercent+1e-9<c.margin)reviewBar.push('margin');
+ if(quote&&c.maxDays!==null&&c.days>c.maxDays)reviewBar.push('late');
+ if(quote&&economics&&c.margin!==null&&economics.marginPercent+1e-9<c.margin)reviewBar.push('margin');
  const state=stop.length?'stop':researchGaps?'research':next.length||reviewBar.length||counter?'sample':'organic';
  const tested=sampleBasis?{supplier:sampleBasis.scope[0],sku:sampleBasis.scope[1],variant:sampleBasis.scope[2],
   claim:sampleBasis.scope[3],metric:sampleBasis.scope[4],unit:sampleBasis.unit,date:sampleBasis.date,observed:sampleBasis.observed,
   target:sampleBasis.scope[8],direction:sampleBasis.scope[9],matches:measurement}:null;
- return {version:logicVersion,state,next,notes,stop,reviewBar,economics,passed,tested};
+ return {version:logicVersion,state,next,notes,stop,reviewBar,economics,offer,passed,tested};
 }
-const api={version,defaults,kinds,profile,review,reference,limits,numbers,scopeKeys,bindMeasurement,measurementMatches};
+function cadiaExample(){
+ const source='https://www.sourcingai.com/smart-products/cadiakitchen/over-the-door-towel-rack-over-door-towel-rack-for-bathroom-door-triple-towel-storage-holder-with-hooks-EhcCyCWLpfUO';
+ return {...defaults(),title:'Cadia: giá treo khăn sau cửa',keyword:'over the door towel rack',quoteLabel:'Shengzhou Cadia Electric',quoteUrl:source,
+  segment:'Người thuê nhà ở Mỹ, phòng tắm nhỏ',problem:'Thiếu chỗ treo khăn mà không khoan; móc không được cản cửa đóng.',
+  alternative:'Giá tương tự KABB, ảnh chụp giá tham khảo $21,90',alternativeUrl:'https://www.walmart.com/ip/251702242',alternativeDate:'2026-12-13',
+  gap:'Cần chứng minh treo được hai khăn tắm cỡ lớn mà vẫn đóng được cửa.',
+  hypothesis:'Treo tách được hai khăn tắm cỡ lớn không làm cấn cửa trên cấu hình đã đo.',
+  metric:'Số cấu hình cửa thử đóng được với hai khăn tắm ướt',unit:'cấu hình',
+  target:3,direction:'atLeast',planDate:'2026-12-13',protocol:'Đo ba khe cửa, treo hai khăn tắm ướt, đóng chốt mười lần mỗi cửa; ghi dấu cọ hoặc kẹt. Chưa thử.',
+  observations:[
+   {kind:'pain',date:'2026-12-13',url:'https://diy.stackexchange.com/questions/331668',note:'Người đăng gặp khó khi gắn giá trong phòng tắm nhỏ; không xác nhận nhu cầu mua tại Mỹ.'},
+   {kind:'counter',date:'2026-12-13',url:'https://business.walmart.com/ip/20320508519',note:'Đối thủ đã nêu khe tối thiểu 2 mm. Chưa chứng minh giữ hai khăn tắm lớn; không coi công bố kích thước là lợi thế riêng.'}
+  ],
+  offerCosts:{...costDefaults(),samplePrice:15,tiers:[{min:100,unitPrice:5.9},{min:5000,unitPrice:5},{min:20000,unitPrice:3.9}]}};
+}
+const api={version,defaults,costDefaults,costKeys,cadiaExample,kinds,profile,review,reference,limits,numbers,scopeKeys,bindMeasurement,measurementMatches};
 if(typeof module!=='undefined')module.exports=api;else root.OpportunityCore=api;
 })(globalThis);
