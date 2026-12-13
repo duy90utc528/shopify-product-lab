@@ -73,3 +73,5 @@ Bản hosted chạy bằng Worker ES module và D1. Trình dựng `node scripts/
 ## Thiết kế và mốc phát hành
 
 [Xem ranh giới frontend/backend, kế hoạch nghiệm thu và lộ trình thương mại](docs/ARCHITECTURE-AND-DELIVERY.md). Private pilot ưu tiên tự tìm ứng viên ở Mỹ. Màn quét loại hàng từ Google Merchant taxonomy không yêu cầu khóa và không đo nhu cầu; bước đối chiếu tin eBay cần quyền production. Chưa gọi một danh mục là kết quả bán.
+
+**Nghiên cứu bắt đầu từ vấn đề:** [Radar cộng đồng](docs/CUSTOMER-PROBLEM-RADAR.md) đọc một mẫu Lifehacks công khai khi được bấm, nhóm vấn đề và gợi ý từ khóa dò giải pháp. Đây không phải dữ liệu khách mua, không xác định thị trường Mỹ, không lập danh sách liên hệ.

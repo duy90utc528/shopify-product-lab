@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>Product Discovery · OneLab</title>
 <link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./discovery.css">
-<script defer src="./core.js"></script><script defer src="./discovery-engine.js"></script><script defer src="./discovery.js"></script><script defer src="./radar.js"></script><script defer src="./catalog-radar.js"></script>
+<script defer src="./core.js"></script><script defer src="./discovery-engine.js"></script><script defer src="./discovery.js"></script><script defer src="./radar.js"></script><script defer src="./catalog-radar.js"></script><script defer src="./community-radar.js"></script>
 </head><body>
 <main id="content" class="discovery">
  <header class="disc-head">
@@ -22,6 +22,14 @@
    <button id="category-go" class="soft" type="button" disabled>Đọc tin mới đăng · eBay Mỹ</button>
    <div id="category-results" hidden></div>
   </details>
+ </section>
+ <section class="card disc-radar" aria-labelledby="community-title">
+  <header><p class="eyebrow">MỘT CÁCH TÌM HÀNG KHÁC</p><h2 id="community-title">Tìm vấn đề khách gặp</h2>
+  <p>Đọc một mẫu câu hỏi công khai về việc sắp xếp nhà cửa. Lấy vấn đề làm đầu vào tìm hàng, không lấy tên hay tài khoản người đăng.</p></header>
+  <div class="tools"><button id="community-go" class="primary" type="button">Đọc thảo luận công khai</button>
+   <a href="https://lifehacks.stackexchange.com/" target="_blank" rel="noopener noreferrer">Nguồn: Lifehacks · Stack Exchange Network</a></div>
+  <p id="community-status" role="status" aria-live="polite">Không cần tài khoản hay API key. Nguồn không xác nhận vị trí Mỹ, ý định mua hoặc đơn hàng.</p>
+  <div id="community-results" class="disc-fields" hidden></div>
  </section>
  <details class="card disc-radar" aria-labelledby="radar-title">
   <summary id="radar-title">FastMoss · nguồn bổ sung tùy chọn</summary>

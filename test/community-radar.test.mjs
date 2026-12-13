@@ -1,0 +1,57 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createWorker} from '../server/worker.mjs';
+import {localD1} from '../scripts/local-d1.mjs';
+
+const origin='https://private.example';
+function setup(t,data){
+ const DB=localD1(),worker=createWorker(null,{}),requests=[];
+ t.after(()=>DB.close());
+ let now=Date.parse('2026-12-13T11:50:00Z');
+ t.mock.method(Date,'now',()=>now);
+ t.mock.method(globalThis,'fetch',async(url,options)=>{requests.push({url,options});return typeof data==='function'?data():Response.json(data);});
+ async function call(body={scope:'home_storage'},signed=true){
+  const r=await worker.fetch(new Request(origin+'/api/research/community-issues',{method:'POST',headers:{origin,
+    'content-type':'application/json',...(signed?{'oai-authenticated-user-id':'owner'}:{})},body:JSON.stringify(body)}),{DB});
+  assert.match(r.headers.get('cache-control'),/no-store/);
+  return {status:r.status,body:await r.json()};
+ }
+ return {call,requests,advance:ms=>{now+=ms;}};
+}
+const post=(id,title)=>({question_id:id,title,creation_date:1700000000,last_activity_date:1750000000,
+ owner:{display_name:'DO NOT EXPORT AUTHOR'},body:'DO NOT EXPORT BODY'});
+
+test('public question themes: curated scope, dedup, no PII, no geographic inference',async t=>{
+ const x=setup(t,{items:[post(11,'How to organize food containers better?'),post(12,'How to store food container lids?'),
+  post(12,'Duplicate ID'),post(13,'How to organize food containers better?'),post(21,'How to dry wet towels in a small bathroom?'),
+  post(22,'How to organize shoes? name@example.com'),post(31,'Unrelated item')],quota_remaining:200});
+ assert.equal((await x.call(undefined,false)).status,401);
+ assert.equal((await x.call({scope:'home_storage',user:'target'})).status,400);
+ assert.equal(x.requests.length,0);
+ const r=await x.call();
+ assert.equal(r.status,200);
+ const {rows,sampled,geography}=r.body;
+ assert.equal(sampled,6);assert.equal(geography,'unknown');
+ assert.deepEqual(rows.map(y=>[y.id,y.count,y.repeatInSample]),[['food-boxes',2,true],['bathroom',1,false]]);
+ assert.deepEqual(rows[0].examples.map(y=>y.questionId),['11','12']);
+ assert.doesNotMatch(JSON.stringify(r.body),/DO NOT EXPORT|example\.com|store food container lids/i);
+ const url=new URL(x.requests[0].url);
+ assert.equal(url.origin,'https://api.stackexchange.com');
+ assert.deepEqual([...url.searchParams.keys()],['site','q','sort','order','pagesize','filter']);
+ assert.equal(url.searchParams.get('site'),'lifehacks');
+ assert.equal(url.searchParams.get('pagesize'),'25');
+ assert.equal(x.requests[0].options.credentials,'omit');
+ assert.equal((await x.call()).status,429);
+});
+test('one community source with no matching titles returns no hypotheses, no fabricated fallback',async t=>{
+ const x=setup(t,{items:[post(1,'Plant tree')],quota_remaining:200});
+ const r=await x.call();
+ assert.equal(r.status,200);assert.deepEqual(r.body.rows,[]);
+});
+test('upstream retry-after is shared and no automatic retry occurs',async t=>{
+ const x=setup(t,()=>new Response('error',{status:429,headers:{'retry-after':'180'}}));
+ assert.equal((await x.call()).status,429);
+ x.advance(65000);
+ assert.equal((await x.call()).body.error,'rate_limited');
+ assert.equal(x.requests.length,1);
+});

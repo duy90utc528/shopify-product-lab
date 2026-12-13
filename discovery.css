@@ -9,3 +9,7 @@
 #catalog-results article{display:grid;align-content:start;gap:.35rem;margin:0;min-width:0}
 #catalog-results article p{margin:.1rem 0}
 #catalog-results button{justify-self:start}
+#community-results[hidden]{display:none}
+#community-results article{display:grid;align-content:start;gap:.35rem;margin:0;min-width:0}
+#community-results article p{margin:.1rem 0}
+#community-results button{justify-self:start}

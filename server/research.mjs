@@ -10,6 +10,22 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
     gsc:              { bucket: 'gsc', paid: false, daily: 30, interval: 3000 }
   };
   const radarPolicy={bucket:'fastmoss_radar',paid:true,daily:10,interval:6000};
+  const socialPolicy={bucket:'lifehacks_community',paid:false,daily:10,interval:60000};
+  const socialSource='https://lifehacks.stackexchange.com/';
+  const themes=[
+    {id:'food-boxes',name:'Hộp và nắp đựng đồ ăn khó sắp xếp',seed:'food container lid organizer',
+      idea:'So sánh cách cất cả bộ với khay chia nắp theo kích thước.',fits:t=>/\b(food containers?|tupperware|container lids?|food storage containers?)\b/.test(t)&&/\b(organiz\w*|stor\w*|stack\w*|lids?|space)\b/.test(t)},
+    {id:'fridge',name:'Đồ trong hoặc trên tủ lạnh khó giữ gọn',seed:'refrigerator organizer',
+      idea:'Tách nhu cầu chống đổ/rơi khỏi nhu cầu ngăn chia và làm sạch.',fits:t=>/\b(fridge|refrigerator)\b/.test(t)&&/\b(stor\w*|organiz\w*|spill\w*|fall\w*|space|shel\w*)\b/.test(t)},
+    {id:'closet',name:'Tủ quần áo thiếu chỗ hoặc khó tìm đồ',seed:'small closet organizer',
+      idea:'Xem khách cần treo thẳng đứng, phân khu hay cất đồ trái mùa.',fits:t=>/\b(closet|wardrobe|drawers?)\b/.test(t)&&/\b(organiz\w*|stor\w*|clothes|clothing|space)\b/.test(t)},
+    {id:'bathroom',name:'Đồ phòng tắm thiếu chỗ treo hoặc bị ẩm',seed:'small bathroom towel organizer',
+      idea:'Kiểm tra không gian, thoát ẩm và cách gắn không khoan trước khi chọn hàng.',fits:t=>/\b(bathroom|shower|towels?)\b/.test(t)&&/\b(stor\w*|organiz\w*|dry\w*|wet|hang\w*|holster|space|shel\w*)\b/.test(t)},
+    {id:'cables',name:'Dây và phụ kiện điện tử khó tìm hoặc rối',seed:'cable storage organizer',
+      idea:'Tách dây đang sử dụng khỏi dây dự phòng; ưu tiên so với cách buộc dây sẵn có.',fits:t=>/\b(cables?|cords?|wires?)\b/.test(t)&&/\b(stor\w*|organiz\w*|tangl\w*|drawer|shel\w*)\b/.test(t)},
+    {id:'shoe',name:'Giày chiếm chỗ hoặc khó sắp theo đôi',seed:'compact shoe storage',
+      idea:'Đo kích cỡ giày và lối lấy giày trước khi chọn dạng kệ, hộp hay túi.',fits:t=>/\b(shoes?|sneakers?|footwear)\b/.test(t)&&/\b(stor\w*|organiz\w*|space|shel\w*|rack|box)\b/.test(t)}
+  ];
   const taxonomyPolicy={bucket:'google_taxonomy',paid:false,daily:24,interval:3000};
   const taxonomyURL='https://www.google.com/basepages/producttype/taxonomy-with-ids.en-US.txt';
   const homeRoot='Home & Garden > Household Supplies > Storage & Organization > ';
@@ -86,7 +102,8 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
     const insert = policy.bucket === 'ebay_browse' ?
       'INSERT INTO ebay_research_limits ' : policy.bucket === 'fastmoss_radar' ?
       'INSERT INTO fastmoss_radar_limits ' : policy.bucket === 'google_taxonomy' ?
-      'INSERT INTO taxonomy_scan_limits ' : 'INSERT INTO research_limits ';
+      'INSERT INTO taxonomy_scan_limits ' : policy.bucket === 'lifehacks_community' ?
+      'INSERT INTO community_scan_limits ' : 'INSERT INTO research_limits ';
     const result = await db.prepare(
       insert + '(bucket, utc_day, attempts, last_run_ms) VALUES (?, ?, 1, ?) ' +
       'ON CONFLICT(bucket) DO UPDATE SET utc_day=excluded.utc_day, last_run_ms=excluded.last_run_ms, ' +
@@ -301,6 +318,64 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
       if(err instanceof ProviderError)throw err;
       fail('provider_unavailable');
     } finally {clearTimeout(timer);}
+  }
+  async function communityIssues(db,now){
+    const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),12000);
+    // Safe filter from the Stack Exchange API. Includes only question ID,
+    // title, creation/activity timestamps, and response quota/backoff.
+    const params=new URLSearchParams({site:'lifehacks',q:'storage',sort:'activity',order:'desc',pagesize:'25',
+      filter:'!-.GhD2Ejv)pR*PJtQT179usL'});
+    try{
+      const r=await fetch('https://api.stackexchange.com/2.3/search/advanced?'+params,{
+        method:'GET',headers:{accept:'application/json'},signal:ac.signal,redirect:'error',credentials:'omit',cache:'no-store'});
+      async function wait(seconds){
+        if(Number.isSafeInteger(seconds)&&seconds>0&&seconds<=86400)
+          await db.prepare('UPDATE community_scan_limits SET last_run_ms=MAX(last_run_ms, ?) WHERE bucket=?')
+            .bind(now+seconds*1000,socialPolicy.bucket).run();
+      }
+      if(!r.ok){
+        const retry=r.headers.get('retry-after');
+        await wait(Number(retry)||Math.ceil((Date.parse(retry)-now)/1000));
+      }
+      let data;
+      try{({data}=await payload(r,'lifehacks_community'));}
+      catch(e){if(r.ok||ac.signal.aborted)throw e;statusError(r.status,'lifehacks_community',null);}
+      if(data?.backoff!=null){
+        requireData(Number.isSafeInteger(data.backoff)&&data.backoff>=1&&data.backoff<=86400);
+        await wait(data.backoff);
+      }
+      if(!r.ok)statusError(r.status,'lifehacks_community',data);
+      requireData(object(data)&&r.status===200);
+      if(data.error_id||data.quota_remaining===0)fail('provider_quota');
+      requireData(Array.isArray(data.items)&&data.items.length<=25&&data.items.every(object));
+      const seen=new Set(),texts=new Set(),matches=new Map();
+      let sampled=0;
+      for(const q of data.items){
+        const {question_id:id,title,creation_date:created,last_activity_date:active}=q;
+        if(!Number.isSafeInteger(id)||id<1||seen.has(id)||!text(title)||title.length>300||
+          !Number.isSafeInteger(created)||created<1200000000||!Number.isSafeInteger(active)||active<created||active>Math.floor(now/1000))continue;
+        seen.add(id);sampled++;
+        if(sensitive(title)||/[<>]/.test(title))continue;
+        const phrase=title.toLowerCase().replace(/&(?:#(?:x[a-f0-9]+|[0-9]+)|[a-z]+);/g,' ').replace(/[^a-z0-9]+/g,' ').trim();
+        if(!phrase||texts.has(phrase))continue;
+        texts.add(phrase);
+        const groups=themes.filter(t=>t.fits(phrase));
+        if(groups.length!==1)continue;
+        const group=matches.get(groups[0].id)??[];
+        group.push({questionId:String(id),createdAt:new Date(created*1000).toISOString().slice(0,10)});
+        matches.set(groups[0].id,group);
+      }
+      const rows=themes.filter(t=>matches.has(t.id)).map(({fits,...t})=>{
+        const group=matches.get(t.id);
+        return {...t,count:group.length,repeatInSample:group.length>=2,examples:group.slice(0,3)};
+      }).sort((a,b)=>b.count-a.count);
+      return {provider:'lifehacks_community',kind:'discussion_sample',geography:'unknown',scope:'home_storage',topic:'storage',
+        source:socialSource,order:'activity',runAt:new Date(now).toISOString(),sampled,rows};
+    }catch(e){
+      if(ac.signal.aborted||e?.name==='AbortError')fail('provider_timeout');
+      if(e instanceof ProviderError)throw e;
+      fail('provider_unavailable');
+    }finally{clearTimeout(timer);}
   }
   function statusError(status, provider, data) {
     const code = data?.error?.code;
@@ -577,23 +652,24 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
       if (request.method !== 'GET') return unsupported('GET');
       return json(capabilities(request, env));
     }
-    const radar=path==='/api/research/radar', catalog=path==='/api/research/catalog', listings=path==='/api/research/category-listings';
-    if (!radar&&!catalog&&!listings&&path !== '/api/research/query') return error(404, 'not_found');
+    const radar=path==='/api/research/radar', catalog=path==='/api/research/catalog', listings=path==='/api/research/category-listings', community=path==='/api/research/community-issues';
+    if (!radar&&!catalog&&!listings&&!community&&path !== '/api/research/query') return error(404, 'not_found');
     if (request.method !== 'POST') return unsupported('POST');
     if (request.headers.get('origin') !== url.origin) return error(403, 'origin_rejected');
     if (url.search) return error(400, 'invalid_query');
     const body = await readJson(request, 1024);
     if (body instanceof Response) return body;
-    const scan=(catalog||listings)&&object(body)&&Object.keys(body).length===1&&body.scope==='home_storage';
-    const q = catalog||listings?(scan?{provider:catalog?'google_taxonomy':'ebay_browse',scan:true}:null):radar?parseRadar(body):parseQuery(body);
+    const scan=(catalog||listings||community)&&object(body)&&Object.keys(body).length===1&&body.scope==='home_storage';
+    const q = catalog||listings||community?(scan?{provider:community?'lifehacks_community':catalog?'google_taxonomy':'ebay_browse',scan:true}:null):radar?parseRadar(body):parseQuery(body);
     if (!q) return error(400, 'invalid_query');
-    if (catalog ? !env?.DB : !capabilities(request, env)[q.provider]) return error(503, 'provider_not_configured');
-    const policy = catalog?taxonomyPolicy:radar?radarPolicy:providers[q.provider];
+    if (catalog||community ? !env?.DB : !capabilities(request, env)[q.provider]) return error(503, 'provider_not_configured');
+    const policy = community?socialPolicy:catalog?taxonomyPolicy:radar?radarPolicy:providers[q.provider];
     if (policy.paid && q.acknowledgePaid !== true) return error(422, 'paid_confirmation_required');
     const now = Date.now();
     if (!await reserve(env.DB, policy, now)) return error(429, 'rate_limited');
     try {
       if(catalog)return json(await readTaxonomy(now));
+      if(community)return json(await communityIssues(env.DB,now));
       const normalized = await query(env, q, now);
       if(listings)Object.assign(normalized,{scope:'home_storage',kind:'active_listings',market:'US',sort:'newlyListed'});
       const report = { provider: q.provider, keyword: q.keyword, runAt: new Date(now).toISOString(), ...normalized };

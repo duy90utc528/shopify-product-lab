@@ -26,7 +26,8 @@ const mime = {
   'discovery-engine.js': 'text/javascript',
   'discovery-sample.json': 'application/json',
   'radar.js': 'text/javascript',
-  'catalog-radar.js': 'text/javascript'
+  'catalog-radar.js': 'text/javascript',
+  'community-radar.js': 'text/javascript'
 };
 function read(file) {
   const path = join(root, file);
