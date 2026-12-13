@@ -1,5 +1,6 @@
 """Developer acceptance test. Run against the loopback harness, never a live store."""
 import argparse
+import csv
 import json
 import os
 from pathlib import Path
@@ -81,6 +82,36 @@ with tempfile.TemporaryDirectory() as scratch, sync_playwright() as p:
     draft.value.save_as(draft_file)
     html = draft_file.read_text(encoding="utf-8")
     assert "CHECKOUT DISABLED" in html and "SYNTHETIC QA CLAIM" not in html
+    expect(page.locator("#shopifyDownload")).to_be_disabled()
+    page.locator('#steps [data-id="1"]').click()
+    for name, value in {
+        "reference": "Synthetic internal sample record",
+        "objection": "Will I need other tools?",
+        "answer": "Both tools are included.",
+        "offer": "USD 34 for two kits",
+        "shipping": "US only, 7 days in this fixture",
+        "returns": "14 days in this fixture",
+    }.items():
+        page.locator(f'#step1 [name="{name}"]').fill(value)
+    page.locator("#verified").check()
+    page.locator('#steps [data-id="2"]').click()
+    page.locator('[data-command="angle"][data-id="a1"]').click()
+    page.locator("#approved").check()
+    for name, value in {"title": 'Twin "charm" kit', "sku": "KIT-01", "handle": "twin-charm-kit", "price": "34"}.items():
+        page.locator(f'#shopifyDraft [name="{name}"]').fill(value)
+    page.locator('#shopifyConfirm').check()
+    with page.expect_download() as export:
+        page.locator("#shopifyDownload").click()
+    generated = Path(scratch) / "shopify.csv"
+    export.value.save_as(generated)
+    with generated.open(encoding="utf-8", newline="") as f:
+        products = list(csv.DictReader(f))
+    assert len(products) == 1
+    product = products[0]
+    assert product["Title"] == 'Twin "charm" kit'
+    assert product["Status"] == "draft" and product["Published on online store"] == "false"
+    assert product["SKU"] == "KIT-01" and product["Price"] == "34.00"
+    assert "Synthetic internal sample record" not in product["Description"]
     assert not failures, failures
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
     browser.close()

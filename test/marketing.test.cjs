@@ -124,3 +124,23 @@ test('same phrase keeps report provenance and range through Marketing Lab, inclu
  const restored=M.readBundle(M.bundle(state));
  assert.deepEqual(restored.rows,parsed);assert.equal(restored.approved,false);
 });
+
+test('shop-ready CSV is hardwired to one unpublished draft and omits internal proof IDs and CTA',()=>{
+ const input={title:'Twin "charm", kit',sku:'KIT-01',handle:'twin-charm-kit',price:'34',confirmed:true};
+ const s={...useCase(),edits:{hero:'<img src=x onerror=alert(1)>',cta:'Never export this call to action'}};
+ const [headers,row]=Lab.parseCSV(M.shopifyDraft(s,input).csv);
+ assert.deepEqual(headers,['Title','URL handle','Description','Option1 name','Option1 value','SKU','Price','Published on online store','Status']);
+ assert.deepEqual(row.slice(3),['Title','Default Title','KIT-01','34.00','false','draft']);
+ assert.equal(row[0],input.title);
+ assert.match(row[2],/&lt;img/);
+ assert.doesNotMatch(row[2],/<img|Never export|internal video reference|Synthetic QA notes/);
+ assert.match(row[2],/US delivery/);
+});
+
+test('shop-ready CSV rejects unreviewed copy, invalid price and missing confirmation',()=>{
+ const s=useCase(),input={title:'Twin charm kit',sku:'KIT-01',handle:'twin-charm-kit',price:'34',confirmed:true};
+ for(const patch of [{verified:false},{approved:false},{edits:{proof:''}}])
+  assert.throws(()=>M.shopifyDraft({...s,...patch},input),/duyệt đủ/);
+ for(const patch of [{price:'0'},{price:'3.999'},{price:'1e2'},{handle:'https://shop.example'},{sku:'=formula'},{title:'@sum(1,2)'},{confirmed:false}])
+  assert.throws(()=>M.shopifyDraft(s,{...input,...patch}));
+});

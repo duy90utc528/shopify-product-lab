@@ -185,6 +185,23 @@ function html(p){
  <small>${p.lang==='en'?'INTERNAL DRAFT · NOT FOR SALE · CHECKOUT DISABLED':'BẢN NHÁP NỘI BỘ · CHƯA MỞ BÁN · KHÔNG THỂ ĐẶT HÀNG'}</small>
  ${p.landing.map(s=>{const tag=s.id==='hero'?'h1':s.id==='cta'?'button':'p';return '<article><h2>'+s.label+'</h2><'+tag+(tag==='button'?' disabled':'')+'>'+esc(s.visible)+'</'+tag+'></article>'}).join('')}</main></body></html>`;
 }
+function shopifyDraft(state, input){
+ const p=plan(state);
+ const title=text(input.title,150), sku=text(input.sku,48), handle=text(input.handle,75), price=text(input.price,16);
+ check(p.landing.filter(x=>x.id!=='cta').every(x=>x.open),'Cần duyệt đủ 6 mục nội dung trước khi tạo nháp Shopify.');
+ check(title&&!/^[=+@-]/.test(title)&&!/\r|\n/.test(title),'Tên sản phẩm không hợp lệ.');
+ check(/^[A-Za-z0-9][A-Za-z0-9_-]{0,47}$/.test(sku),'SKU chỉ dùng chữ Anh, số, gạch ngang hoặc gạch dưới.');
+ check(/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(handle),'URL handle chỉ dùng chữ thường, số và dấu gạch ngang.');
+ check(/^(?:0|[1-9]\d{0,4})(?:\.\d{1,2})?$/.test(price)&&Number(price)>0,'Nhập giá USD lớn hơn 0, không có ký hiệu tiền.');
+ check(input.confirmed===true,'Xác nhận shop dùng USD, handle mới và giá khớp ưu đãi đã duyệt.');
+ const description=p.landing.filter(x=>x.id!=='cta').map(x=>x.id==='hero'?
+  '<p><strong>'+esc(x.value).replace(/\r?\n/g,'<br>')+'</strong></p>':
+  '<h2>'+esc(x.label)+'</h2><p>'+esc(x.value).replace(/\r?\n/g,'<br>')+'</p>').join('');
+ const lines=[['Title','URL handle','Description','Option1 name','Option1 value','SKU','Price','Published on online store','Status'],
+  [title,handle,description,'Title','Default Title',sku,Number(price).toFixed(2),'false','draft']];
+ const cell=v=>'"'+v.replace(/"/g,'""')+'"';
+ return {handle,csv:lines.map(r=>r.map(cell).join(',')).join('\r\n')+'\r\n'};
+}
 function experiments(p){
  const lines=[['creative','angle','keyword','provider','hook_draft','shot_notes','proof_required','cta_draft','kpi','status']];
  for(const a of p.angles)for(const [i,hook] of a.hooks.entries())for(const take of [1,2]){
@@ -205,7 +222,7 @@ function handoff(hash,storage,accept,empty){
  storage.removeItem(key);
  return true;
 }
-const api={handoff,diagnose,parseRows,readBundle,bundle,detect,sortRows,build,plan,markdown,html,experiments};
+const api={handoff,diagnose,parseRows,readBundle,bundle,detect,sortRows,build,plan,markdown,html,experiments,shopifyDraft};
 if(typeof module!=='undefined'){module.exports=api;return}
 root.MarketingLab=api;
 
@@ -314,6 +331,8 @@ function showLanding(){
 function updatePreview(){
  const p=plan(s),n=p.landing.filter(x=>x.open).length;
  $('verifiedCount').textContent=n+'/7 mục đã duyệt';
+ $('shopifyDownload').disabled=!p.landing.filter(x=>x.id!=='cta').every(x=>x.open);
+ $('shopifyConfirm').checked=false;
  $('preview').innerHTML=(!s.verified?`<div class="hint">Chưa xác nhận mẫu, giá và chính sách. ${button('Về bước 2','step',1,'text')}</div>`:!s.approved?'<p class="hint">Kiểm tra rồi đánh dấu duyệt nội dung cuối biểu mẫu.</p>':n<7?'<p class="hint">Một số mục thiếu đầu vào hoặc nội dung. Quay lại bước 2 để bổ sung.</p>':'')+
  p.landing.map(x=>`<article class="sheet ${x.open?'':'blocked'}" lang="${p.lang}"><small>${esc(x.label)}</small><div class="part-${x.id}">${esc(x.visible)}</div></article>`).join('');
 }
@@ -374,6 +393,14 @@ $('save').onclick=guarded(()=>{
  const raw=JSON.stringify(bundle(s));
  check(new Blob([raw]).size<=18000000,'Bản sao lớn hơn giới hạn nhập lại 18 MB. Giảm số từ khóa trước khi lưu.');
  download('marketing.json','application/json',raw);dirty=false;status('Đã yêu cầu tải JSON nội bộ. Kiểm tra tệp tải xuống trước khi đóng tab.');
+});
+$('shopifyDraft').onsubmit=guarded(e=>{
+ e.preventDefault();
+ const d=new FormData(e.target);
+ const draft=shopifyDraft(s,{title:d.get('title'),sku:d.get('sku'),handle:d.get('handle'),price:d.get('price'),confirmed:d.get('confirmed')==='on'});
+ download(draft.handle+'-shopify-draft.csv','text/csv',draft.csv);
+ $('shopifyConfirm').checked=false;
+ status('Đã tạo CSV nháp cho Shopify. Tệp chưa được nhập, sản phẩm chưa được đăng.');
 });
 $('experiment').onclick=guarded(()=>download('organic-tests.csv','text/csv',experiments(plan(s))));
 document.addEventListener('click',guarded(e=>{

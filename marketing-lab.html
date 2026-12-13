@@ -81,6 +81,21 @@
     <div id="preview"></div>
    </section>
   </div>
+  <section class="card inputCard">
+   <h2>Chuyển trang đã duyệt sang Shopify</h2>
+   <p>Tải CSV cho một sản phẩm nháp. Mô tả dùng nội dung đã duyệt; nút mua dùng giao diện Shopify, không lấy từ bản HTML nội bộ.</p>
+   <form id="shopifyDraft">
+    <div class="mlGrid">
+     <label>Tên hiển thị<input name="title" maxlength="150" required></label>
+     <label>SKU<input name="sku" maxlength="48" required placeholder="KIT-01"></label>
+     <label>URL handle mới<input name="handle" maxlength="75" required placeholder="mini-needlepoint-kit"></label>
+     <label>Giá tại shop (USD)<input name="price" inputmode="decimal" maxlength="16" required placeholder="49.00"></label>
+    </div>
+    <label class="check"><input type="checkbox" name="confirmed" id="shopifyConfirm" required><span>Cửa hàng dùng USD, handle chưa tồn tại và giá khớp ưu đãi đã duyệt.</span></label>
+    <button type="submit" class="primary" id="shopifyDownload" disabled>Tải CSV nháp Shopify</button>
+   </form>
+   <p class="hint">Trong Shopify, vào Products → Import, xem trước và không bật ghi đè hay đăng lên các kênh bán. Bổ sung ảnh thật, tồn kho, thuế và vận chuyển trước khi mở bán.</p>
+  </section>
  </section>
  <div id="actions" class="row"></div>
  <footer>Không tự đăng, gửi thông tin hay chi tiền. Lưu JSON trước khi rời tab. Mở lại kế hoạch cần xác nhận lại bằng chứng.</footer>

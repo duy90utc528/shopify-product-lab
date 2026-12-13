@@ -54,3 +54,9 @@ Kịch bản QA Mỹ, dùng dữ liệu **tổng hợp**, không phải phát hi
 - Trước khi duyệt, HTML không được chứa mô tả bằng chứng hay giá. Xác nhận nguồn và nội dung, sửa tiêu đề và kiểm tra việc thu hồi duyệt khi thay đổi. Tải JSON, mở lại, kiểm tra ghi chú và tiêu đề còn nguyên nhưng cả hai lượt xác nhận đã bỏ.
 - Thử hồ sơ charm US riêng: không được tự điền giá, kết quả kiểm mẫu hay giao dịch. Xem thử chiều ngang 365 px và desktop, kiểm tra không phát sinh gọi nhà cung cấp.
 
+
+## Một sản phẩm nháp dùng được trong Shopify
+
+Ở bước **Trang đích**, kiểm tra mẫu, duyệt sáu mục nội dung rồi nhập SKU, handle **mới** và giá USD đã khớp với ưu đãi. CSV lấy mô tả từ các phần đã duyệt, không dùng mã bằng chứng nội bộ hay CTA tùy chỉnh. Tệp là dữ liệu cho một sản phẩm, cố định `draft` và `Published on online store=false`; không sử dụng API.
+
+Trong Shopify **Products → Import**, xem trước đúng tên, handle, giá và SKU. Không chọn ghi đè sản phẩm trùng handle hoặc đăng sang các kênh bán. Kiểm tra lại trạng thái nháp sau nhập. Chưa thêm ảnh, trọng lượng, tồn kho, thuế hoặc quy tắc vận chuyển; cấu hình các phần đó và thử checkout trước khi mở bán. Xem [hướng dẫn nhập CSV](https://help.shopify.com/en/manual/products/import-export/import-products). Chưa kiểm tra nhập trên shop thật.
