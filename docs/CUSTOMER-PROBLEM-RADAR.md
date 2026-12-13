@@ -29,3 +29,27 @@ Một lượt qua giao diện cục bộ lấy 50 câu (25 Lifehacks, 25 Home Im
 1. Mở câu gốc, xác nhận đúng bối cảnh/cách xử lý hiện tại. Chọn nhóm theo điều mình có thể giải quyết, không chỉ theo số câu nhiều.
 2. Đối chiếu với dữ liệu tìm kiếm đúng thị trường Mỹ và sản phẩm/chi phí giao thật. Các cộng đồng tiếng Anh không xác nhận người hỏi ở Mỹ.
 3. Chỉ thêm nền tảng sau khi xác minh quyền cho mục đích thực tế. Với YouTube kiểm kỹ [chính sách phân tích và lưu dữ liệu](https://developers.google.com/youtube/terms/derived-metrics-policy). Không né đăng nhập, rate limit, lưu hồ sơ người đăng hoặc tự gửi DM.
+
+## Chất lượng nguồn: bài của seller không được tính là nhu cầu khách
+
+**Đề xuất cho lần nâng cấp Radar; chưa phải chức năng đang chạy.**
+
+| Công cụ | Dùng vào đâu | Không dùng để kết luận |
+| --- | --- | --- |
+| [Crawlee](https://github.com/apify/crawlee) | Thu thập từ website cho phép, nếu không có API thích hợp. Với Stack Exchange giữ API trực tiếp. | Không xác thực tác giả, độ tin cậy hay quyền phân tích/tái phân phối. |
+| [Sentence Transformers](https://github.com/huggingface/sentence-transformers) | Ứng viên để tìm câu viết khác nhau nhưng cùng vấn đề và đề xuất cặp gần trùng. Chạy thử ngoại tuyến trên dữ liệu được phép và kiểm giấy phép từng model. | Không dùng độ giống về nghĩa làm bằng chứng cùng tác giả, trùng chiến dịch, hoặc review giả. |
+| [BERTopic](https://github.com/MaartenGr/BERTopic) | Thử sau khi có tập lớn hơn; giúp đề xuất cụm và ví dụ đại diện cho người duyệt. | Cụm lớn không phải nhu cầu lớn. Chưa đưa Python/ML vào Worker hay thay bộ lọc hiện có. |
+| [fake-reviews-data](https://github.com/bretthollenbeck/fake-reviews-data) ([nghiên cứu](https://pmc.ncbi.nlm.nih.gov/articles/PMC9704690/)) | Tham khảo cách nghiên cứu review được khuyến khích trong một bối cảnh Amazon. Nhãn kết hợp bằng chứng và phân loại. | Không dùng nó làm nguồn hiện tại hay đem nguyên model/nhãn sang mạng khác. Không nhập dataset vào app; quyền nguồn và điều khoản dataset kiểm riêng. |
+
+### Quy tắc giữ bằng chứng
+
+- **Seller / affiliate / quảng cáo** khi có bằng chứng rõ như tự xưng là nhãn hàng, có công bố tài trợ hoặc mã/đường dẫn affiliate được xác định. Giữ riêng để xem đối thủ và cách họ bán; **0 bài cho cột nhu cầu khách**. Dữ liệu cho phép mới xử lý; không lưu hồ sơ hay liên hệ. Bài ẩn động cơ hoặc không đủ ngữ cảnh ghi *chưa rõ*, không tự quy là giả hay tính là khách.
+- **Trải nghiệm trực tiếp**: người viết mô tả mình gặp vấn đề gì, ở đâu, đã thử gì. Ghi riêng *vấn đề* và *ý định mua* (ví dụ hỏi mẫu để mua, so giá); bài hỏi sửa đồ không tự động có ý định mua. Việc thiếu dấu hiệu quảng cáo không xác thực người viết. Lượt thích, số bình luận và nhãn mua đã xác minh không đủ để tự nâng mức tin cậy.
+- **Trùng chiến dịch**: gộp bài copy, cross-post hay nội dung cùng chiến dịch nếu có căn cứ; link thương mại giống nhau tự nó không đủ. Hai người độc lập mô tả cùng vấn đề bằng lời gần nhau vẫn là hai thảo luận, không gộp chỉ vì mô hình cho điểm giống. Nếu chưa phân biệt được, không tính là xác nhận độc lập giữa nguồn.
+- **Màn hình**: theo từng vấn đề hiển thị số bài đã duyệt, số trải nghiệm trực tiếp phù hợp, số có ý định mua, số quảng cáo/trùng/chưa rõ và link gốc. Muốn so sánh theo thời gian thì cùng nguồn, cùng truy vấn, cửa sổ ngày tạo bằng nhau, báo độ phủ và thiếu mẫu. Nhiều nguồn vẫn không suy ra quốc gia; đối chiếu dữ liệu tìm kiếm ở Mỹ và thử organic trước khi cân nhắc gọi là winning.
+
+### Kiểm thử trước khi tích hợp
+
+Duyệt nhãn bằng tay trên tập bài được phép, gồm ca seller đăng dưới dạng hỏi, affiliate có công bố, bài xin sửa, bài chưa rõ và cặp copy/cặp mô tả giống nhưng độc lập. Giữ cả bài từ cùng chiến dịch trong một phía khi tách tập thử để không rò đáp án. Báo số bài bị đếm nhầm là nhu cầu thật, tỷ lệ bắt được trải nghiệm thật, lỗi gộp nhầm và cỡ mẫu theo nguồn. Mục tiêu thử ban đầu: precision ≥90% cho nhóm được tính là trải nghiệm độc lập trên tập kiểm tra đã gán nhãn, không nâng cơ hội chỉ từ bài seller rõ ràng. Nếu mẫu quá ít hoặc model không hơn quy tắc dễ kiểm tra, giữ duyệt tay/quy tắc.
+
+**Ca kiểm chứng nguồn thật, không phải kết quả mới của app:** [câu DIY về thanh treo dán gạch](https://diy.stackexchange.com/questions/252441/self-adhesive-towel-bars-on-tiles) đúng là hỏi cách treo không khoan, nhưng không chứng minh tác giả thuê nhà hay cần thanh treo qua cửa. Trong một lượt kiểm tra API riêng trên hai cửa sổ 90 ngày UTC bằng nhau kết thúc ngày 13/12/2026, truy vấn tiêu đề `towel` và `towel rack` trả hai bài DIY ở kỳ trước và không có bài ở ba ô nguồn/kỳ còn lại. Hai bài là hỏi lắp lại hoặc lắp trong tường không có chỗ bắt vít, không chứng minh nhu cầu mua mẫu treo qua cửa. Mẫu quá ít, không kết luận tăng/giảm; bộ lọc hiện tại cũng không trả `has_more` để bảo đảm độ phủ.
