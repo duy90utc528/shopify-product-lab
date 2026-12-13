@@ -2,3 +2,5 @@
 @media(max-width:720px){.disc-start,.disc-cards{grid-template-columns:minmax(0,1fr)}.disc-head nav{gap:.6rem}.discovery .row{flex-wrap:wrap}}
 
 .disc-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.65rem;margin:.6rem 0}.ebay-reference:not(:empty){margin-top:1rem;border:1px solid #ccdacf;border-radius:10px;padding:.7rem;background:#fff}.discovery .check[hidden]{display:none!important}
+
+.disc-radar{border-color:#c2dccc;background:#f8fcf8}.disc-radar .eyebrow{font-size:.72rem;font-weight:850;letter-spacing:.14em;color:#20614b}.disc-radar .scroll{overflow:auto;width:100%}.disc-radar table{min-width:38rem}.disc-radar .tools a{line-height:2.5}.disc-radar #radar-status{margin:.6rem 0;color:#405b4e}.disc-radar .radar-pick{white-space:nowrap}

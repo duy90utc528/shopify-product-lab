@@ -9,6 +9,7 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
     ebay_browse:      { bucket: 'ebay_browse', paid: false, daily: 20, interval: 3000 },
     gsc:              { bucket: 'gsc', paid: false, daily: 30, interval: 3000 }
   };
+  const radarPolicy={bucket:'fastmoss_radar',paid:true,daily:10,interval:6000};
   // Keyword Tool v2 OpenAPI extensions: x-kt-search-types, x-kt-languages-by-provider.
   const platforms = {
     google:  ['en',    ['suggestions', 'related', 'questions', 'prepositions']],
@@ -42,6 +43,7 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
       printable(env.DATAFORSEO_PASSWORD, 8, 256);
     return {
       dataforseo: dfs, dataforseo_ideas: dfs,
+      fastmoss_radar: allowed && printable(env.FASTMOSS_API_KEY, 12, 512),
       ebay_browse: allowed && printable(env.EBAY_CLIENT_ID, 12, 256) && !/[:]|-SBX-/i.test(env.EBAY_CLIENT_ID) &&
         printable(env.EBAY_CLIENT_SECRET, 12, 512),
       keywordtool: allowed && printable(env.KEYWORDTOOL_API_KEY, 10, 256),
@@ -71,7 +73,8 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
     // may already have used a provider credit; deliberately do not issue a refund.
     // Both statements are constants. No user-provided identifier enters SQL.
     const insert = policy.bucket === 'ebay_browse' ?
-      'INSERT INTO ebay_research_limits ' : 'INSERT INTO research_limits ';
+      'INSERT INTO ebay_research_limits ' : policy.bucket === 'fastmoss_radar' ?
+      'INSERT INTO fastmoss_radar_limits ' : 'INSERT INTO research_limits ';
     const result = await db.prepare(
       insert + '(bucket, utc_day, attempts, last_run_ms) VALUES (?, ?, 1, ?) ' +
       'ON CONFLICT(bucket) DO UPDATE SET utc_day=excluded.utc_day, last_run_ms=excluded.last_run_ms, ' +
@@ -124,8 +127,22 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
     url, method: 'POST', body: JSON.stringify(data),
     headers: { 'content-type': 'application/json', ...(authorization ? { authorization } : {}) }
   });
+  function parseRadar(body) {
+    if (!object(body) || !['new','top'].includes(body.feed) ||
+      Object.keys(body).some(k=>!['feed','categoryId','acknowledgePaid'].includes(k)) ||
+      ('acknowledgePaid' in body && typeof body.acknowledgePaid!=='boolean') ||
+      ('categoryId' in body && (!Number.isSafeInteger(body.categoryId)||body.categoryId<1||body.categoryId>1e10))) return null;
+    return {provider:'fastmoss_radar',feed:body.feed,categoryId:body.categoryId??null,acknowledgePaid:body.acknowledgePaid};
+  }
   function outbound(env, q, now) {
     const { provider, keyword } = q;
+    if (provider === 'fastmoss_radar') {
+      const fresh=q.feed==='new',endDate=dateWindow(now).endDate;
+      return post('https://openapi.fastmoss.com/product/v1/rank/'+(fresh?'newListed':'topSelling'),{
+        filter:{region:'US',date_info:{type:'day',value:endDate},...(q.categoryId?{category_id:q.categoryId}:{})},
+        orderby:[{field:fresh?'day3_units_sold':'units_sold',order:'desc'}],page:1,pagesize:10
+      },'Bearer '+env.FASTMOSS_API_KEY);
+    }
     if (provider === 'dataforseo' || provider === 'dataforseo_ideas') {
       const ideas = provider === 'dataforseo_ideas';
       const endpoint = ideas ? 'keywords_for_keywords' : 'search_volume';
@@ -426,7 +443,35 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
         'Thiếu số liệu được giữ là chưa rõ, không suy thành 0. Không dùng CPC để dự đoán đơn.'
       ] };
   }
+  function normalizeRadar(q, now, data) {
+    if (data.code!==0) fail('provider_unavailable');
+    requireData(object(data.data)&&Array.isArray(data.data.list)&&data.data.list.length<=10);
+    const rows=[],seen=new Set(),isNew=q.feed==='new';
+    for(const x of data.data.list) {
+      requireData(object(x)&&text(x.product_id)&&/^\d{5,32}$/.test(x.product_id)&&x.region==='US');
+      if(seen.has(x.product_id))continue;
+      seen.add(x.product_id);
+      const name=label(x.title,480);
+      if(sensitive(name))continue;
+      const category=x.category?.l1?.name;
+      const usd=/^\$(\d+(?:\.\d{1,2})?)$/.exec(String(x.real_price??'').trim());
+      rows.push({id:x.product_id,title:name,category:text(category)&&category.length<=100&&!sensitive(category)?category:'',
+        units:value(isNew?x.day3_units_sold:x.units_sold,1e12,true),
+        gmv:x.currency==='USD'?value(isNew?x.day3_gmv:x.gmv):null,
+        price:usd&&(x.currency==null||x.currency==='USD')?value(Number(usd[1])):null
+      });
+    }
+    return {feed:q.feed,categoryId:q.categoryId,market:'US',date:dateWindow(now).endDate,
+      windowDays:isNew?3:1,source:'FastMoss · TikTok Shop US',rows,
+      expiresAt:new Date(now+30*60000).toISOString(),
+      limits:[
+        'Chỉ trang đầu tối đa 10 sản phẩm, số liệu do FastMoss báo cáo; chưa đối soát với đơn thật của shop bạn.',
+        isNew?'Danh sách mới: cột số lượng/GMV là kỳ 3 ngày do nguồn báo cáo.':'Danh sách bán nhiều: số liệu kỳ ngày đã chọn, không phải quy mô toàn thị trường.',
+        'GMV không phải lãi. Không cộng hai bảng hoặc tự đưa dữ liệu của đối thủ vào cổng xác nhận winner.'
+      ]};
+  }
   function normalize(q, now, data, capped) {
+    if(q.provider==='fastmoss_radar')return normalizeRadar(q,now,data);
     if (q.provider === 'dataforseo' || q.provider === 'dataforseo_ideas')
       return googleAds(data, capped, q.provider === 'dataforseo_ideas');
     if (q.provider === 'keywordtool') return keywordTool(data, q);
@@ -472,16 +517,17 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
       if (request.method !== 'GET') return unsupported('GET');
       return json(capabilities(request, env));
     }
-    if (path !== '/api/research/query') return error(404, 'not_found');
+    const radar=path==='/api/research/radar';
+    if (!radar&&path !== '/api/research/query') return error(404, 'not_found');
     if (request.method !== 'POST') return unsupported('POST');
     if (request.headers.get('origin') !== url.origin) return error(403, 'origin_rejected');
     if (url.search) return error(400, 'invalid_query');
     const body = await readJson(request, 1024);
     if (body instanceof Response) return body;
-    const q = parseQuery(body);
+    const q = radar?parseRadar(body):parseQuery(body);
     if (!q) return error(400, 'invalid_query');
     if (!capabilities(request, env)[q.provider]) return error(503, 'provider_not_configured');
-    const policy = providers[q.provider];
+    const policy = radar?radarPolicy:providers[q.provider];
     if (policy.paid && q.acknowledgePaid !== true) return error(422, 'paid_confirmation_required');
     const now = Date.now();
     if (!await reserve(env.DB, policy, now)) return error(429, 'rate_limited');
@@ -491,7 +537,7 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
       // Discard any provider echo of a configured credential, even in a permitted field.
       const serialized = JSON.stringify(report);
       const secrets = [env.DATAFORSEO_PASSWORD, env.KEYWORDTOOL_API_KEY, env.YOUTUBE_API_KEY,
-        env.GSC_ACCESS_TOKEN, env.RESEARCH_OWNER_EMAIL, env.EBAY_CLIENT_ID, env.EBAY_CLIENT_SECRET];
+        env.GSC_ACCESS_TOKEN, env.RESEARCH_OWNER_EMAIL, env.EBAY_CLIENT_ID, env.EBAY_CLIENT_SECRET, env.FASTMOSS_API_KEY];
       if (q.provider === 'ebay_browse') secrets.push(btoa(env.EBAY_CLIENT_ID + ':' + env.EBAY_CLIENT_SECRET));
       if (q.provider.startsWith('dataforseo')) secrets.push(btoa(env.DATAFORSEO_LOGIN + ':' + env.DATAFORSEO_PASSWORD));
       if (secrets.some(s => text(s) && s.length >= 6 && serialized.includes(s))) fail();

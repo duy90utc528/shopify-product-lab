@@ -4,6 +4,8 @@ Bàn điều hành tiếng Việt để chọn, kiểm chứng và vận hành *
 
 ## V4: phát hiện ứng viên trước khi vào Keyword Lab
 
+Có hai đường vào: nhập một ngách, hoặc mở **Market Radar** để xem bảng mới niêm yết/bán nhiều của FastMoss từ TikTok Shop Mỹ nếu đã có quyền nguồn. Không cần nhập keyword trước khi mở Radar. Các dòng chỉ để tham khảo, không tính vào điểm hoặc doanh số Shopify. Xem [đối chiếu ứng dụng và điều kiện bật Radar](docs/PRODUCT-RESEARCH-BENCHMARK.md).
+
 Mở **Tìm sản phẩm từ một ngách**, nhập ngách hoặc vấn đề (ví dụ `pet hair on sofa`) và xem kế hoạch. Một lượt có thể hỏi Google US qua DataForSEO và Amazon US qua KeywordTool.io. Mỗi nguồn gọi đúng một lần sau xác nhận; không tự gọi lại, tự chạy quảng cáo hay thay nguồn thất bại bằng dữ liệu giả. Nguồn không cấu hình được tắt mặc định.
 
 Bộ sàng lọc tách cụm chỉ vấn đề, câu hỏi, thương hiệu và cụm chỉ sản phẩm có thể bán; nhóm biến thể gần nhau, giải thích vì sao đề xuất và dữ liệu còn thiếu. Điểm là **ưu tiên để kiểm chứng**, không phải xác suất thắng. Chỉ gắn bằng chứng giao dịch/giá vốn/đơn organic khi nguồn và phạm vi đã được người bán xác nhận. eBay chỉ hiển thị listing đang chào bán trong khung tham khảo tạm, không tính vào điểm, không lưu hoặc xuất.
