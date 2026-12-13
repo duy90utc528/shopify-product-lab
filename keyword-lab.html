@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Keyword Lab · OneLab</title>
+<link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./keyword-lab.css">
+<script defer src="./core.js"></script><script defer src="./keyword-lab.js"></script>
+</head>
+<body>
+<main id="content" class="kw">
+  <header class="row lead">
+    <div><p class="kw-eyebrow">ONELAB / RESEARCH STUDIO</p><h1>Tìm kiếm &amp; phân tích keyword</h1><p>Tìm truy vấn, đối chiếu nguồn và chọn bằng chứng đưa vào góc bán hàng.</p></div>
+    <div class="tools"><a class="kw-link" href="./#search">OneLab</a><a class="kw-link" href="./marketing-lab.html">Góc bán &amp; trang sản phẩm</a></div>
+  </header>
+  <section class="card kw-intro" aria-label="Phân biệt dữ liệu">
+    <div><strong>Nhu cầu thị trường</strong><span>Volume từ DataForSEO/Keyword Planner là ước tính. CPC và cạnh tranh phản ánh quảng cáo, không phải độ khó SEO.</span></div>
+    <div><strong>Traffic của website</strong><span>Click và impression trong Search Console chỉ thuộc website đã xác minh, không dùng thay volume thị trường.</span></div>
+    <div><strong>Ngôn ngữ khách hàng</strong><span>YouTube để xem cách creator trình bày vấn đề. Kết quả không phải lượt tìm kiếm, doanh số hay tình trạng cạnh tranh.</span></div>
+  </section>
+  <div class="kw-two">
+  <section class="card">
+    <h2>Tra cứu trực tiếp</h2>
+    <div id="kw-cap" class="kw-status" role="status" aria-live="polite">Đang kiểm tra nguồn…</div>
+    <form id="kw-query">
+      <label for="kw-provider">Nguồn</label>
+      <select id="kw-provider" required>
+        <option value="keywordtool">Keyword Tool · gợi ý đa nền tảng</option>
+        <option value="dataforseo_ideas">DataForSEO · gợi ý keyword liên quan</option>
+        <option value="dataforseo">DataForSEO · kiểm tra search volume một từ khóa</option>
+        <option value="gsc">Google Search Console · truy vấn trang của bạn</option>
+        <option value="youtube">YouTube · video tham khảo</option>
+      </select>
+      <div id="kw-platform-wrap" hidden>
+        <label for="kw-platform">Nền tảng</label>
+        <select id="kw-platform"><option value="google">Google</option><option value="youtube">YouTube</option><option value="amazon">Amazon</option><option value="ebay">eBay</option><option value="tiktok">TikTok</option></select>
+        <label for="kw-kind">Loại gợi ý</label>
+        <select id="kw-kind"><option value="suggestions">Gợi ý</option><option value="questions">Câu hỏi</option><option value="prepositions">Cụm có ngữ cảnh</option></select>
+      </div>
+      <label for="kw-seed">Từ khóa hoặc vấn đề bằng tiếng Anh</label>
+      <input id="kw-seed" required maxlength="80" placeholder="Ví dụ: beginner needlepoint kit">
+      <label id="kw-paid-wrap" class="kw-check"><input id="kw-paid" type="checkbox">Tôi đồng ý dùng hạn mức hoặc credit của nguồn trả phí cho đúng một lượt này.</label>
+      <p class="hint">Không tra cứu tự động. Từ khóa được gửi đến nguồn đã chọn. Không đưa tên khách, email hay bí mật vào ô tìm kiếm.</p>
+      <button class="primary" id="kw-run" disabled>Tra cứu</button>
+    </form>
+  </section>
+  <section class="card">
+    <h2>Nhập dữ liệu bạn đã xuất</h2>
+    <label for="kw-import">Định dạng</label>
+    <select id="kw-import">
+      <option value="planner_csv">Google Ads Keyword Planner (.csv hoặc .tsv)</option>
+      <option value="keywordtool_csv">KeywordTool.io (.csv hoặc .tsv)</option>
+      <option value="keywordio_csv">Keyword.io (CSV hoặc danh sách TXT)</option>
+      <option value="gsc_csv">Google Search Console (.csv hoặc .tsv)</option>
+    </select>
+    <div id="kw-import-platform-wrap" hidden>
+      <label for="kw-import-platform">Nền tảng gốc trong báo cáo</label>
+      <select id="kw-import-platform"><option value="">Chưa rõ</option><option value="google">Google</option><option value="youtube">YouTube</option><option value="amazon">Amazon</option><option value="ebay">eBay</option><option value="tiktok">TikTok</option><option value="bing">Bing</option><option value="wikipedia">Wikipedia</option></select>
+    </div>
+    <label for="kw-file">Tệp từ công cụ gốc</label>
+    <input type="file" id="kw-file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values">
+    <label class="kw-check"><input type="checkbox" id="kw-us">Tôi đã lọc Mỹ ở nguồn trước khi xuất</label>
+    <p class="hint">Nếu tệp không ghi địa lý, hồ sơ hiển thị theo xác nhận này. Không suy đoán thị trường từ ngôn ngữ của từ khóa.</p>
+    <button type="button" id="kw-load" class="soft">Đọc tệp trên thiết bị</button>
+    <a class="kw-link" href="./research-trends.html">Đọc Google Trends theo tuần</a>
+  </section>
+  </div>
+  <p id="kw-notice" role="status" aria-live="polite"></p>
+  <section class="card kw-results">
+    <div class="row kw-summary"><div><h2>Kết quả theo nguồn</h2><p id="kw-context">Chưa có lần tra cứu trong phiên này.</p></div></div>
+    <div id="kw-limit"></div>
+    <div id="kw-videos"></div>
+    <div id="kw-workbench" hidden>
+      <div class="tools kw-filters"><label>Nguồn dữ liệu<select id="kw-view"></select></label>
+        <label>Lọc từ khóa<input id="kw-filter" type="search" placeholder="Từ khóa trong danh sách"></label>
+        <label>Ý định dự đoán<select id="kw-intent"><option value="">Tất cả</option><option value="buy">Có dấu hiệu mua</option><option value="compare">So sánh</option><option value="solve">Học / giải quyết vấn đề</option><option value="unknown">Chưa rõ</option></select></label>
+        <label>Nhóm keyword<select id="kw-group"><option value="">Tất cả</option><option value="question">Câu hỏi</option><option value="compare">So sánh</option><option value="context">Đối tượng / bối cảnh</option><option value="details">Tính năng / điều kiện</option><option value="long">Từ khóa dài</option><option value="seed">Từ khóa gốc</option></select></label></div>
+      <p id="kw-group-summary" class="note"></p>
+      <p class="hint">Ý định chỉ là phân loại ngôn ngữ để ưu tiên đọc. Kiểm tra trang kết quả thực và phản đối của khách trước khi quyết định.</p>
+      <div id="kw-table" class="scroll"></div>
+      <p id="kw-picked" role="status"></p>
+      <div id="kw-overlap"></div>
+      <button type="button" class="primary" id="kw-handoff" disabled>Chuyển nhóm đã chọn sang góc bán</button>
+      <button type="button" class="soft" id="kw-export" disabled>Xuất JSON</button>
+      <a class="kw-link" href="./marketing-lab.html">Mở công cụ dựng góc bán</a>
+    </div>
+  </section>
+  <footer class="kw-foot">
+    <a href="https://www.keyword.io/" target="_blank" rel="noopener noreferrer">Keyword.io · xuất gợi ý long-tail</a>
+    <a href="https://keywordtool.io/api" target="_blank" rel="noopener noreferrer">Keyword Tool API và hạn mức</a>
+    <a href="https://docs.dataforseo.com/v3/keywords_data/google_ads/search_volume/live/" target="_blank" rel="noopener noreferrer">Định nghĩa DataForSEO</a>
+    <a href="https://developers.google.com/webmaster-tools/v1/searchanalytics/query" target="_blank" rel="noopener noreferrer">Giới hạn Search Console</a>
+    <a href="https://dataforseo.com/pricing/keywords-data/google-ads" target="_blank" rel="noopener noreferrer">Bảng giá DataForSEO</a>
+    <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">Điều khoản YouTube</a>
+    <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Quyền riêng tư Google</a>
+  </footer>
+</main>
+</body></html>

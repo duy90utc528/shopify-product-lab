@@ -13,7 +13,13 @@ const mime = {
   'styles.css': 'text/css',
   'pilot-us-2026-12.json': 'application/json',
   'research-trends.html': 'text/html',
-  'research-trends.js': 'text/javascript'
+  'research-trends.js': 'text/javascript',
+  'keyword-lab.html': 'text/html',
+  'keyword-lab.js': 'text/javascript',
+  'keyword-lab.css': 'text/css',
+  'marketing-lab.html': 'text/html',
+  'marketing-lab.js': 'text/javascript',
+  'marketing-lab.css': 'text/css'
 };
 function read(file) {
   const path = join(root, file);
@@ -24,7 +30,11 @@ function read(file) {
 }
 function checkSource(source, mode) {
   const result = spawnSync(process.execPath, ['--check', '--input-type=' + mode], { input: source });
-  if (result.status !== 0) throw Error(result.stderr?.toString() || 'Cannot verify JavaScript');
+  if (result.status !== 0) {
+    // Never include emitted source lines (which can contain the full asset map).
+    const line = result.stderr?.toString().match(/\[stdin\]:(\d+)/)?.[1];
+    throw Error('Cannot verify JavaScript' + (line ? ' at line ' + line : ''));
+  }
 }
 export function compileWorker() {
   const assets = {};
@@ -34,7 +44,10 @@ export function compileWorker() {
     if (type === 'text/javascript') checkSource(source, 'commonjs');
     assets['/' + file] = [type, source];
   }
-  const server = read('server/worker.mjs').replace(/^export function createWorker/m, 'function createWorker');
+  const research = read('server/research.mjs').replace(/^export function createResearch/m, 'function createResearch');
+  const server = research + '\n' + read('server/worker.mjs')
+    .replace("import { createResearch } from './research.mjs';", '')
+    .replace(/^export function createWorker/m, 'function createWorker');
   const core = assets['/core.js'][1];
   const js = server + '\nconst Lab = (() => { const module = { exports: {} };\n' +
     core + '\nreturn module.exports; })();\nexport default createWorker(Lab, ' + JSON.stringify(assets) + ');\n';

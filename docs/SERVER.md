@@ -48,6 +48,10 @@ Trong bản nguồn Sites, giữ `.openai/hosting.json` do dự án cấp, có `
 node scripts/build-worker.mjs
 ```
 
-Dùng thư mục `dist` sạch. Đầu ra gồm `dist/server/index.js` (ES module, chỉ một entry), `dist/.openai/hosting.json` và `dist/.openai/drizzle/*.sql`. Giữ cả `drizzle/` ở gốc bản nguồn khi đóng gói Sites. Chỉ bảy tệp giao diện và nghiên cứu đã liệt kê trong trình dựng được phục vụ. Không có mã xem thử, SQL, mã cấu hình, kiểm thử hay adapter trong tài nguyên HTTP. Không sửa migration đã áp dụng; thêm tệp SQL có số tiếp theo.
+Dùng thư mục `dist` sạch. Đầu ra gồm `dist/server/index.js` (ES module, chỉ một entry), `dist/.openai/hosting.json` và `dist/.openai/drizzle/*.sql`. Giữ cả `drizzle/` ở gốc bản nguồn khi đóng gói Sites. Chỉ các tệp giao diện và nghiên cứu đã liệt kê trong trình dựng được phục vụ. Không có mã xem thử, SQL, mã cấu hình, kiểm thử hay adapter trong tài nguyên HTTP. Không sửa migration đã áp dụng; thêm tệp SQL có số tiếp theo.
 
 Mỗi lần ghi sử dụng [giao dịch D1 batch](https://developers.cloudflare.com/d1/worker-api/d1-database/#batch): chỉ ghi nếu revision khớp, thêm sự kiện theo mã lần ghi và giữ tối đa 100 sự kiện mỗi tài khoản. Lỗi ghi nhật ký làm hủy cả lần lưu. Giới hạn dung lượng ứng dụng để thấp hơn [giới hạn một hàng D1](https://developers.cloudflare.com/d1/platform/limits/). Khi cần lịch sử lớn hoặc nhiều người đồng biên tập, nên chuyển sang các bảng theo SKU/đơn thay vì tăng kích thước bản ghi.
+
+## V3 research
+
+Xem [cấu hình các nguồn keyword](KEYWORD-PROVIDERS.md). API nghiên cứu chỉ dành cho owner đủ quyền, hạn chế quota, không lưu từ khóa hay khóa truy cập vào workspace. Không chạy lệnh thử trả phí trong kiểm thử mặc định.

@@ -1,5 +1,6 @@
 // The build supplies these two arguments from the same tracked sources as the browser.
-// No runtime imports, external network calls, credentials or local identity fallback.
+// No embedded credentials or local identity fallback.
+import { createResearch } from './research.mjs';
 export function createWorker(Lab, assets) {
   const LIMIT = 1_800_000; // D1 rows have a 2 MB maximum, including metadata.
   const utf8 = new TextEncoder();
@@ -90,10 +91,11 @@ export function createWorker(Lab, assets) {
     Lab.validateState(state, lastLocalDay);
   }
 
-  async function readJson(request) {
+  async function readJson(request, limit = LIMIT) {
+    const large = () => error(413, limit === LIMIT ? 'workspace_too_large' : 'request_too_large');
     if (!/^application\/json(?:\s*;\s*charset\s*=\s*"?utf-8"?)?$/i.test(request.headers.get('content-type') || ''))
       return error(415, 'json_required');
-    if (Number(request.headers.get('content-length')) > LIMIT) return error(413, 'workspace_too_large');
+    if (Number(request.headers.get('content-length')) > limit) return large();
     if (!request.body) return error(400, 'bad_json');
     const reader = request.body.getReader();
     try {
@@ -103,9 +105,9 @@ export function createWorker(Lab, assets) {
         const { value, done } = await reader.read();
         if (done) break;
         total += value.byteLength;
-        if (total > LIMIT) {
+        if (total > limit) {
           await reader.cancel().catch(() => {});
-          return error(413, 'workspace_too_large');
+          return large();
         }
         text += decoder.decode(value, { stream: true });
       }
@@ -151,6 +153,8 @@ export function createWorker(Lab, assets) {
     return json({ error: 'revision_conflict', revision: current?.revision ?? 0 }, 409);
   }
 
+  const research = createResearch({ json, error, unsupported, readJson, token, email, phone });
+
   async function api(request, env, url) {
     const { headers, method } = request;
     // Only trust this behind the Sites authentication gateway. Never read
@@ -160,6 +164,8 @@ export function createWorker(Lab, assets) {
     const origin = headers.get('origin'), site = headers.get('sec-fetch-site');
     if (((method === 'PUT' || origin !== null) && origin !== url.origin) ||
         (site !== null && site !== 'same-origin')) return error(403, 'origin_rejected');
+
+    if (url.pathname.startsWith('/api/research/')) return research(request, env, url);
 
     const history = url.pathname === '/api/history';
     if (!history && url.pathname !== '/api/workspace') return error(404, 'not_found');

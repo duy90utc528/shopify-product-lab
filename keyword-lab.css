@@ -1,0 +1,16 @@
+.kw{max-width:1240px!important}
+.kw h1{font-size:clamp(2rem,4vw,3.1rem);line-height:1.03;letter-spacing:-.045em}
+.kw .kw-eyebrow{font-size:.72rem;letter-spacing:.18em;color:#267763;font-weight:800;margin-bottom:.6rem}
+.kw-two,.kw-intro{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.kw-intro{background:#163d39;color:#f1f8f5;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem}
+.kw-intro strong,.kw-intro span{display:block}.kw-intro span{font-size:.94rem;line-height:1.5;color:#d6e7e0;margin-top:.4rem}
+.kw-status{display:flex;flex-wrap:wrap;gap:.4rem;margin: .75rem 0 1rem}.kw-status span{font-size:.78rem;border:1px solid #dce5df;border-radius:999px;padding:.26rem .55rem;background:#f3f6f4}.kw-status .on{color:#064f37;background:#e8f7ed}
+.kw label{display:block;font-weight:640;margin:.8rem 0 .35rem}.kw label.kw-check{display:flex;align-items:start;gap:.5rem;font-weight:500}.kw label.kw-check input,.kw table input{min-height:auto;height:1rem;width:1rem;accent-color:#14664e;margin:.2rem 0}.kw [hidden]{display:none!important}
+.kw-link{display:inline-block;margin:.3rem .4rem .3rem 0;text-underline-offset:.2em}
+.kw button:disabled{opacity:.5;cursor:not-allowed}
+.kw-filters{align-items:flex-end;gap:.8rem}.kw-filters label{min-width:10rem;margin-top:.3rem}.kw-filters input,.kw-filters select{margin-top:.3rem}
+.kw .note{color:#455c51;font-size:.86rem}.kw tbody td:first-child{width:2rem}.kw td, .kw th{white-space:normal}.kw #kw-table{max-height:38rem;overflow:auto;margin:.75rem 0}.kw table caption{text-align:left;font-size:.85rem;padding:.45rem}
+.kw #kw-limit ul{padding-left:1.3rem;margin:.5rem 0}.kw #kw-notice{min-height:1.5em}.kw #kw-notice:empty{display:none}.kw video{max-width:100%}
+.kw-foot{display:flex;flex-wrap:wrap;gap:1rem;font-size:.85rem}
+.kw .monthly{font-size:.78rem;color:#537064;margin-top:.15rem}.kw .kw-vlist{padding-left:1.3rem}.kw .kw-vlist li{margin:.4rem 0}
+@media(max-width:720px){.kw-two,.kw-intro{grid-template-columns:1fr}.kw-intro{gap:.8rem}.kw-filters label{min-width:0;width:100%}.kw h1{font-size:2rem}.kw #kw-table table{min-width:39rem}}

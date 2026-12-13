@@ -137,7 +137,7 @@ function welcome(){
  <h1>Chọn một sản phẩm<br>để thử bán.</h1>
  <p>So sánh ba ứng viên bằng nguồn công khai. Ưu tiên kiểm chứng bộ đôi charm thêu: người mua có chọn một bộ cho hai người thay vì hai kit rời?</p>
  <div class="tools">${btn('pilot','Nạp hồ sơ ứng viên US','primary','','go')}${btn('start','Tự thêm SKU','ghost','','plus')}</div>
- <small>Hồ sơ nghiên cứu. Chưa xác nhận doanh số hoặc giá vốn.</small></article>
+ <small>Hồ sơ nghiên cứu. Chưa xác nhận doanh số hoặc giá vốn.</small><div class="tools"><a class="ghost btn" href="./keyword-lab.html">Keyword Lab</a><a class="ghost btn" href="./marketing-lab.html">Góc bán &amp; trang sản phẩm</a></div></article>
  <svg class="sewing" aria-hidden="true" viewBox="0 0 360 295" fill="none">
  <defs><pattern id="cloth" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 5h10M5 0v10" stroke="#d9e1ce" stroke-width="1.7"/></pattern>
  <g id="patch"><path d="M0 -82v42" stroke="#fdd58c" stroke-width="7"/><circle cy="-90" r="15" stroke="#fdd58c" stroke-width="5"/>
@@ -273,10 +273,14 @@ function priceLab(p){
  tip('Ước tính với phí và dự phòng đã nhập, chưa chi ads. Giá tối thiểu đã bù giảm giá, mức giữ và phần tăng thêm. Kiểm tra mọi phí 0 USD trước khi dùng kết quả.'));
 }
 
+function researchStudio(p){
+ const seed=encodeURIComponent(p.query||'');
+ return card('Từ keyword đến trang bán','<p>Tra cứu nguồn đã kết nối hoặc đọc báo cáo gốc. Chọn bằng chứng để tạo góc bán và cấu trúc trang sản phẩm.</p><div class="tools"><a href="./keyword-lab.html#seed='+seed+'">Keyword Lab</a><a href="./marketing-lab.html">Góc bán &amp; trang sản phẩm</a></div>');
+}
 function search(p){
  const q=encodeURIComponent(p.query||p.name),links=[['Google Trends','https://trends.google.com/trends/explore?date=today%203-m&geo=US&q='+q],['Giao dịch eBay US','https://www.ebay.com/sch/i.html?LH_Sold=1&LH_Complete=1&_nkw='+q],['YouTube','https://www.youtube.com/results?search_query='+q],['TikTok','https://www.tiktok.com/search?q='+q],['Meta Ad Library','https://www.facebook.com/ads/library/?active_status=active&ad_type=all&country=US&q='+q+'&search_type=keyword_unordered'],['Reddit','https://www.reddit.com/search/?q='+q]];
  return lead('Sàng lọc sản phẩm','Chọn một SKU để kiểm chứng. Xem hồ sơ khác không đổi SKU ưu tiên.',decision(p))+
- researchTable(p)+
+ researchStudio(p)+researchTable(p)+
  `<div class="row"><h2>${esc(p.name)}</h2><div class="tools">${trends}${btn('evidence','Ghi bằng chứng','primary','','plus')}</div></div>
 <div class="split"><div class="stack">${card('Tìm bằng chứng',`<form id="find" class="tools"><input aria-label="Từ khóa" name="query" value="${esc(p.query||p.name)}" placeholder="Từ khóa sản phẩm hoặc vấn đề" required maxlength="180"><button class="primary">Cập nhật link</button></form><div class="links">${links.map(([k,h])=>ext(h,k)).join('')}</div><p>Tìm thủ công. Công cụ Google Trends chỉ phân tích CSV đã xuất, không tự quét thị trường và không đo doanh số. So 4 tuần gần nhất với 4 tuần trước, kiểm tra mùa vụ. Lượt xem không chứng minh doanh số.</p>`)}
  ${card('Nhật ký bằng chứng',p.evidence.length?p.evidence.map(e=>row(ext(e.url,e.source)+' · '+esc(e.date)+'<p>'+esc(e.note)+'</p>',controls(e.id,'evidence','deleteEvidence'))).join(''):empty('Lưu ngày, URL và nhận định cho mỗi tín hiệu.'),btn('evidence','Ghi nguồn','soft','','plus'))}</div>

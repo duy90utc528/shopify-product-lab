@@ -1,6 +1,13 @@
-# OneLab · Shopify Product Lab
+# OneLab · Research to Product Page (V3 review)
 
 Bàn điều hành tiếng Việt để chọn, kiểm chứng và vận hành **một sản phẩm Shopify tại Mỹ**. V2 bổ sung không gian riêng trên đám mây, kiểm soát phiên bản lưu và hồ sơ thử thật. V1 vẫn có trên nhánh `main` trong lúc V2 được nghiệm thu.
+
+## V3: hai công cụ mới, một luồng dữ liệu
+
+- **Keyword Lab:** gợi ý theo nền tảng và loại truy vấn qua Keyword Tool API khi có quyền; Google Ads volume và từ khóa liên quan qua DataForSEO; truy vấn có click và impression của website qua Search Console; tìm video tham khảo qua YouTube Data API. Các nguồn trực tiếp mặc định tắt. Thị trường thử API: Mỹ; nhóm loại truy vấn và ngôn ngữ theo khả năng của từng nguồn.
+- **Không cần khóa để thử tệp:** nhập danh sách Keyword.io, KeywordTool.io, Keyword Planner hay Search Console. Công cụ Google Trends riêng đọc nhịp tìm kiếm theo tuần. Autocomplete, volume, traffic thực tế và video minh họa luôn tách riêng.
+- **Marketing Lab:** đọc keyword được chọn và nguồn, thu thập ngôn ngữ khách hàng, tạo ba góc thử với bằng chứng cần quay, xuất kế hoạch 12 clip; chỉnh khung hero, demo, ưu đãi, giao/đổi, FAQ, CTA và tải bản nháp HTML/Markdown nội bộ. Không tự tạo bằng chứng, đánh giá hay lời hứa. Không chuyển HTML trực tiếp thành theme hoặc checkout Shopify.
+- **Trạng thái review:** V3 không thay V1/V2. Chưa cấu hình hoặc gọi API thật bằng tài khoản người bán. Chưa nghiệm thu theme, checkout hoặc chạy ads. Xem [bài nghiệm thu và phân biệt hai dịch vụ Keyword](docs/RESEARCH-TO-LANDING-REVIEW.md).
 
 ## Bắt đầu một vòng thật
 
@@ -40,6 +47,8 @@ node --check app.js
 node --check core.js
 node --test
 ```
+
+Kiểm tra trên giao diện thật của bản loopback (tùy chọn, cần Python Playwright và Chromium): mở preview, chạy `python3 scripts/qa-research-flow.py --chromium /path/to/chromium`. Không trỏ bài test vào website đang bán. Các API trả phí không được gọi trong bộ test mặc định.
 
 Bộ kiểm thử dùng dữ liệu tổng hợp, không cần cửa hàng thật. [Danh sách nghiệm thu](docs/RELEASE-REVIEW.md) phân biệt kiểm thử trên máy, hạ tầng hosted, và thao tác trên Shopify thật. Chưa kiểm chứng nhập sản phẩm, checkout, vận chuyển hay thanh toán tại shop của bạn.
 

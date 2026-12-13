@@ -1,0 +1,394 @@
+// Owner-only, one upstream request per explicit POST. Runtime secrets never
+// enter the asset map, workspace records, audit trail or provider diagnostics.
+export function createResearch({ json, error, unsupported, readJson, token, email, phone }) {
+  const providers = {
+    dataforseo:       { bucket: 'dataforseo', paid: true, daily: 10, interval: 6000 },
+    dataforseo_ideas: { bucket: 'dataforseo', paid: true, daily: 10, interval: 6000 },
+    keywordtool:      { bucket: 'keywordtool', paid: true, daily: 10, interval: 6000 },
+    youtube:          { bucket: 'youtube', paid: false, daily: 20, interval: 3000 },
+    gsc:              { bucket: 'gsc', paid: false, daily: 30, interval: 3000 }
+  };
+  // Keyword Tool v2 OpenAPI extensions: x-kt-search-types, x-kt-languages-by-provider.
+  const platforms = {
+    google:  ['en',    ['suggestions', 'related', 'questions', 'prepositions']],
+    youtube: ['en',    ['suggestions', 'questions', 'prepositions']],
+    amazon:  ['en_US', ['suggestions', 'prepositions']],
+    ebay:    ['en-US', ['suggestions', 'prepositions']],
+    tiktok:  ['en',    ['suggestions', 'shop']]
+  };
+  const text = x => typeof x === 'string';
+  const object = x => x !== null && typeof x === 'object' && !Array.isArray(x);
+  const printable = (x, min, max) => text(x) && x.length >= min && x.length <= max && /^[!-~]+$/.test(x);
+  const sensitive = x => token.test(x) || email.test(x) || phone.test(x) || /(?:AIza|ya29[.])[A-Za-z0-9_-]{12,}/.test(x);
+
+  function propertyValid(value) {
+    if (!printable(value, 6, 1000)) return false;
+    const domain = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i;
+    if (value.startsWith('sc-domain:')) return domain.test(value.slice(10));
+    try {
+      const url = new URL(value);
+      return url.protocol === 'https:' && domain.test(url.hostname) && !url.username && !url.password &&
+        !url.search && !url.hash && !url.port && url.href === value;
+    } catch { return false; }
+  }
+  function capabilities(request, env) {
+    // api() already checked that the gateway injected the authenticated user ID.
+    // The private Site audience AND this second owner pin protect shared plan credits.
+    const pin = env?.RESEARCH_OWNER_EMAIL;
+    const allowed = !!env?.DB && printable(pin, 4, 254) && /^[^@,\s]+@[^@,\s]+$/.test(pin) &&
+      request.headers.get('oai-authenticated-user-email')?.toLowerCase() === pin.toLowerCase();
+    const dfs = allowed && printable(env.DATAFORSEO_LOGIN, 3, 254) && !env.DATAFORSEO_LOGIN.includes(':') &&
+      printable(env.DATAFORSEO_PASSWORD, 8, 256);
+    return {
+      dataforseo: dfs, dataforseo_ideas: dfs,
+      keywordtool: allowed && printable(env.KEYWORDTOOL_API_KEY, 10, 256),
+      youtube: allowed && printable(env.YOUTUBE_API_KEY, 20, 128) && /^[a-zA-Z0-9_-]+$/.test(env.YOUTUBE_API_KEY),
+      gsc: allowed && propertyValid(env.GSC_SITE_URL) && printable(env.GSC_ACCESS_TOKEN, 20, 4096) &&
+        /^[a-zA-Z0-9._~+/=-]+$/.test(env.GSC_ACCESS_TOKEN)
+    };
+  }
+  function parseQuery(body) {
+    if (!object(body) || !text(body.provider) || !Object.hasOwn(providers, body.provider) ||
+        !text(body.keyword) || body.keyword.length > 100 ||
+        ('acknowledgePaid' in body && typeof body.acknowledgePaid !== 'boolean')) return null;
+    const keys = ['provider', 'keyword', 'acknowledgePaid'];
+    const keyword = body.keyword.trim().replace(/ +/g, ' ');
+    if (!/^[A-Za-z0-9][A-Za-z0-9 '-]{1,79}$/.test(keyword) || !/[a-z]/i.test(keyword) ||
+        keyword.split(' ').length > 10 || sensitive(keyword)) return null;
+    if (body.provider === 'keywordtool') {
+      keys.push('platform', 'suggestionKind');
+      if (!text(body.platform) || !Object.hasOwn(platforms, body.platform) ||
+          !platforms[body.platform][1].includes(body.suggestionKind)) return null;
+    }
+    if (Object.keys(body).some(k => !keys.includes(k))) return null;
+    return { ...body, keyword };
+  }
+  async function reserve(db, policy, now) {
+    // One SQL statement serializes attempts across isolates and tabs. A timeout
+    // may already have used a provider credit; deliberately do not issue a refund.
+    const result = await db.prepare(
+      'INSERT INTO research_limits (bucket, utc_day, attempts, last_run_ms) VALUES (?, ?, 1, ?) ' +
+      'ON CONFLICT(bucket) DO UPDATE SET utc_day=excluded.utc_day, last_run_ms=excluded.last_run_ms, ' +
+      'attempts=CASE WHEN utc_day=excluded.utc_day THEN attempts+1 ELSE 1 END ' +
+      'WHERE excluded.last_run_ms-last_run_ms>=? AND ' +
+      '(excluded.utc_day>utc_day OR (excluded.utc_day=utc_day AND attempts<?))'
+    ).bind(policy.bucket, new Date(now).toISOString().slice(0, 10), now, policy.interval, policy.daily).run();
+    if (result?.meta?.changes === 0) return false;
+    if (result?.meta?.changes !== 1) throw Error('cannot reserve');
+    return true;
+  }
+
+  class ProviderError extends Error {}
+  const fail = (code = 'provider_invalid_response') => { throw new ProviderError(code); };
+  const requireData = value => { if (!value) fail(); };
+  function value(x, max = 1e12, integer = false) {
+    if (x == null) return null;
+    requireData(Number.isFinite(x) && x >= 0 && x <= max && (!integer || Number.isSafeInteger(x)));
+    return x;
+  }
+  function label(input, max) {
+    requireData(text(input) && !!input.trim() && input.length <= max && !/[\u0000-\u001f]/.test(input));
+    return input.trim();
+  }
+  function monthSeries(series) {
+    if (series == null) return [];
+    requireData(Array.isArray(series) && series.length <= 48);
+    const months = new Map();
+    for (const m of series) {
+      requireData(object(m) && Number.isInteger(m.year) && m.year >= 2000 && m.year <= 2100 &&
+        Number.isInteger(m.month) && m.month >= 1 && m.month <= 12);
+      const month = m.year + '-' + String(m.month).padStart(2, '0');
+      requireData(!months.has(month));
+      months.set(month, value(m.search_volume, 1e12, true));
+    }
+    return [...months].sort(([a], [b]) => a.localeCompare(b)).map(([month, volume]) => ({ month, volume }));
+  }
+  function dateWindow(now) {
+    // Resolve today's civil date in Pacific Time before subtracting whole dates,
+    // including across a DST change. Both Search Console dates are inclusive.
+    const parts = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/Los_Angeles', year: 'numeric', month: 'numeric', day: 'numeric'
+    }).formatToParts(new Date(now));
+    const n = key => Number(parts.find(p => p.type === key).value);
+    const day = Date.UTC(n('year'), n('month') - 1, n('day'));
+    const ago = days => new Date(day - days * 86400000).toISOString().slice(0, 10);
+    return { startDate: ago(30), endDate: ago(3) };
+  }
+  const post = (url, data, authorization) => ({
+    url, method: 'POST', body: JSON.stringify(data),
+    headers: { 'content-type': 'application/json', ...(authorization ? { authorization } : {}) }
+  });
+  function outbound(env, q, now) {
+    const { provider, keyword } = q;
+    if (provider === 'dataforseo' || provider === 'dataforseo_ideas') {
+      const ideas = provider === 'dataforseo_ideas';
+      const endpoint = ideas ? 'keywords_for_keywords' : 'search_volume';
+      const auth = 'Basic ' + btoa(env.DATAFORSEO_LOGIN + ':' + env.DATAFORSEO_PASSWORD);
+      return post('https://api.dataforseo.com/v3/keywords_data/google_ads/' + endpoint + '/live', [{
+        keywords: [keyword], location_code: 2840, language_code: 'en', search_partners: false,
+        ...(ideas ? { include_adult_keywords: false, sort_by: 'relevance' } : {})
+      }], auth);
+    }
+    if (provider === 'keywordtool') {
+      const { platform, suggestionKind } = q;
+      return post('https://api.keywordtool.io/v2/search/suggestions/' + platform, {
+        apikey: env.KEYWORDTOOL_API_KEY, keyword, type: suggestionKind,
+        country: 'US', language: platforms[platform][0], output: 'json', complete: false,
+        metrics: true, metrics_currency: 'USD',
+        ...(platform === 'google' ? { metrics_location: [2840], metrics_language: ['en'], metrics_network: 'googlesearch' } : {})
+      });
+    }
+    if (provider === 'youtube') {
+      const params = new URLSearchParams({
+        part: 'snippet', type: 'video', q: keyword, maxResults: '8', order: 'relevance',
+        regionCode: 'US', relevanceLanguage: 'en', safeSearch: 'strict'
+      });
+      return { url: 'https://youtube.googleapis.com/youtube/v3/search?' + params,
+        method: 'GET', headers: { 'x-goog-api-key': env.YOUTUBE_API_KEY } };
+    }
+    if (provider !== 'gsc') fail();
+    return post('https://www.googleapis.com/webmasters/v3/sites/' +
+      encodeURIComponent(env.GSC_SITE_URL) + '/searchAnalytics/query', {
+      ...dateWindow(now), dimensions: ['query'], type: 'web', dataState: 'final',
+      aggregationType: 'byProperty', rowLimit: 30, dimensionFilterGroups: [{ groupType: 'and', filters: [
+        { dimension: 'country', operator: 'equals', expression: 'USA' },
+        { dimension: 'query', operator: 'contains', expression: keyword }
+      ] }]
+    }, 'Bearer ' + env.GSC_ACCESS_TOKEN);
+  }
+
+  // The Google Ads ideas endpoint has no row-limit parameter and can send
+  // 20,000 ideas. Retain the first 30 complete objects only if the provider
+  // explicitly declared a larger result and sent the success envelope first.
+  // JSON.parse still validates all returned data, including escaped strings.
+  function ideasPrefix(buffer) {
+    const mark = /"result"\s*:\s*\[/.exec(buffer);
+    if (!mark) return null;
+    let quoted = false, escaped = false, depth = 0, count = 0;
+    for (let i = mark.index + mark[0].length; i < buffer.length; i++) {
+      const c = buffer[i];
+      if (quoted) {
+        if (escaped) escaped = false;
+        else if (c === '\\') escaped = true;
+        else if (c === '"') quoted = false;
+      } else if (c === '"') quoted = true;
+      else if (c === '{' || c === '[') depth++;
+      else if (c === '}' || c === ']') { if (--depth < 0) return null; }
+      else if (c === ',' && depth === 0 && ++count === 30) {
+        const prefix = JSON.parse(buffer.slice(0, i) + ']}]}');
+        const task = prefix?.tasks?.[0];
+        if (task?.result_count > 30 && task?.result?.length === 30) return prefix;
+        return null;
+      }
+    }
+    return null;
+  }
+  async function payload(response, provider) {
+    const max = provider === 'keywordtool' ? 6 * 1024 * 1024 : 512 * 1024;
+    if (!response.body) fail();
+    const reader = response.body.getReader();
+    let bytes = 0, buffer = '', next = 65536, done = false;
+    const decoder = new TextDecoder('utf-8', { fatal: true });
+    try {
+      while (true) {
+        const part = await reader.read();
+        if (part.done) { done = true; break; }
+        const take = Math.min(max - bytes, part.value.byteLength);
+        buffer += decoder.decode(part.value.subarray(0, take), { stream: true });
+        bytes += take;
+        if (provider === 'dataforseo_ideas' && bytes >= next) {
+          const prefix = ideasPrefix(buffer);
+          if (prefix) return { data: prefix, capped: true };
+          next *= 2;
+        }
+        requireData(take === part.value.byteLength);
+      }
+      return { data: JSON.parse(buffer + decoder.decode()), capped: false };
+    } catch (err) {
+      if (err?.name === 'AbortError') throw err;
+      fail();
+    } finally {
+      if (!done) reader.cancel().catch(() => {});
+      reader.releaseLock();
+    }
+  }
+  function statusError(status, provider, data) {
+    const code = data?.error?.code;
+    const reason = data?.error?.errors?.[0]?.reason;
+    if ([402, 429].includes(status) || ['quotaExceeded', 'rateLimitExceeded', 'dailyLimitExceeded'].includes(reason) ||
+        (provider === 'keywordtool' && [7, 42960].includes(Number(code)))) fail('provider_quota');
+    if ([401, 403].includes(status) || (provider === 'keywordtool' && [4, 5, 6].includes(Number(code))))
+      fail('provider_auth_failed');
+    fail('provider_unavailable');
+  }
+  async function query(env, q, now) {
+    const { url, ...options } = outbound(env, q, now);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 22000);
+    try {
+      const response = await fetch(url, { ...options, redirect: 'error', credentials: 'omit',
+        cache: 'no-store', signal: controller.signal });
+      let parsed;
+      try { parsed = await payload(response, q.provider); }
+      catch (e) {
+        if (response.ok || controller.signal.aborted) throw e;
+        statusError(response.status, q.provider, null);
+      }
+      if (!response.ok || parsed.data?.error) statusError(response.status, q.provider, parsed.data);
+      if (!object(parsed.data) || response.status !== 200) fail();
+      return normalize(q, now, parsed.data, parsed.capped);
+    } catch (err) {
+      if (controller.signal.aborted || err?.name === 'AbortError' || err?.name === 'TimeoutError') fail('provider_timeout');
+      if (err instanceof ProviderError) throw err;
+      fail('provider_unavailable');
+    } finally { clearTimeout(timer); }
+  }
+
+  function googleAds(data, capped, ideas) {
+    const t = data.tasks?.[0];
+    for (const status of [data.status_code, t?.status_code]) {
+      if (status === 40100 || status === 40104) fail('provider_auth_failed');
+      if (status >= 40200 && status <= 40209) fail('provider_quota');
+      if (Number.isInteger(status) && status !== 20000 && status !== 40102) fail('provider_unavailable');
+    }
+    requireData(data.status_code === 20000 && Array.isArray(data.tasks) && data.tasks.length === 1 &&
+      object(t) && (t.status_code === 20000 || t.status_code === 40102));
+    const none = t.status_code === 40102;
+    const result = t.result ?? (t.result_count === 0 || none ? [] : null);
+    requireData(Array.isArray(result) && (ideas || result.length <= 1) &&
+      (none ? !result.length : !data.tasks_error) &&
+      (t.result_count === undefined || (Number.isSafeInteger(t.result_count) && t.result_count <= 20000 &&
+        (capped ? t.result_count > result.length : t.result_count === result.length))));
+    const rows = result.slice(0, 30).map(row => {
+      requireData(object(row) && (row.location_code == null || row.location_code === 2840) &&
+        (row.language_code == null || row.language_code === 'en') &&
+        (row.search_partners == null || row.search_partners === false) &&
+        [null, 'HIGH', 'MEDIUM', 'LOW'].includes(row.competition ?? null));
+      return {
+        keyword: label(row.keyword, 200), volume: value(row.search_volume, 1e12, true),
+        cpc: value(row.cpc), competition: row.competition ?? null,
+        competitionIndex: value(row.competition_index, 100, true), monthly: monthSeries(row.monthly_searches)
+      };
+    });
+    return { rows, currency: 'USD', costUsd: value(data.cost ?? t.cost), limits: [
+      'DataForSEO · Google Ads, Mỹ, tiếng Anh, không gồm đối tác tìm kiếm.',
+      'Lượt tìm kiếm trung bình tháng là ước tính. Các biến thể có thể được gộp. CPC và cạnh tranh là số liệu quảng cáo, không phải độ khó SEO.',
+      ideas ? 'Tối đa 30 gợi ý đầu theo độ liên quan, không phải toàn bộ thị trường.' : 'Chỉ tra một cụm từ. Không có số liệu không đồng nghĩa với số lượt bằng 0.'
+    ] };
+  }
+  function keywordTool(data, q) {
+    // The suggestions endpoint returns a map of prefix -> ResultItem[].
+    // It does NOT use the flat map from /search/volume. Don't issue a second call.
+    if (data.notice != null) fail('provider_unavailable');
+    requireData(object(data.results) || (Array.isArray(data.results) && data.results.length === 0));
+    const rows = [], seen = new Set();
+    let count = 0;
+    for (const group of Object.values(data.results)) {
+      requireData(Array.isArray(group));
+      count += group.length;
+      for (const row of group) {
+        if (rows.length >= 30) break;
+        requireData(object(row));
+        const keyword = label(row.string, 250);
+        const key = keyword.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const history = [];
+        for (let i = 1; i <= 48; i++) {
+          const k = 'm' + i;
+          const year = row[k + '_year'], month = row[k + '_month'];
+          if (year == null && month == null) continue;
+          history.push({ year, month, search_volume: row[k] });
+        }
+        const cmp = value(row.cmp, 1);
+        rows.push({
+          keyword, volume: value(row.volume, 1e12, true), cpc: value(row.cpc),
+          competition: null, cmp, competitionIndex: cmp === null ? null : Math.round(cmp * 10000) / 100,
+          monthly: monthSeries(history)
+        });
+      }
+    }
+    requireData(data.total_keywords === undefined || data.total_keywords === count);
+    return { rows, platform: q.platform, suggestionKind: q.suggestionKind, currency: 'USD',
+      limits: [
+        'Keyword Tool · tối đa 30 gợi ý khác nhau, giữ thứ tự nguồn. Một lần tra cứu, không tự gọi thêm API volume.',
+        q.platform === 'google' ? 'Google Search tại Mỹ, tiếng Anh. CMP quảng cáo được đổi từ thang 0–1 sang 0–100.' :
+          'Gợi ý tại Mỹ. Volume ngoài Google chỉ là ước tính nếu có. Không so trực tiếp giữa các nền tảng.',
+        'Thiếu số liệu được giữ là chưa rõ, không suy thành 0. Không dùng CPC để dự đoán đơn.'
+      ] };
+  }
+  function normalize(q, now, data, capped) {
+    if (q.provider === 'dataforseo' || q.provider === 'dataforseo_ideas')
+      return googleAds(data, capped, q.provider === 'dataforseo_ideas');
+    if (q.provider === 'keywordtool') return keywordTool(data, q);
+    if (q.provider === 'youtube') {
+      const items = data.items ?? (data.pageInfo?.totalResults === 0 ? [] : null);
+      requireData(Array.isArray(items) && items.length <= 8);
+      const rows = items.map(item => {
+        const videoId = item?.id?.videoId, snippet = item?.snippet;
+        requireData(text(videoId) && /^[A-Za-z0-9_-]{11}$/.test(videoId) && object(snippet) &&
+          text(snippet.publishedAt) && /^\d{4}-\d\d-\d\dT/.test(snippet.publishedAt) &&
+          Number.isFinite(Date.parse(snippet.publishedAt)));
+        return { videoId, url: 'https://www.youtube.com/watch?v=' + videoId,
+          title: label(snippet.title, 300), channel: label(snippet.channelTitle, 200),
+          publishedAt: new Date(snippet.publishedAt).toISOString() };
+      });
+      return { rows, limits: [
+        'YouTube · tối đa 8 video có thể xem ở Mỹ, ưu tiên nội dung tiếng Anh, giữ thứ tự liên quan của YouTube.',
+        'Chỉ tham khảo cách trình bày, không phải dữ liệu về lượng tìm kiếm hay doanh số. Không sao chép video.'
+      ] };
+    }
+    const source = data.rows ?? (data.responseAggregationType === 'byProperty' ? [] : null);
+    requireData(Array.isArray(source) && source.length <= 30 &&
+      (data.responseAggregationType === undefined || data.responseAggregationType === 'byProperty'));
+    const rows = [];
+    for (const row of source) {
+      requireData(object(row) && Array.isArray(row.keys) && row.keys.length === 1);
+      const query = label(row.keys[0], 4096);
+      if (query.length > 150 || sensitive(query)) continue;
+      const clicks = value(row.clicks), impressions = value(row.impressions), ctr = value(row.ctr, 1);
+      requireData(clicks !== null && impressions !== null && ctr !== null);
+      rows.push({ query, clicks, impressions, ctr, position: value(row.position) });
+    }
+    return { rows, ...dateWindow(now), limits: [
+      'Search Console · chỉ site đã xác minh, tìm kiếm web tại Mỹ, mọi ngôn ngữ. 28 ngày theo giờ Thái Bình Dương, kết thúc trước hôm nay 3 ngày.',
+      'Tối đa 30 truy vấn chứa cụm từ, xếp theo click. Chỉ dữ liệu đã chốt. Bỏ qua truy vấn quá dài hoặc có dấu hiệu thông tin riêng.',
+      'Click và lượt hiển thị của site không phải tổng lượng tìm kiếm trên thị trường.'
+    ] };
+  }
+
+  return async function research(request, env, url) {
+    const path = url.pathname;
+    if (path === '/api/research/capabilities') {
+      if (request.method !== 'GET') return unsupported('GET');
+      return json(capabilities(request, env));
+    }
+    if (path !== '/api/research/query') return error(404, 'not_found');
+    if (request.method !== 'POST') return unsupported('POST');
+    if (request.headers.get('origin') !== url.origin) return error(403, 'origin_rejected');
+    if (url.search) return error(400, 'invalid_query');
+    const body = await readJson(request, 1024);
+    if (body instanceof Response) return body;
+    const q = parseQuery(body);
+    if (!q) return error(400, 'invalid_query');
+    if (!capabilities(request, env)[q.provider]) return error(503, 'provider_not_configured');
+    const policy = providers[q.provider];
+    if (policy.paid && q.acknowledgePaid !== true) return error(422, 'paid_confirmation_required');
+    const now = Date.now();
+    if (!await reserve(env.DB, policy, now)) return error(429, 'rate_limited');
+    try {
+      const normalized = await query(env, q, now);
+      const report = { provider: q.provider, keyword: q.keyword, runAt: new Date(now).toISOString(), ...normalized };
+      // Discard any provider echo of a configured credential, even in a permitted field.
+      const serialized = JSON.stringify(report);
+      const secrets = [env.DATAFORSEO_PASSWORD, env.KEYWORDTOOL_API_KEY, env.YOUTUBE_API_KEY,
+        env.GSC_ACCESS_TOKEN, env.RESEARCH_OWNER_EMAIL];
+      if (q.provider.startsWith('dataforseo')) secrets.push(btoa(env.DATAFORSEO_LOGIN + ':' + env.DATAFORSEO_PASSWORD));
+      if (secrets.some(s => text(s) && s.length >= 6 && serialized.includes(s))) fail();
+      return json(report);
+    } catch (e) {
+      const code = e instanceof ProviderError ? e.message : 'provider_unavailable';
+      return error(code === 'provider_timeout' ? 504 : code === 'provider_quota' ? 429 : 502, code);
+    }
+  };
+}

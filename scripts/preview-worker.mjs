@@ -20,7 +20,7 @@ const server = createServer(async (req, res) => {
     const headers = new Headers(req.headers);
     headers.set('oai-authenticated-user-id', 'synthetic-local-preview');
     const init = { method: req.method, headers };
-    if (req.method === 'PUT') Object.assign(init, { body: req, duplex: 'half' });
+    if (['PUT', 'POST'].includes(req.method)) Object.assign(init, { body: req, duplex: 'half' });
     const request = new Request(origin + req.url, init);
     const response = await worker.fetch(request, { DB });
     res.writeHead(response.status, Object.fromEntries(response.headers));
