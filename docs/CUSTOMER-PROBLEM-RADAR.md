@@ -17,7 +17,7 @@
 - Nút **Đọc thảo luận công khai** gọi `POST /api/research/community-issues` với `{"scope":"home_storage"}`. Worker lấy một trang tối đa 25 câu cho mỗi cộng đồng, dùng truy vấn `storage` và sort theo hoạt động. Hai lượt gọi tuần tự. Nếu nguồn yêu cầu backoff, không gọi nguồn thứ hai và UI ghi rõ độ phủ thiếu. Không có lịch tự chạy hoặc dò tài khoản tự động.
 - Bộ lọc API chỉ lấy ID câu hỏi, tiêu đề và ngày. OneLab không trả tiêu đề, thân bài, tên, hồ sơ hay thông tin liên hệ. Tiêu đề chỉ xử lý trong bộ nhớ; D1 chỉ giữ hạn mức/backoff, không lưu bài hoặc gửi LLM. Giao diện ghi rõ hai nguồn và liên kết câu gốc, theo [yêu cầu ghi nguồn Stack Exchange](https://stackoverflow.com/legal/api-terms-of-use).
 - Lọc ID trùng theo site và tiêu đề chuẩn hóa. Trong cùng chủ đề, tiêu đề gần trùng cũng được gộp nếu cả hai đủ 6 từ khác nhau, giao/hợp tập từ ≥85% và chuỗi số trùng nhau; giữ bài cũ hơn để bản đăng lại không làm bằng chứng mới thêm. Không thể cam kết nhận ra mọi bản viết lại và không đếm đây là số người độc lập. Câu nhập nhằng nhiều chủ đề thường bỏ; nhu cầu hẹp như không khoan ở nhà thuê được ưu tiên trước nhóm kệ chung.
-- Mỗi nhóm trả số thảo luận sau lọc, số cộng đồng và ba nhóm ngày **tạo bài**: 90 ngày gần nhất, 90 ngày trước đó, cũ hơn. Tối thiểu 2 câu là lặp trong mẫu; cờ cần ưu tiên kiểm chứng chỉ bật khi ≥3 câu gần đây từ cả hai cộng đồng. Không lấy một bài cũ vừa có hoạt động làm bài mới. Lấy mẫu theo hoạt động nên số liệu **không phải chuỗi tăng trưởng, tỷ lệ thị trường, số người hay số đơn**.
+- Mỗi nhóm trả số thảo luận sau lọc, số cộng đồng và ba nhóm ngày **tạo bài**: 90 ngày gần nhất, 90 ngày trước đó, cũ hơn. Tối thiểu 2 câu là lặp về chủ đề trong mẫu; xem tiêu chí ưu tiên duyệt mới bên dưới. Không lấy một bài cũ vừa có hoạt động làm bài mới. Lấy mẫu theo hoạt động nên số liệu **không phải chuỗi tăng trưởng, tỷ lệ thị trường, số người hay số đơn**.
 - **Dò giải pháp sản phẩm** chỉ điền cụm giả thuyết sang Discovery; không gọi dịch vụ trả phí, không tự nhắn tin. Nếu không khớp nhóm nào, app trả chưa có căn cứ.
 
 ## Kết quả nguồn thật, 13/12/2026
@@ -32,7 +32,7 @@ Một lượt qua giao diện cục bộ lấy 50 câu (25 Lifehacks, 25 Home Im
 
 ## Chất lượng nguồn: bài của seller không được tính là nhu cầu khách
 
-**Đề xuất cho lần nâng cấp Radar; chưa phải chức năng đang chạy.**
+**Quy tắc dự kiến và các công cụ được khảo sát.** Bản review hiện chỉ thực hiện phần tự động an toàn mô tả ở cuối tài liệu, chưa tích hợp model hoặc quy trình duyệt tay trong app.
 
 | Công cụ | Dùng vào đâu | Không dùng để kết luận |
 | --- | --- | --- |
@@ -53,3 +53,11 @@ Một lượt qua giao diện cục bộ lấy 50 câu (25 Lifehacks, 25 Home Im
 Duyệt nhãn bằng tay trên tập bài được phép, gồm ca seller đăng dưới dạng hỏi, affiliate có công bố, bài xin sửa, bài chưa rõ và cặp copy/cặp mô tả giống nhưng độc lập. Giữ cả bài từ cùng chiến dịch trong một phía khi tách tập thử để không rò đáp án. Báo số bài bị đếm nhầm là nhu cầu thật, tỷ lệ bắt được trải nghiệm thật, lỗi gộp nhầm và cỡ mẫu theo nguồn. Mục tiêu thử ban đầu: precision ≥90% cho nhóm được tính là trải nghiệm độc lập trên tập kiểm tra đã gán nhãn, không nâng cơ hội chỉ từ bài seller rõ ràng. Nếu mẫu quá ít hoặc model không hơn quy tắc dễ kiểm tra, giữ duyệt tay/quy tắc.
 
 **Ca kiểm chứng nguồn thật, không phải kết quả mới của app:** [câu DIY về thanh treo dán gạch](https://diy.stackexchange.com/questions/252441/self-adhesive-towel-bars-on-tiles) đúng là hỏi cách treo không khoan, nhưng không chứng minh tác giả thuê nhà hay cần thanh treo qua cửa. Trong một lượt kiểm tra API riêng trên hai cửa sổ 90 ngày UTC bằng nhau kết thúc ngày 13/12/2026, truy vấn tiêu đề `towel` và `towel rack` trả hai bài DIY ở kỳ trước và không có bài ở ba ô nguồn/kỳ còn lại. Hai bài là hỏi lắp lại hoặc lắp trong tường không có chỗ bắt vít, không chứng minh nhu cầu mua mẫu treo qua cửa. Mẫu quá ít, không kết luận tăng/giảm; bộ lọc hiện tại cũng không trả `has_more` để bảo đảm độ phủ.
+
+## Thuật toán đang chạy trên nhánh review
+
+1. `collectCommunitySample` thu thập tuần tự từ hai nguồn cố định. Mỗi nguồn có số hàng nhận, số câu hợp lệ theo ID/schema/ngày, lỗi/bỏ qua và cờ chạm trần 25; không coi trang ngắn là nguồn đã được đọc hết. Chỉ chuyển ID, nguồn, ngày tạo và tiêu đề nội bộ; không lưu bài, tác giả, thân bài hay URL do nguồn cung cấp. Vẫn là mẫu theo hoạt động, chưa có báo cáo xu hướng hai cửa sổ cân bằng.
+2. `analyzeCommunitySample` loại tiêu đề chứa dữ liệu nhạy cảm hoặc dấu hiệu quảng bá rõ, phân nhóm vấn đề, loại trùng và giữ ngày bản sớm hơn. Mỗi tiêu đề đã vào nhóm có đúng một nhãn: dấu hiệu kể trải nghiệm, dấu hiệu hỏi mua, câu hỏi sửa chữa, hoặc chưa rõ. Đây là dấu hiệu từ từ ngữ, không xác thực người đăng, không phát hiện được mọi bài seller giả giọng, không gọi nhãn hỏi mua là đơn hàng. Mức ưu tiên duyệt chỉ xuất hiện với ≥3 bài gần đây mang dấu hiệu trải nghiệm ở ≥2 cộng đồng đã đọc, sau lọc trùng. Không tính dấu hiệu hỏi mua hoặc bài chưa rõ vào ngưỡng đó.
+3. UI hiển thị lý do xếp nhóm, số mẫu và liên kết nguồn. Các tổng phải khớp: câu hợp lệ = đã phân nhóm + trùng + quảng bá + nhạy cảm + không khớp; trong từng nhóm tổng bốn nhãn = số câu. Chỉ nối sang truy vấn sản phẩm khi người dùng bấm. Chưa đo precision trên tập gán nhãn thực, chưa đạt cổng chuẩn bị mua hàng.
+
+**Kiểm tra lại qua Discovery trên Chromium mobile, 13/12/2026 13:04 UTC:** đọc 25 + 25 câu thật; 10 khớp nhóm, 40 không khớp, 0 trùng, 0 dấu hiệu quảng bá trong mẫu. Cả 10 câu khớp đều chưa đủ căn cứ từ tiêu đề để gắn nhãn trải nghiệm/hỏi mua/hỏi sửa. Đây là thiếu bằng chứng trong mẫu hiện tại chứ không phải không có nhu cầu. Các test dựng riêng kiểm nhánh quảng bá, lỗi nguồn, trùng, phân loại và ngưỡng ưu tiên.

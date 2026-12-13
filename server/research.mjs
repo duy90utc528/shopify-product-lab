@@ -23,11 +23,11 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
     {id:'closet',name:'Tủ quần áo thiếu chỗ hoặc khó tìm đồ',seed:'small closet organizer',
       idea:'Xem khách cần treo thẳng đứng, phân khu hay cất đồ trái mùa.',fits:t=>(/\b(closet|wardrobe)\b/.test(t)||(/\bdrawers?\b/.test(t)&&/\b(clothes|clothing|socks?)\b/.test(t)))&&/\b(organiz\w*|stor\w*|clothes|clothing|space)\b/.test(t)},
     {id:'rental',name:'Cần chỗ để đồ mà không làm hỏng nhà thuê',seed:'freestanding storage for rental apartment',
-      idea:'Kiểm tra nhu cầu kệ đặt sàn, không khoan. Tránh giả định dụng cụ chịu được tải trọng.',fits:t=>/\b(rental|renters?|no drill|without drilling|repairable)\b/.test(t)&&/\b(shel\w*|rack|stor\w*|organiz\w*|hang\w*)\b/.test(t)},
+      idea:'Kiểm tra nhu cầu kệ đặt sàn, không khoan. Tránh giả định dụng cụ chịu được tải trọng.',fits:t=>/\b(rental|renters?|no drill|without drilling)\b/.test(t)&&/\b(shel\w*|rack|stor\w*|organiz\w*|hang\w*)\b/.test(t)},
     {id:'shelf',name:'Kệ để đồ thiếu ổn định hoặc lắp không tiện',seed:'freestanding storage shelf',
       idea:'So phương án kệ đặt sàn và tủ thấp. Không suy sức chịu tải từ câu hỏi.',fits:t=>/\b(stor\w*|cabinet|kitchen|garage)\b/.test(t)&&/\b(shel\w*|rack)\b/.test(t)&&/\b(wobbl\w*|instal\w*|mount\w*|unstable)\b/.test(t)},
     {id:'bathroom',name:'Đồ phòng tắm thiếu chỗ treo hoặc bị ẩm',seed:'small bathroom towel organizer',
-      idea:'Kiểm tra không gian, thoát ẩm và cách gắn không khoan trước khi chọn hàng.',fits:t=>/\b(bathroom|shower|towels?)\b/.test(t)&&/\b(stor\w*|organiz\w*|dry\w*|wet|hang\w*|holster|space|shel\w*)\b/.test(t)},
+      idea:'Kiểm tra không gian, thoát ẩm và cách gắn không khoan trước khi chọn hàng.',fits:t=>/\b(bathroom|shower|towels?)\b/.test(t)&&/\b(stor\w*|organiz\w*|dry\w*|wet|hang\w*|holster|space|shel\w*|towel bars?|towel racks?)\b/.test(t)},
     {id:'cables',name:'Dây và phụ kiện điện tử khó tìm hoặc rối',seed:'cable storage organizer',
       idea:'Tách dây đang sử dụng khỏi dây dự phòng; ưu tiên so với cách buộc dây sẵn có.',fits:t=>/\b(cables?|cords?|wires?)\b/.test(t)&&/\b(stor\w*|organiz\w*|tangl\w*|drawer|shel\w*)\b/.test(t)},
     {id:'shoe',name:'Giày chiếm chỗ hoặc khó sắp theo đôi',seed:'compact shoe storage',
@@ -338,7 +338,7 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
     for(const t of a)if(b.has(t))common++;
     return common/(a.size+b.size-common)>=0.85;
   }
-  async function communityIssues(db,now){
+  async function collectCommunitySample(db,now){
     const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),18000);
     let upstreamPause=false,failedCode='provider_unavailable';
     async function pause(seconds){
@@ -373,56 +373,84 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
       return data.items;
     }
     try{
-      const seen=new Set(),observations=[],coverage=[];
+      const records=[],coverage=[];
       for(const {site,name} of socialSources){
-        if(upstreamPause||ac.signal.aborted){coverage.push({site,name,status:'skipped',sampled:0});continue;}
+        if(upstreamPause||ac.signal.aborted){coverage.push({site,name,status:'skipped',received:0,sampled:0,limitReached:false});continue;}
         let items;
         try{items=await readSource(site);}
         catch(e){
           failedCode=ac.signal.aborted?'provider_timeout':e instanceof ProviderError?e.message:'provider_unavailable';
-          coverage.push({site,name,status:'unavailable',sampled:0});continue;
+          coverage.push({site,name,status:'unavailable',received:0,sampled:0,limitReached:false});continue;
         }
-        let sampled=0;
+        const seen=new Set();
         for(const q of items){
-          const {question_id:id,title,creation_date:created,last_activity_date:active}=q, key=site+':'+id;
-          if(!Number.isSafeInteger(id)||id<1||seen.has(key)||!text(title)||title.length>300||
+          const {question_id:id,title,creation_date:created,last_activity_date:active}=q;
+          if(!Number.isSafeInteger(id)||id<1||seen.has(id)||!text(title)||!title.trim()||title.length>300||
             !Number.isSafeInteger(created)||created<1200000000||!Number.isSafeInteger(active)||active<created||active>Math.floor(now/1000))continue;
-          seen.add(key);sampled++;
-          if(sensitive(title)||/[<>]/.test(title))continue;
-          const phrase=title.toLowerCase().replace(/&(?:#(?:x[a-f0-9]+|[0-9]+)|[a-z]+);/g,' ').replace(/[^a-z0-9]+/g,' ').trim();
-          if(!phrase)continue;
-          const groups=themes.filter(t=>t.fits(phrase));
-          // Direct constraints (e.g. rental/no-drill) take precedence over broad shelf intent.
-          const main=groups.find(x=>x.id==='rental')??(groups.length===1?groups[0]:null);
-          if(main)observations.push({site,id,created,phrase,theme:main.id});
+          seen.add(id);
+          records.push({site,id,created,title});
         }
-        coverage.push({site,name,status:'ok',sampled});
+        coverage.push({site,name,status:'ok',received:items.length,sampled:seen.size,limitReached:items.length===25});
       }
       if(!coverage.some(x=>x.status==='ok'))fail(failedCode);
-      const unique=[];
-      let duplicates=0;
-      // A cross-post does not become newer independent evidence on repost.
-      for(const r of observations.sort((a,b)=>a.created-b.created||a.site.localeCompare(b.site)||a.id-b.id)){
-        if(unique.some(u=>u.theme===r.theme&&nearDuplicate(u.phrase,r.phrase))){duplicates++;continue;}
-        unique.push(r);
-      }
-      const rows=themes.flatMap(({fits,...t})=>{
-        const group=unique.filter(x=>x.theme===t.id);
-        if(!group.length)return [];
-        const age={recent90:0,prior90:0,older:0};
-        for(const x of group)age[period(x.created*1000,now)]++;
-        const sources=[...new Set(group.map(x=>x.site))];
-        const recent=group.filter(x=>period(x.created*1000,now)==='recent90');
-        const signal=recent.length>=3&&new Set(recent.map(x=>x.site)).size>=2?'cross_community_recent':
-          group.length>=2?'repeated_in_sample':'single_observation';
-        return [{...t,count:group.length,repeatInSample:group.length>=2,age,sources,signal,
-          examples:group.slice().sort((a,b)=>b.created-a.created).slice(0,3)
-            .map(x=>({site:x.site,questionId:String(x.id),createdAt:new Date(x.created*1000).toISOString().slice(0,10)}))}];
-      }).sort((a,b)=>b.age.recent90-a.age.recent90||b.count-a.count);
-      return {provider:'lifehacks_community',kind:'discussion_sample',geography:'unknown',scope:'home_storage',topic:'storage',
-        network:'Stack Exchange',order:'activity',runAt:new Date(now).toISOString(),sampled:coverage.reduce((n,x)=>n+x.sampled,0),
-        coverage,duplicates,rows};
+      return {records,coverage};
     }finally{clearTimeout(timer);}
+  }
+  // These are signals from the title, not attestations about who wrote it.
+  function evidenceKind(phrase){
+    if(/\b(?:sponsored (?:post|review|by)|affiliate link|paid partnership|use (?:my|our) (?:promo |discount )?code|buy from (?:my|our) shop|we sell)\b/.test(phrase))return 'promotion';
+    if(/\b(?:looking to buy|(?:i|we) (?:want|need|plan) to (?:buy|purchase)|what (?:should|can) i buy|where (?:can|should) i (?:buy|purchase))\b/.test(phrase))return 'purchaseCue';
+    if(/\b(?:how (?:to|do i|can i) (?:fix|repair|reattach|re attach)|landlord (?:must|should|won t) (?:fix|repair|replace)|maintenance request)\b/.test(phrase))return 'repair';
+    if(/\b(?:i (?:have|tried|can t|cannot|struggle to|keep losing)|my (?:rental|bathroom|closet|kitchen|drawer|shelf|rack|towels?|containers?|fridge|cables?|shoes?|wardrobe|food containers?))\b/.test(phrase)
+      &&/\b(?:tried|can t|cannot|struggle|losing|keeps?|won t|doesn t|never|too (?:small|narrow|shallow)|no (?:space|room)|wobbl\w*|fall\w*|too wet|still wet|does not|stuck)\b/.test(phrase))return 'experienceCue';
+    return 'unverified';
+  }
+  const evidenceEmpty=()=>({experienceCue:0,purchaseCue:0,repair:0,unverified:0});
+  function analyzeCommunitySample({records,coverage},now){
+    const observations=[],excluded={unsafe:0,promotion:0,unmatched:0};
+    for(const {site,id,created,title} of records){
+      if(sensitive(title)||/[<>]/.test(title)){excluded.unsafe++;continue;}
+      const phrase=title.toLowerCase()
+        .replace(/&(?:#0*39|#x0*27|apos|rsquo);|[’']/g,' ')
+        .replace(/&(?:#(?:x[a-f0-9]+|[0-9]+)|[a-z]+);/g,' ')
+        .replace(/[^a-z0-9]+/g,' ').trim();
+      const kind=evidenceKind(phrase);
+      if(kind==='promotion'){excluded.promotion++;continue;}
+      const groups=themes.filter(t=>t.fits(phrase));
+      const main=groups.find(x=>x.id==='rental')??(groups.length===1?groups[0]:null);
+      if(!main){excluded.unmatched++;continue;}
+      observations.push({site,id,created,phrase,theme:main.id,kind});
+    }
+    const unique=[];
+    let duplicates=0;
+    for(const r of observations.sort((a,b)=>a.created-b.created||a.site.localeCompare(b.site)||a.id-b.id)){
+      if(unique.some(u=>u.theme===r.theme&&nearDuplicate(u.phrase,r.phrase))){duplicates++;continue;}
+      unique.push(r);
+    }
+    const complete=coverage.every(x=>x.status==='ok');
+    const rows=themes.flatMap(({fits,...t})=>{
+      const group=unique.filter(x=>x.theme===t.id);
+      if(!group.length)return [];
+      const age={recent90:0,prior90:0,older:0},evidence=evidenceEmpty(),recentExperiences=[];
+      for(const x of group){
+        const bucket=period(x.created*1000,now);
+        age[bucket]++;evidence[x.kind]++;
+        if(bucket==='recent90'&&x.kind==='experienceCue')recentExperiences.push(x);
+      }
+      const sources=[...new Set(group.map(x=>x.site))];
+      const signal=complete&&recentExperiences.length>=3&&new Set(recentExperiences.map(x=>x.site)).size>=2?'cross_community_recent':
+        group.length>=2?'repeated_in_sample':'single_observation';
+      return [{...t,count:group.length,repeatInSample:group.length>=2,age,sources,signal,evidence,
+        examples:group.slice().sort((a,b)=>(Number(b.kind!=='unverified')-Number(a.kind!=='unverified'))||b.created-a.created).slice(0,3)
+          .map(x=>({site:x.site,questionId:String(x.id),createdAt:new Date(x.created*1000).toISOString().slice(0,10),kind:x.kind}))}];
+    }).sort((a,b)=>(Number(b.signal==='cross_community_recent')-Number(a.signal==='cross_community_recent'))||
+      b.evidence.experienceCue-a.evidence.experienceCue||b.evidence.purchaseCue-a.evidence.purchaseCue||
+      b.age.recent90-a.age.recent90||b.count-a.count);
+    return {provider:'lifehacks_community',kind:'discussion_sample',geography:'unknown',scope:'home_storage',topic:'storage',
+      network:'Stack Exchange',order:'activity',runAt:new Date(now).toISOString(),sampled:records.length,coverage,duplicates,excluded,rows};
+  }
+  async function communityIssues(db,now){
+    return analyzeCommunitySample(await collectCommunitySample(db,now),now);
   }
   function statusError(status, provider, data) {
     const code = data?.error?.code;

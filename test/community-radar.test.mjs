@@ -65,7 +65,7 @@ test('reposts across sources count once, recency uses creation, and partial cove
  assert.equal(r.body.sampled,6);
  assert.equal(r.body.duplicates,2);
  assert.deepEqual(r.body.coverage.map(x=>x.sampled),[2,4]);
- assert.equal(r.body.rows[0].signal,'cross_community_recent');
+ assert.equal(r.body.rows[0].signal,'repeated_in_sample');
  assert.deepEqual(r.body.rows[0].age,{recent90:3,prior90:0,older:0});
  assert.deepEqual(r.body.rows[1].age,{recent90:0,prior90:0,older:1});
 });
@@ -88,4 +88,45 @@ test('upstream retry-after is shared and no automatic retry occurs',async t=>{
  x.advance(65000);
  assert.equal((await x.call()).body.error,'rate_limited');
  assert.equal(x.requests.length,1);
+});
+
+test('promotion and unsafe titles are excluded; purchase, repair, experience and unknown are distinct',async t=>{
+ const x=setup(t,{items:[
+  post(1,'Use my promo code to buy this kitchen food container lid organizer'),
+  post(2,'Where can I buy a kitchen food container lid organizer?'),
+  post(3,'How to repair a cracked food container lid?'),
+  post(4,'My food container lids keep falling out of the drawer'),
+  post(5,'How to store a stack of food container lids?'),
+  post(6,'Where can I buy a food container organizer? test@private.example'),
+  post(7,'How to rearrange plants?'),
+  post(-8,'How to store a stack of food container lids?')
+ ]});
+ const {body}=await x.call();
+ assert.deepEqual(body.excluded,{unsafe:1,promotion:1,unmatched:1});
+ assert.equal(body.sampled,7);
+ assert.equal(body.coverage[0].received,8);
+ assert.deepEqual(body.rows[0].evidence,{experienceCue:1,purchaseCue:1,repair:1,unverified:1});
+ assert.equal(body.rows[0].count,4);
+ assert.doesNotMatch(JSON.stringify(body),/private\.example|promo code|lids keep falling/i);
+});
+
+test('a priority signal needs three distinct recent experience cues over two communities',async t=>{
+ const recent=Math.floor(Date.parse('2026-12-01')/1000);
+ const q=(id,title,created=recent)=>({...post(id,title),creation_date:created,last_activity_date:recent});
+ const life=[q(1,'My closet keeps getting too small for stroller storage'),q(2,'I can’t fit folded clothes in the closet with no room on top')];
+ const diy=[q(3,'My wardrobe stack keeps falling whenever I organize clothes'),q(4,'I can’t fit folded clothes in the closet with no room on top!')];
+ const x=setup(t,url=>Response.json({items:url.searchParams.get('site')==='diy'?diy:life}));
+ const r=await x.call();
+ assert.equal(r.body.duplicates,1);
+ const row=r.body.rows.find(y=>y.id==='closet');
+ assert.equal(row.evidence.experienceCue,3);
+ assert.equal(row.signal,'cross_community_recent');
+});
+
+test('a full source page is reported as reaching the cap, not as full coverage of the community',async t=>{
+ const items=Array.from({length:25},(_,i)=>post(i+1,'Unmatched title number '+i));
+ const x=setup(t,{items});
+ const r=await x.call();
+ assert.deepEqual(r.body.coverage.map(y=>[y.status,y.received,y.sampled,y.limitReached]),[['ok',25,25,true],['ok',0,0,false]]);
+ assert.equal(r.body.excluded.unmatched,25);
 });
