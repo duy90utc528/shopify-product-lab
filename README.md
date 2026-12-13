@@ -1,6 +1,16 @@
-# OneLab · Research to Product Page (V3 review)
+# OneLab · Product Discovery (V4 review)
 
 Bàn điều hành tiếng Việt để chọn, kiểm chứng và vận hành **một sản phẩm Shopify tại Mỹ**. V2 bổ sung không gian riêng trên đám mây, kiểm soát phiên bản lưu và hồ sơ thử thật. V1 vẫn có trên nhánh `main` trong lúc V2 được nghiệm thu.
+
+## V4: phát hiện ứng viên trước khi vào Keyword Lab
+
+Mở **Tìm sản phẩm từ một ngách**, nhập ngách hoặc vấn đề (ví dụ `pet hair on sofa`) và xem kế hoạch. Một lượt có thể hỏi Google US qua DataForSEO và Amazon US qua KeywordTool.io. Mỗi nguồn gọi đúng một lần sau xác nhận; không tự gọi lại, tự chạy quảng cáo hay thay nguồn thất bại bằng dữ liệu giả. Nguồn không cấu hình được tắt mặc định.
+
+Bộ sàng lọc tách cụm chỉ vấn đề, câu hỏi, thương hiệu và cụm chỉ sản phẩm có thể bán; nhóm biến thể gần nhau, giải thích vì sao đề xuất và dữ liệu còn thiếu. Điểm là **ưu tiên để kiểm chứng**, không phải xác suất thắng. Chỉ gắn bằng chứng giao dịch/giá vốn/đơn organic khi nguồn và phạm vi đã được người bán xác nhận. eBay chỉ hiển thị listing đang chào bán trong khung tham khảo tạm, không tính vào điểm, không lưu hoặc xuất.
+
+Hồ sơ **craft US** dùng vài gợi ý đã quan sát trên Google US qua giao diện Keyword.io, không có volume hoặc đơn bán. Có thể thử sàng lọc và chuyển keyword của một ứng viên sang Marketing Lab mà không dùng khóa hay chi phí. Hồ sơ đó không phải một đợt tra cứu API hoặc bằng chứng sản phẩm thắng.
+
+Bản này ở nhánh review riêng; chưa bật nguồn API thật hay đưa lên shop. Đọc [logic đánh giá](docs/DISCOVERY-EVIDENCE.md) và [phạm vi eBay](docs/EBAY-MARKETPLACE.md). Để thử luồng trên máy: chạy preview, sau đó dùng `python3 scripts/qa-product-discovery.py --chromium /path/to/chromium`. Kiểm thử thay phản hồi bên ngoài bằng dữ liệu mô phỏng và không gọi API tính phí.
 
 ## V3: hai công cụ mới, một luồng dữ liệu
 

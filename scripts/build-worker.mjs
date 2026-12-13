@@ -19,7 +19,12 @@ const mime = {
   'keyword-lab.css': 'text/css',
   'marketing-lab.html': 'text/html',
   'marketing-lab.js': 'text/javascript',
-  'marketing-lab.css': 'text/css'
+  'marketing-lab.css': 'text/css',
+  'discovery.html': 'text/html',
+  'discovery.js': 'text/javascript',
+  'discovery.css': 'text/css',
+  'discovery-engine.js': 'text/javascript',
+  'discovery-sample.json': 'application/json'
 };
 function read(file) {
   const path = join(root, file);

@@ -1,4 +1,4 @@
-// Owner-only, one upstream request per explicit POST. Runtime secrets never
+// Owner-only, one search per POST; eBay may also mint an app token. Runtime secrets never
 // enter the asset map, workspace records, audit trail or provider diagnostics.
 export function createResearch({ json, error, unsupported, readJson, token, email, phone }) {
   const providers = {
@@ -6,6 +6,7 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
     dataforseo_ideas: { bucket: 'dataforseo', paid: true, daily: 10, interval: 6000 },
     keywordtool:      { bucket: 'keywordtool', paid: true, daily: 10, interval: 6000 },
     youtube:          { bucket: 'youtube', paid: false, daily: 20, interval: 3000 },
+    ebay_browse:      { bucket: 'ebay_browse', paid: false, daily: 20, interval: 3000 },
     gsc:              { bucket: 'gsc', paid: false, daily: 30, interval: 3000 }
   };
   // Keyword Tool v2 OpenAPI extensions: x-kt-search-types, x-kt-languages-by-provider.
@@ -41,6 +42,8 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
       printable(env.DATAFORSEO_PASSWORD, 8, 256);
     return {
       dataforseo: dfs, dataforseo_ideas: dfs,
+      ebay_browse: allowed && printable(env.EBAY_CLIENT_ID, 12, 256) && !/[:]|-SBX-/i.test(env.EBAY_CLIENT_ID) &&
+        printable(env.EBAY_CLIENT_SECRET, 12, 512),
       keywordtool: allowed && printable(env.KEYWORDTOOL_API_KEY, 10, 256),
       youtube: allowed && printable(env.YOUTUBE_API_KEY, 20, 128) && /^[a-zA-Z0-9_-]+$/.test(env.YOUTUBE_API_KEY),
       gsc: allowed && propertyValid(env.GSC_SITE_URL) && printable(env.GSC_ACCESS_TOKEN, 20, 4096) &&
@@ -66,8 +69,11 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
   async function reserve(db, policy, now) {
     // One SQL statement serializes attempts across isolates and tabs. A timeout
     // may already have used a provider credit; deliberately do not issue a refund.
+    // Both statements are constants. No user-provided identifier enters SQL.
+    const insert = policy.bucket === 'ebay_browse' ?
+      'INSERT INTO ebay_research_limits ' : 'INSERT INTO research_limits ';
     const result = await db.prepare(
-      'INSERT INTO research_limits (bucket, utc_day, attempts, last_run_ms) VALUES (?, ?, 1, ?) ' +
+      insert + '(bucket, utc_day, attempts, last_run_ms) VALUES (?, ?, 1, ?) ' +
       'ON CONFLICT(bucket) DO UPDATE SET utc_day=excluded.utc_day, last_run_ms=excluded.last_run_ms, ' +
       'attempts=CASE WHEN utc_day=excluded.utc_day THEN attempts+1 ELSE 1 END ' +
       'WHERE excluded.last_run_ms-last_run_ms>=? AND ' +
@@ -146,6 +152,13 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
       return { url: 'https://youtube.googleapis.com/youtube/v3/search?' + params,
         method: 'GET', headers: { 'x-goog-api-key': env.YOUTUBE_API_KEY } };
     }
+    if (provider === 'ebay_browse') {
+      const params = new URLSearchParams({
+        q: keyword, limit: '30', filter: 'conditionIds:{1000},deliveryCountry:US,itemLocationCountry:US'
+      });
+      return { url: 'https://api.ebay.com/buy/browse/v1/item_summary/search?' + params,
+        method: 'GET', headers: { 'x-ebay-c-marketplace-id': 'EBAY_US', 'accept-language': 'en-US' } };
+    }
     if (provider !== 'gsc') fail();
     return post('https://www.googleapis.com/webmasters/v3/sites/' +
       encodeURIComponent(env.GSC_SITE_URL) + '/searchAnalytics/query', {
@@ -221,13 +234,104 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
       fail('provider_auth_failed');
     fail('provider_unavailable');
   }
+  // Application grant only. Never request account access, inventory, seller
+  // information, checkout or orders. Cache only a short-lived app token and
+  // credential fingerprint in this isolate. Key rotation invalidates the cache.
+  let ebaySession = null;
+  async function ebayToken(env, now, signal) {
+    const basic = btoa(env.EBAY_CLIENT_ID + ':' + env.EBAY_CLIENT_SECRET);
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(basic));
+    const fingerprint = Array.from(new Uint8Array(digest)).join('.');
+    if (ebaySession?.fingerprint === fingerprint && ebaySession.expires > now) return ebaySession.accessToken;
+    ebaySession = null;
+    const response = await fetch('https://api.ebay.com/identity/v1/oauth2/token', {
+      method: 'POST', signal, redirect: 'error', credentials: 'omit', cache: 'no-store',
+      headers: { 'content-type': 'application/x-www-form-urlencoded', authorization: 'Basic ' + basic },
+      body: new URLSearchParams({
+        grant_type: 'client_credentials', scope: 'https://api.ebay.com/oauth/api_scope'
+      }).toString()
+    });
+    if (response.status !== 200) {
+      if (response.body) response.body.cancel().catch(() => {});
+      if ([400, 401, 403].includes(response.status)) fail('provider_auth_failed');
+      statusError(response.status, 'ebay_browse', null);
+    }
+    const { data } = await payload(response, 'ebay_oauth');
+    if (!object(data) || !printable(data.access_token, 16, 8192) ||
+        !['Application Access Token', 'Bearer'].includes(data.token_type) ||
+        !Number.isSafeInteger(data.expires_in) || data.expires_in < 30)
+      fail('provider_auth_failed');
+    const accessToken = data.access_token;
+    const expires = now + (Math.min(7200, data.expires_in) - 60) * 1000;
+    if (expires > now) ebaySession = { accessToken, expires, fingerprint };
+    return accessToken;
+  }
+
+  // eBay Browse has no immutable physical-only flag. Restrict to new US
+  // listings with shipment information. Discard obvious virtual/download
+  // offers; explicitly remind the viewer that a listing isn't proof of stock.
+  const virtual = /\b(?:digital (?:file|download|product|only|delivery|code|copy|pattern|template|item)|download(?:able)?|pdf|svg|png|e-?book|printable|e-?mail delivery|activation key|licen[cs]e key|gift card|game code|subscription|no physical|virtual item|instant delivery)\b/i;
+  function ebayListing(item, now) {
+    if (!object(item) || item.conditionId !== '1000' || item.itemLocation?.country !== 'US' ||
+        (item.listingMarketplaceId && item.listingMarketplaceId !== 'EBAY_US') ||
+        item.adultOnly || item.soldOut || !Array.isArray(item.buyingOptions) ||
+        !item.buyingOptions.includes('FIXED_PRICE') || item.buyingOptions.includes('AUCTION') ||
+        !Array.isArray(item.shippingOptions) ||
+        !item.shippingOptions.some(s => ['FIXED', 'CALCULATED', 'FREIGHT'].includes(s?.shippingCostType)) ||
+        (item.itemEndDate != null && !(Date.parse(item.itemEndDate) > now))) return null;
+    const { itemId, title, price, itemWebUrl } = item;
+    if (!text(title) || !title.trim() || title.length > 160 || sensitive(title) ||
+        /[\u0000-\u001f<>]/.test(title) || virtual.test(title) ||
+        (Array.isArray(item.categories) && item.categories.some(c => virtual.test(c?.categoryName || ''))) ||
+        price?.currency !== 'USD' || !text(price.value) || !/^\d{1,8}(?:\.\d{1,2})?$/.test(price.value) ||
+        Number(price.value) <= 0) return null;
+    const id = text(itemId) && /^v1\|(\d{9,16})\|(0|\d{9,16})$/.exec(itemId);
+    if (!id || !text(itemWebUrl) || itemWebUrl.length > 4096) return null;
+    // Only canonical item links matching the exact returned listing. Never
+    // expose seller, affiliate, query, tracking, image or API URLs.
+    let link;
+    try { link = new URL(itemWebUrl); } catch { return null; }
+    if (link.protocol !== 'https:' || !['www.ebay.com', 'ebay.com'].includes(link.hostname) ||
+        link.port || link.username || link.password ||
+        !/^\/itm\/(?:[^/]+\/)?\d{9,16}\/?$/.test(link.pathname) ||
+        link.pathname.split('/').filter(Boolean).at(-1) !== id[1]) return null;
+    const url = 'https://www.ebay.com/itm/' + id[1] + (id[2] === '0' ? '' : '?var=' + id[2]);
+    return { itemId, title: title.trim(), url, price: Number(price.value), currency: 'USD' };
+  }
+
+  function ebayListings(data, now) {
+    requireData(!data.errors?.length && !data.warnings?.length);
+    const items = data.itemSummaries ?? (data.total === 0 ? [] : null);
+    requireData(Array.isArray(items) && items.length <= 30 && items.every(object));
+    const rows = [], seen = new Set();
+    for (const item of items) {
+      const row = ebayListing(item, now);
+      if (!row || seen.has(row.itemId)) continue;
+      seen.add(row.itemId);
+      rows.push(row);
+      if (rows.length === 12) break;
+    }
+    return {
+      rows, expiresAt: new Date(now + 30 * 60000).toISOString(),
+      limits: [
+        'eBay Mỹ · tối đa 12 tin giá cố định trong 30 kết quả đầu. Hàng mới tại Mỹ có thông tin vận chuyển, đã lọc một số tin kỹ thuật số.',
+        'Giá niêm yết USD chưa tính phí vận chuyển hoặc thuế. Không phải giá đã bán, số đơn, bằng chứng nhu cầu hay xác nhận tồn kho.',
+        'Mở tin trên eBay để kiểm tra lại sản phẩm vật lý, biến thể, giá hiện tại và khả năng giao hàng.'
+      ]
+    };
+  }
+
   async function query(env, q, now) {
     const { url, ...options } = outbound(env, q, now);
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 22000);
     try {
+      const ebay = q.provider === 'ebay_browse';
+      const accessToken = ebay ? await ebayToken(env, now, controller.signal) : null;
+      if (ebay) options.headers.authorization = 'Bearer ' + accessToken;
       const response = await fetch(url, { ...options, redirect: 'error', credentials: 'omit',
         cache: 'no-store', signal: controller.signal });
+      if (ebay && [401, 403].includes(response.status)) ebaySession = null;
       let parsed;
       try { parsed = await payload(response, q.provider); }
       catch (e) {
@@ -236,6 +340,11 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
       }
       if (!response.ok || parsed.data?.error) statusError(response.status, q.provider, parsed.data);
       if (!object(parsed.data) || response.status !== 200) fail();
+      if (ebay) {
+        const result = ebayListings(parsed.data, now);
+        if (JSON.stringify(result).includes(accessToken)) fail();
+        return result;
+      }
       return normalize(q, now, parsed.data, parsed.capped);
     } catch (err) {
       if (controller.signal.aborted || err?.name === 'AbortError' || err?.name === 'TimeoutError') fail('provider_timeout');
@@ -382,7 +491,8 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
       // Discard any provider echo of a configured credential, even in a permitted field.
       const serialized = JSON.stringify(report);
       const secrets = [env.DATAFORSEO_PASSWORD, env.KEYWORDTOOL_API_KEY, env.YOUTUBE_API_KEY,
-        env.GSC_ACCESS_TOKEN, env.RESEARCH_OWNER_EMAIL];
+        env.GSC_ACCESS_TOKEN, env.RESEARCH_OWNER_EMAIL, env.EBAY_CLIENT_ID, env.EBAY_CLIENT_SECRET];
+      if (q.provider === 'ebay_browse') secrets.push(btoa(env.EBAY_CLIENT_ID + ':' + env.EBAY_CLIENT_SECRET));
       if (q.provider.startsWith('dataforseo')) secrets.push(btoa(env.DATAFORSEO_LOGIN + ':' + env.DATAFORSEO_PASSWORD));
       if (secrets.some(s => text(s) && s.length >= 6 && serialized.includes(s))) fail();
       return json(report);

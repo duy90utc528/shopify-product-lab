@@ -14,8 +14,8 @@ const demo = {
   KEYWORDTOOL_API_KEY: 'mock-keywordtool-test-only', YOUTUBE_API_KEY: 'mock-youtube-key-test-only',
   GSC_SITE_URL: 'sc-domain:example.com', GSC_ACCESS_TOKEN: 'mock-oauth-test-only-1234'
 };
-const flags = enabled => Object.fromEntries(['dataforseo', 'dataforseo_ideas', 'keywordtool', 'youtube', 'gsc']
-  .map(key => [key, enabled]));
+const flags = enabled => ({ ebay_browse: false, ...Object.fromEntries(['dataforseo', 'dataforseo_ideas', 'keywordtool', 'youtube', 'gsc']
+  .map(key => [key, enabled])) });
 const answer = (data, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { 'Content-Type': 'application/json' }
 });
@@ -70,7 +70,7 @@ function setup(t, upstream, config = {}) {
   return { request, sent, DB, advance: delta => { now += delta; } };
 }
 
-test('capabilities are five boolean flags, not a remote health check or an owner identifier', async t => {
+test('capabilities are boolean flags, not a remote health check or an owner identifier', async t => {
   const { request, sent } = setup(t);
   assert.deepEqual(await request(), { status: 200, body: flags(true) });
   assert.deepEqual((await request(null, { headers: { 'oai-authenticated-user-email': 'other@example.invalid' } })).body, flags(false));

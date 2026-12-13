@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>Product Discovery · OneLab</title>
+<link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./discovery.css">
+<script defer src="./core.js"></script><script defer src="./discovery-engine.js"></script><script defer src="./discovery.js"></script>
+</head><body>
+<main id="content" class="discovery">
+ <header class="disc-head">
+  <nav aria-label="Điều hướng"><a href="./">OneLab</a><a href="./keyword-lab.html">Keyword Lab</a><a href="./marketing-lab.html">Marketing Lab</a></nav>
+  <p class="eyebrow">DISCOVERY / THỊ TRƯỜNG MỸ</p>
+  <h1>Tìm từ ngách đến sản phẩm</h1>
+  <p>Nhập một vấn đề hoặc ngách. OneLab tìm cụm truy vấn liên quan, gom thành ứng viên sản phẩm và cho biết cần kiểm chứng gì tiếp.</p>
+ </header>
+ <section class="card disc-start">
+  <div><h2>1. Từ khóa gốc</h2><p>Không cần biết trước tên sản phẩm. Bắt đầu bằng cách khách mô tả nhu cầu.</p>
+   <label for="seed">Ngách hoặc vấn đề bằng tiếng Anh</label>
+   <input id="seed" maxlength="80" autocomplete="off" placeholder="Ví dụ: pet hair on sofa">
+   <div class="tools"><button class="primary" id="plan" type="button">Chuẩn bị lượt tra cứu</button><button class="soft" id="example" type="button">Thử hồ sơ craft US</button></div>
+  </div>
+  <div>
+   <h3>Nguồn nào trả lời câu hỏi nào?</h3>
+   <div id="providers" role="status" aria-live="polite">Đang kiểm tra cấu hình nguồn…</div>
+   <p class="hint">Nguồn phải được kết nối trước khi sử dụng. Tệp mẫu chỉ minh họa cách gom ứng viên; không chứa volume, giao dịch hay đơn giả.</p>
+  </div>
+ </section>
+ <div id="notice" role="status" aria-live="polite"></div>
+ <section class="card" id="request-plan" hidden>
+  <h2>2. Kiểm tra kế hoạch trước khi gọi nguồn</h2>
+  <p>Chỉ gọi đúng nguồn đã chọn và chỉ một lần mỗi nguồn trong lượt. Không mở quảng cáo. Không tự thử lại.</p>
+  <div id="plan-rows"></div>
+  <label class="check"><input type="checkbox" id="approve" autocomplete="off"> Tôi đồng ý gửi từ khóa đến các nguồn được chọn và dùng credit cho những lượt trả phí ghi ở trên.</label>
+  <button type="button" class="primary" id="run" disabled>Gọi các nguồn đã chọn</button>
+  <p><a href="https://dataforseo.com/pricing/keywords-data/google-ads" target="_blank" rel="noopener noreferrer">Giá API DataForSEO</a> · <a href="https://keywordtool.io/api" target="_blank" rel="noopener noreferrer">Hạn mức KeywordTool.io</a></p>
+ </section>
+ <section class="card" id="results" hidden>
+  <div class="row"><div><h2>3. Ứng viên và lý do xuất hiện</h2><p id="results-meta"></p></div><button type="button" class="soft" id="save" disabled>Tải hồ sơ nghiên cứu JSON</button></div>
+  <div id="runs"></div><div id="warnings"></div><div id="candidates"></div><div id="rejected"></div>
+ </section>
+ <section class="card" id="evidence" hidden>
+  <h2>4. Kiểm chứng ứng viên đã chọn</h2>
+  <p id="picked"></p>
+  <div class="tools"><button type="button" class="soft" id="lookup">Đối chiếu listing đang bán trên eBay US</button><button type="button" class="primary" id="marketing" disabled>Chuyển keyword liên quan sang Marketing Lab</button></div>
+  <p class="hint">Listing đang bán chỉ cho biết sản phẩm đang được chào, không phải đã bán. Giá có thể chưa gồm ship/thuế. Kiểm tra giao dịch đã hoàn tất, mẫu, giá vốn và đơn Shopify thực trước khi đưa kết luận.</p>
+  <section id="listing" class="ebay-reference" aria-label="Tham khảo từ eBay"></section>
+ </section>
+ <section class="card" id="manual-panel" hidden>
+  <details><summary>Ghi bằng chứng đã kiểm tra (không bắt buộc)</summary>
+  <p id="manual-count"></p>
+  <form id="manual-form">
+   <label for="manual-kind">Loại bằng chứng</label>
+   <select name="kind" id="manual-kind"><option value="sold">Giao dịch đã bán đối chiếu được</option><option value="quote">Báo giá và mẫu</option><option value="organic">Đơn Shopify organic của bạn</option></select>
+   <div class="disc-fields">
+     <label>Ngày xác nhận / cuối kỳ <input name="date" type="date" required></label>
+     <label>URL nguồn hoặc mã tham khảo nội bộ <input name="source" maxlength="200" required placeholder="Không nhập dữ liệu cá nhân"></label>
+     <label data-proof="sold organic">Ngày đầu kỳ <input name="startDate" type="date"></label>
+     <label data-proof="sold">Số đơn đã bán đối chiếu được <input name="units" type="number" min="1"></label>
+     <label data-proof="quote" hidden>Hiệu lực báo giá đến <input name="validUntil" type="date"></label>
+     <label data-proof="quote" hidden>Giá thu mỗi đơn (USD) <input name="price" type="number" min="0" step=".01"></label>
+     <label data-proof="quote" hidden>Giá vốn đến tay khách (USD) <input name="landed" type="number" min="0" step=".01"></label>
+     <label data-proof="quote" hidden>Phí mỗi đơn (USD) <input name="fees" type="number" min="0" step=".01"></label>
+     <label data-proof="quote" hidden>Dự phòng hoàn mỗi đơn (USD) <input name="reserve" type="number" min="0" step=".01"></label>
+     <label data-proof="quote" hidden>Chi phí tăng trong kịch bản xấu (USD) <input name="buffer" type="number" min="0" step=".01"></label>
+     <label class="check" data-proof="quote" hidden><input name="samplePassed" type="checkbox"> Mẫu thật đã đạt</label>
+     <label data-proof="organic" hidden>Đơn đã trả tiền <input name="orders" type="number" min="0"></label>
+     <label data-proof="organic" hidden>Đơn hoàn toàn bộ <input name="refunds" type="number" min="0"></label>
+     <label data-proof="organic" hidden>Số ngày có đơn <input name="days" type="number" min="0"></label>
+     <label data-proof="organic" hidden>Số nội dung khác nhau tạo đơn <input name="creatives" type="number" min="0"></label>
+     <label data-proof="organic" hidden>Số đơn đã giao <input name="delivered" type="number" min="0"></label>
+     <label data-proof="organic" hidden>Tổng lãi đóng góp organic (USD) <input name="contribution" type="number" step=".01"></label>
+     <label data-proof="organic" hidden>Đơn lỗi/chưa giải quyết <input name="unresolved" type="number" min="0"></label>
+     <label class="check" data-proof="organic" hidden><input name="paidOrganic" type="checkbox"> Đã đối chiếu đơn trả tiền do organic, không chạy ads</label>
+   </div>
+   <label class="check"><input name="verified" type="checkbox"> Tôi xác nhận bằng chứng thuộc đúng ứng viên và đúng phạm vi Mỹ.</label>
+   <button type="submit" class="soft">Ghi vào hồ sơ phiên này</button>
+  </form>
+  </details>
+ </section>
+ <footer><p>Không gom số liệu khác nguồn thành lượt bán. OneLab không đặt mẫu, đăng bán hay bật ads.</p></footer>
+</main>
+</body></html>
