@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>Hồ sơ cơ hội · OneLab</title><link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./opportunity.css">
+<script defer src="./opportunity-core.js"></script><script defer src="./opportunity.js"></script></head>
+<body><main id="content" class="op-shell">
+<header class="op-hero"><nav aria-label="Điều hướng"><a href="./">OneLab</a><a href="./discovery.html">Discovery</a><a href="./marketing-lab.html">Marketing Lab</a></nav>
+<p class="op-kicker">ONE PRODUCT STUDIO / US</p><h1>Hồ sơ cơ hội</h1>
+<p>Lý do để khách đổi sang sản phẩm của mình. Mỗi hồ sơ đi từ một vấn đề đến một phép thử có thể bác bỏ ý tưởng.</p>
+<div class="op-toolbar"><button type="button" id="op-new" class="op-primary">Tạo hồ sơ</button><a href="./discovery.html">Tìm vấn đề từ Radar</a></div></header>
+<div class="op-layout">
+<aside class="op-rail"><section class="op-card"><p class="op-kicker">WORKSPACE RIÊNG</p><h2>Hồ sơ đã lưu</h2>
+<div id="op-list" role="list"><p>Đang tải…</p></div><p class="op-muted">Tối đa 30 hồ sơ. Không lưu tài khoản người đăng hoặc thông tin khách.</p></section>
+<section class="op-card" aria-labelledby="op-gate-title"><p class="op-kicker">TRẠNG THÁI</p><h2 id="op-gate-title">Cần nghiên cứu</h2>
+<p id="op-gate-sub">Tạo hoặc mở một hồ sơ để xem bước tiếp theo.</p>
+<div id="op-money"></div><ul id="op-next"></ul><div id="op-advice"></div>
+</section></aside>
+<section id="op-empty" class="op-card"><h2>Đừng chốt hàng chỉ vì trend</h2><p>Bắt đầu bằng một việc khách đã thử mà không hiệu quả. So cách giải quyết đang bán, rồi ghi phép thử có thể làm mình đổi ý.</p>
+<ol><li>Ghi nguồn và đánh dấu đâu là tín hiệu, đâu là bằng chứng đã đọc.</li><li>So với cách thay thế đang có.</li><li>Ghi giới hạn giao hàng, lãi đóng góp và tiêu chí thử mẫu trước khi quay.</li></ol></section>
+<form id="op-form" novalidate hidden>
+ <section class="op-card" aria-labelledby="op-problem"><p class="op-kicker">01 / VẤN ĐỀ</p><h2 id="op-problem">Ai vướng gì, khi nào?</h2>
+  <p class="op-muted">Một thảo luận chưa rõ ý định mua vẫn là điểm bắt đầu. Ghi nó là tín hiệu thô, không phải xác nhận nhu cầu ở Mỹ.</p>
+  <label>Tên hồ sơ<input data-field="title" maxlength="100" placeholder="Thanh treo khăn cho cửa phòng tắm hẹp"></label>
+  <div class="op-grid"><label>Nhóm khách / bối cảnh<input data-field="segment" maxlength="180" placeholder="Người thuê nhà, cửa mở quay"></label><label>Từ khóa đã dùng (không bắt buộc)<input data-field="keyword" maxlength="80"></label></div>
+  <label>Việc khách cố làm và cách đã thử<textarea data-field="problem" maxlength="600" rows="3" placeholder="Mô tả việc đang vướng, không dùng tên hay thông tin liên hệ."></textarea></label>
+  <div class="op-section-head"><h3>Bằng chứng</h3><button type="button" class="soft" id="op-observation-add">Thêm nguồn</button></div>
+  <div id="op-observations"></div><p class="op-muted">Dùng link HTTPS công khai không có tham số hoặc mã theo dõi. Chỉ ghi tóm tắt của anh và thông tin được phép giữ.</p>
+ </section>
+ <section class="op-card" aria-labelledby="op-gap"><p class="op-kicker">02 / ĐỐI CHIẾU</p><h2 id="op-gap">Lý do để khách đổi</h2>
+  <div class="op-grid"><label>Món đồ hoặc cách đang dùng<input data-field="alternative" maxlength="220" placeholder="Móc treo qua cửa, thanh dán tường..."></label>
+  <label>Nguồn đối chiếu<input data-field="alternativeUrl" type="url" maxlength="350" placeholder="https://…"></label></div>
+  <label>Ngày xem đối chiếu<input data-field="alternativeDate" type="date"></label>
+  <label>Điểm chưa giải quyết được<textarea data-field="gap" maxlength="460" rows="3" placeholder="Cấn cửa, khăn không trải hết, hoặc không hợp kích thước."></textarea></label>
+  <label>Giả thuyết sản phẩm có thể chứng minh<textarea data-field="hypothesis" maxlength="650" rows="3" placeholder="Cụ thể khách nào đổi, đổi vì tính năng gì và mình sẽ chứng minh thế nào?"></textarea></label>
+ </section>
+ <section class="op-card" aria-labelledby="op-test"><p class="op-kicker">03 / KIỂM MẪU</p><h2 id="op-test">Phép thử có thể làm mình dừng</h2>
+  <p class="op-muted">Chốt phép đo, đơn vị, ngưỡng và cách làm trước. Khi thay tiêu chí, kết quả cũ phải nhập lại.</p>
+  <div class="op-grid"><label>Chỉ số cần đo<input data-field="metric" maxlength="140" placeholder="Số lần cửa bị cấn"></label><label>Đơn vị<input data-field="unit" maxlength="40" placeholder="lần"></label>
+  <label>Điều kiện đạt<select data-field="direction"><option value="atMost">Không quá ngưỡng</option><option value="atLeast">Ít nhất bằng ngưỡng</option></select></label>
+  <label>Ngưỡng đặt trước<input data-field="target" type="number" step="0.01" min="0" inputmode="decimal"></label>
+  <label>Ngày chốt cách thử<input data-field="planDate" type="date"></label></div>
+  <label>Cách thử trên mẫu<textarea data-field="protocol" maxlength="600" rows="3" placeholder="Tải bao nhiêu, trên loại cửa nào, mở đóng bao nhiêu lần?"></textarea></label>
+  <details id="op-measurement"><summary>Ghi kết quả thử mẫu</summary>
+  <div class="op-grid"><label>Kết quả đo<input data-field="observed" type="number" step="0.01" min="0" inputmode="decimal"></label>
+  <label>Ngày kiểm mẫu<input data-field="resultDate" type="date"></label></div>
+  <label>Đã quan sát gì? Ghi điều kiện thật<textarea data-field="observedNote" maxlength="490" rows="3"></textarea></label></details>
+ </section>
+ <section class="op-card" aria-labelledby="op-cost"><p class="op-kicker">04 / ĐẾN TAY KHÁCH</p><h2 id="op-cost">Lãi trên một đơn trong kịch bản xấu</h2>
+  <p class="op-muted">USD, mỗi đơn một sản phẩm. Để trống nếu chưa biết; nhập 0 chỉ khi chi phí đó thật sự bằng 0. Không mặc định rằng báo giá là tồn kho hay cam kết giao.</p>
+  <div class="op-grid">
+   <label>Nguồn báo giá / biến thể<input data-field="quoteLabel" maxlength="160" placeholder="Tên nguồn, màu/kích thước, hình thức giao"></label>
+   <label>Link báo giá công khai nếu có<input data-field="quoteUrl" type="url" maxlength="350" placeholder="https://…"></label>
+   <label>Ngày xác nhận báo giá<input data-field="quoteDate" type="date"></label>
+   <label>Số ngày giao (kịch bản chậm)<input data-field="days" type="number" min="1" step="1" inputmode="numeric"></label>
+   <label>Giới hạn ngày giao<input data-field="maxDays" type="number" min="1" step="1" inputmode="numeric"></label>
+   <label>Biên lãi tối thiểu (%)<input data-field="margin" type="number" min="0" max="100" step=".01" inputmode="decimal"></label>
+   <label>Tiền thu sau giảm giá (chưa gồm thuế)<input data-field="price" type="number" min="0" step=".01" inputmode="decimal"></label>
+   <label>Giá vốn + vận chuyển + thuế nhập nếu có<input data-field="landed" type="number" min="0" step=".01" inputmode="decimal"></label>
+   <label>Phí thanh toán / nền tảng<input data-field="fees" type="number" min="0" step=".01" inputmode="decimal"></label>
+   <label>Đệm cho hoàn hàng, lỗi và đổi trả<input data-field="returns" type="number" min="0" step=".01" inputmode="decimal"></label>
+   <label>Đóng gói, xử lý và chi phí biến đổi khác<input data-field="handling" type="number" min="0" step=".01" inputmode="decimal"></label>
+  </div>
+ </section>
+ <section class="op-card" aria-labelledby="op-save-title"><p class="op-kicker">05 / QUYẾT ĐỊNH</p><h2 id="op-save-title">Lưu lý do và bước tiếp theo</h2>
+  <div class="op-grid"><label>Quyết định của anh<select data-field="status"><option value="open">Tiếp tục xem xét</option><option value="paused">Tạm dừng</option></select></label>
+  <label>Lý do tạm dừng / ghi chú quyết định<input data-field="pauseNote" maxlength="360"></label></div>
+  <p class="op-muted">“Đủ điều kiện thử organic nhỏ” không phải sản phẩm winning. Việc đưa hàng lên Shopify, đăng video hay chạy quảng cáo không xảy ra tự động.</p>
+  <div class="op-toolbar"><button class="op-primary" id="op-save" type="submit">Lưu hồ sơ</button><button class="soft" type="button" id="op-export">Xuất tóm tắt quyết định</button></div>
+  <details><summary>Lịch sử quyết định đã lưu</summary><ol id="op-history"></ol></details>
+ </section>
+</form>
+</div><div id="op-status-wrap" class="op-status-wrap"><p id="op-status" role="status" aria-live="polite"></p><button id="op-reload" type="button" class="soft" hidden>Mở lại bản đã lưu</button></div>
+</main></body></html>

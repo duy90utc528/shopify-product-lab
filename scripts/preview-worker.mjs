@@ -4,7 +4,8 @@ import { createServer } from 'node:http';
 import { compileWorker } from './build-worker.mjs';
 import { localD1 } from './local-d1.mjs';
 
-const port = Number(process.argv[2] || 4173);
+const flag=process.argv.indexOf('--port');
+const port = Number((flag>=0?process.argv[flag+1]:process.argv[2]) || process.env.PORT || 4173);
 if (!Number.isInteger(port) || port < 1024 || port > 65535) throw Error('Invalid port');
 const address = '127.0.0.1:' + port;
 const origin = 'http://' + address;

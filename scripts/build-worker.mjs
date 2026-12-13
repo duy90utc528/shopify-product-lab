@@ -28,7 +28,9 @@ const mime = {
   'radar.js': 'text/javascript',
   'catalog-radar.js': 'text/javascript',
   'community-radar.js': 'text/javascript',
-  'demand-crosscheck.js': 'text/javascript'
+  'demand-crosscheck.js': 'text/javascript',
+  'opportunity.html': 'text/html', 'opportunity.css': 'text/css',
+  'opportunity-core.js': 'text/javascript', 'opportunity.js': 'text/javascript'
 };
 function read(file) {
   const path = join(root, file);
@@ -54,8 +56,12 @@ export function compileWorker() {
     assets['/' + file] = [type, source];
   }
   const research = read('server/research.mjs').replace(/^export function createResearch/m, 'function createResearch');
-  const server = research + '\n' + read('server/worker.mjs')
+  const opportunityLogic = read('server/opportunity.mjs').replace(/^export function createOpportunity/m, 'function createOpportunity');
+  const opportunityCore = 'const Opportunity = (() => { const module = { exports: {} };\n'+assets['/opportunity-core.js'][1]+'\nreturn module.exports; })();';
+  const server = research + '\n' + opportunityLogic + '\n' + opportunityCore + '\n' + read('server/worker.mjs')
     .replace("import { createResearch } from './research.mjs';", '')
+    .replace("import { createOpportunity } from './opportunity.mjs';", '')
+    .replace("import Opportunity from '../opportunity-core.js';", '')
     .replace(/^export function createWorker/m, 'function createWorker');
   const core = assets['/core.js'][1];
   const js = server + '\nconst Lab = (() => { const module = { exports: {} };\n' +

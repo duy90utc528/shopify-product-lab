@@ -51,13 +51,19 @@ function render(d){
   });
    const crosscheck=el('button','Đối chiếu với Google','soft');crosscheck.type='button';
   crosscheck.addEventListener('click',()=>globalThis.OneLabDemand.select(row));
+  const dossier=el('button','Tạo hồ sơ cơ hội','soft');dossier.type='button';
+  dossier.addEventListener('click',()=>{
+   const links=[...sources.querySelectorAll('a')].map(a=>a.href);
+   try{sessionStorage.setItem('onelab.opportunity-handoff.v1',JSON.stringify({title:row.name,keyword:row.seed,links}));location.assign('./opportunity.html#radar');}
+   catch{status.textContent='Không chuyển được trên trình duyệt này. Mở Hồ sơ cơ hội để tạo thủ công.';}
+  });
   card.append(el('strong',row.name),
     el('p',row.count+' gợi ý thô sau lọc trùng · '+row.sources.length+' cộng đồng','quiet'),
     el('p','90 ngày qua: '+row.age.recent90+' · 90 ngày trước đó: '+row.age.prior90+' · Cũ hơn: '+row.age.older,'quiet'),
     el('p',evidenceKeys.map(k=>evidenceLabels[k]+': '+row.evidence[k]).join(' · ')+' (một bài có thể có nhiều nhãn)','quiet'),
     el('p',row.signal==='cross_community_recent'?'Ưu tiên duyệt · nhiều bài có dấu hiệu gặp vấn đề gần đây ở hai cộng đồng':
      row.signal==='repeated_in_sample'?'Có lặp trong mẫu · có thể đối chiếu với Google':'Một câu cũng có thể dùng để tìm ý tưởng'),
-    el('p',row.idea),sources,button,crosscheck);
+    el('p',row.idea),sources,button,crosscheck,dossier);
   return card;
  });
  if(d.rows.reduce((n,r)=>n+r.count,0)+d.duplicates+exclusionKeys.reduce((n,k)=>n+d.excluded[k],0)!==d.sampled)throw Error('Tổng phân loại không khớp mẫu.');

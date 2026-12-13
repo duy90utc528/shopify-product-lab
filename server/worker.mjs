@@ -1,6 +1,8 @@
 // The build supplies these two arguments from the same tracked sources as the browser.
 // No embedded credentials or local identity fallback.
 import { createResearch } from './research.mjs';
+import { createOpportunity } from './opportunity.mjs';
+import Opportunity from '../opportunity-core.js';
 export function createWorker(Lab, assets) {
   const LIMIT = 1_800_000; // D1 rows have a 2 MB maximum, including metadata.
   const utf8 = new TextEncoder();
@@ -155,6 +157,8 @@ export function createWorker(Lab, assets) {
 
   const research = createResearch({ json, error, unsupported, readJson, token, email, phone });
 
+  const opportunity = createOpportunity({Core:Opportunity,json,error,unsupported,readJson});
+
   async function api(request, env, url) {
     const { headers, method } = request;
     // Only trust this behind the Sites authentication gateway. Never read
@@ -167,6 +171,10 @@ export function createWorker(Lab, assets) {
 
     if (url.pathname.startsWith('/api/research/')) return research(request, env, url);
 
+    if (url.pathname === '/api/opportunities' || url.pathname.startsWith('/api/opportunities/')) {
+      if (!env?.DB) return error(503, 'storage_unavailable');
+      return opportunity(request,env.DB,await ownerKey(id),url);
+    }
     const history = url.pathname === '/api/history';
     if (!history && url.pathname !== '/api/workspace') return error(404, 'not_found');
     if (method !== 'GET' && (history || method !== 'PUT')) return unsupported(history ? 'GET' : 'GET, PUT');
