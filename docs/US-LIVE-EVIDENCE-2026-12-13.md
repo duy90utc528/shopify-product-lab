@@ -7,8 +7,9 @@
 
 - [Vấn đề được mô tả trực tiếp](https://diy.stackexchange.com/questions/331668): phòng tắm nhỏ, khó tìm chỗ lắp thanh treo. Một người đăng không phải đại diện nhu cầu Mỹ; không rõ họ muốn mua.
 - [KABB trắng 4 thanh ở Walmart](https://www.walmart.com/ip/251702242): ảnh chụp dữ liệu trang công khai cho thấy $21,90. [Một mẫu Walmart Business](https://business.walmart.com/ip/20694115956) hiện $24,59 ở trang đã đọc và cũng tự quảng cáo móc mỏng, cửa vẫn đóng nếu có đủ khe. Không coi lời quảng cáo đó là kết quả đo.
-- [Chào giá công khai của một đầu mối sỉ](https://www.sourcingai.com/smart-products/cadiakitchen/over-the-door-towel-rack-over-door-towel-rack-for-bathroom-door-triple-towel-storage-holder-with-hooks-EhcCyCWLpfUO): $3,90–5,90, tối thiểu 100 bộ. Chưa có giá giao một bộ tại Mỹ, chưa xác nhận mã mẫu hay độ dày móc. Không lấy hiệu giá bán lẻ và giá sỉ làm lãi.
-- Việc kiểm tiếp đáng làm: tìm đúng SKU có thông số móc/khe và giá giao một đơn, sau đó đo độ vừa trên ba tổ hợp cửa. Nếu không tạo khác biệt mà khách có thể tự kiểm qua hướng dẫn đo khe, không ưu tiên mẫu.
+- [Chào giá công khai Cadia](https://www.sourcingai.com/smart-products/cadiakitchen/over-the-door-towel-rack-over-door-towel-rack-for-bathroom-door-triple-towel-storage-holder-with-hooks-EhcCyCWLpfUO): $5,90/bộ cho 100–4.999, $5,00 cho 5.000–19.999 và $3,90 từ 20.000 bộ. Đơn sỉ nhỏ nhất là $590 tiền hàng. Mẫu một bộ niêm yết $15, người mua trả phí chuyển phát. **Cả ba mức sỉ và giá mẫu đều không phải giá giao từng đơn cho khách Mỹ.** Chưa xác nhận mã mẫu, độ dày móc hay giá trọn gói theo điểm giao.
+- [Một sản phẩm thay thế tại Walmart Business](https://business.walmart.com/ip/Over-The-Door-Bathroom-Organizer-Black-Metal-Hanging-Rack-with-Basket-Towel-Bars-for-Bedroom-Kitchen-and-Storage/20320508519) đã công bố khe tối thiểu 2 mm, cửa dày tối đa 1,88 inch. Đây là thông số bên bán, chưa đo. Bản trang công khai đọc được hiển thị $22,99 (giá gạch $26,00); không dùng giá hoặc thời gian giao trong bản chỉ mục để suy ra giá tại checkout. Hai thanh được mô tả dành cho khăn tay; đó không phải bằng chứng phơi được hai khăn tắm cỡ lớn.
+- Chỉ đi tiếp nếu có giá giao từng đơn cho **cùng biến thể**, và một lợi thế ngoài việc công bố thông số khe cửa. Kế hoạch: dùng bộ đối chứng, thử đóng chốt với hai khăn tắm ướt và đo thời gian khô ở cùng điều kiện; chưa đo thì không quảng cáo nhanh khô. Ba loại giá cần tách khi nhập: **giá mẫu**, **giá sỉ theo số lượng tối thiểu**, **giá giao từng đơn**. Chỉ loại cuối được dùng cho phép tính biên lợi nhuận theo đơn.
 
 ## 2. Chặn hé cửa máy giặt — tạm gác
 
@@ -67,7 +68,7 @@ const c=require('./opportunity-core.js');const rows=[
         "kind": "context",
         "date": "2026-12-13",
         "url": "https://www.sourcingai.com/smart-products/cadiakitchen/over-the-door-towel-rack-over-door-towel-rack-for-bathroom-door-triple-towel-storage-holder-with-hooks-EhcCyCWLpfUO",
-        "note": "Niêm yết $3,90–5,90, tối thiểu 100 bộ; không phải giá giao một bộ tại Mỹ hay xác nhận độ dày móc."
+        "note": "$5,90 ở mức 100 bộ; $3,90 từ 20.000 bộ. Mẫu $15 chưa gồm chuyển phát. Không phải giá giao từng đơn tại Mỹ."
       }
     ]
   },
