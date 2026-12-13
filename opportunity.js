@@ -181,12 +181,26 @@ async function readCase(id){
  finally{lock(false);}
 }
 function open(id){ if(allowed())void readCase(id); }
+function safeMarketListing(ref){
+ if(!ref)return '';
+ const u=new URL(ref);
+ if(['www.walmart.com','business.walmart.com'].includes(u.hostname)&&/^\/ip\/\d{4,16}$/.test(u.pathname))return 'Walmart US';
+ if(u.hostname==='www.target.com'&&/^\/p\/[a-z0-9-]+\/A-\d{5,14}$/i.test(u.pathname))return 'Target';
+ if(u.hostname==='www.homedepot.com'&&/^\/p\/[a-z0-9-]+\/\d{7,14}$/i.test(u.pathname))return 'Home Depot';
+ return '';
+}
 function fresh(handoff,example=false){
  if(!allowed())return;
  const d=example?Core.cadiaExample():Core.defaults();
  if(handoff){
   if(typeof handoff.title==='string'&&handoff.title.length<=100)d.title=handoff.title;
   if(typeof handoff.keyword==='string'&&handoff.keyword.length<=80)d.keyword=handoff.keyword;
+  const ref=Core.reference(handoff.alternative?.url);
+  const market=safeMarketListing(ref);
+  if(market){
+   d.alternative=market+' · tham khảo đang chào bán';
+   d.alternativeUrl=ref;d.alternativeDate=today();
+  }
   const data=Array.isArray(handoff.links)?handoff.links.slice(0,3):[];
   const seen=new Set();
   for(const link of data){

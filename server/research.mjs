@@ -33,6 +33,28 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
     {id:'shoe',name:'Giày chiếm chỗ hoặc khó sắp theo đôi',seed:'compact shoe storage',
       idea:'Đo kích cỡ giày và lối lấy giày trước khi chọn dạng kệ, hộp hay túi.',fits:t=>/\b(shoes?|sneakers?|footwear)\b/.test(t)&&/\b(stor\w*|organiz\w*|space|shel\w*|rack|box)\b/.test(t)}
   ];
+  // Product forms, not SKU recommendations. A literal anchor or a defined
+  // problem signal must be present in an eligible (deduplicated) source title.
+  const productForms=[
+    ['lid-divider',['food-boxes'],'Khay chia nắp hộp','food container lid organizer',/\b(?:container lids?|food container lid|tupperware lids?)\b/,'Cất nắp riêng theo cỡ, không giả định khay vừa mọi loại.'],
+    ['fridge-bin',['fridge'],'Khay chia đồ trong tủ lạnh','refrigerator clear organizer bin',/\b(?:fridge|refrigerator)\b/,'Cần loại trừ bài sửa máy, lắp kệ phía ngoài và kiểm tra kích thước ngăn.'],
+    ['closet-shelf',['closet'],'Ngăn treo trong tủ quần áo','hanging closet shelf organizer',/\b(?:closet|wardrobe)\b.*\b(?:space|stor\w*|organiz\w*)\b|\b(?:space|stor\w*|organiz\w*)\b.*\b(?:closet|wardrobe)\b/,'So với kệ có sẵn; xác minh có thanh treo và chịu được tải.'],
+    ['drawer-divider',['closet'],'Vách chia ngăn kéo','adjustable drawer dividers clothes',/\bdrawers?\b/,'Xem chiều cao thành ngăn và so với hộp chia ô.'],
+    ['no-drill',['rental'],'Kệ để đồ không cần khoan','freestanding small space organizer',/\b(?:renters?|rental|no drill|without drilling)\b/,'Kiểm tra bài thật có yêu cầu không khoan; loại giải pháp không ổn định.'],
+    ['utility-shelf',['shelf'],'Kệ để đồ đặt sàn','small freestanding utility shelving',/\b(?:shelves|shelving|shelf|racks?)\b/,'Bài lắp kệ là bối cảnh, không phải nhu cầu mua kệ mới. Kiểm tải và chi phí giao.'],
+    ['towel-rack',['bathroom'],'Giá treo khăn cho phòng tắm nhỏ','small bathroom towel rack',/\b(?:towels?|towel bars?|towel racks?)\b/,'Đo chiều rộng khăn và khe cửa; đối chiếu giá treo/móc hiện có.'],
+    ['bath-caddy',['bathroom'],'Khay hoặc giỏ đựng đồ phòng tắm','small bathroom storage caddy',/\b(?:bathroom|shower)\b.*\b(?:stor\w*|organiz\w*|shelves|shelving|shelf|holster)\b|\b(?:stor\w*|organiz\w*|shelves|shelving|shelf|holster)\b.*\b(?:bathroom|shower)\b/,'Kiểm kích thước, nước đọng và chỗ đặt; không gộp với giá treo khăn.'],
+    ['cable-pouch',['cables'],'Túi chia dây và phụ kiện','cable storage pouch organizer',/\b(?:cables?|cords?)\b/,'Chỉ theo hướng dây dự phòng; dây đang cắm là nhu cầu khác.'],
+    ['shoe-rack',['shoe'],'Kệ giày tiết kiệm chỗ','compact shoe rack organizer',/\b(?:shoes?|sneakers?|footwear)\b/,'So với hộp giày, đo lối lấy giày; không coi biến thể màu là sản phẩm mới.']
+  ];
+  // Keep topical matches for research, but reject solutions that do not
+  // address the use case actually mentioned. These are not dropped from themes.
+  const incompatibleForms={
+    'fridge-bin':/\b(?:on (?:the |my |our )?(?:fridge|refrigerator)|above (?:the |my |our )?(?:fridge|refrigerator)|top of (?:the |my |our )?(?:fridge|refrigerator))\b/,
+    'utility-shelf':/\b(?:fix|install\w*|mount\w*|wall|ceiling|joists?|overhead|next to existing cabinet)\b/,
+    'no-drill':/\b(?:joists?|ceiling)\b|\bhang\w*\b.*\b(?:from|on)\b.*\bwall\b/,
+    'bath-caddy':/\b(?:shavers?|trimmers?|holster|razors?)\b/
+  };
   const taxonomyPolicy={bucket:'google_taxonomy',paid:false,daily:24,interval:3000};
   const taxonomyURL='https://www.google.com/basepages/producttype/taxonomy-with-ids.en-US.txt';
   const homeRoot='Home & Garden > Household Supplies > Storage & Organization > ';
@@ -458,8 +480,25 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
     }).sort((a,b)=>(Number(b.signal==='cross_community_recent')-Number(a.signal==='cross_community_recent'))||
       b.evidence.experienceCue-a.evidence.experienceCue||b.evidence.purchaseCue-a.evidence.purchaseCue||
       b.age.recent90-a.age.recent90||b.count-a.count);
+    const concrete=unique.flatMap(o=>{
+      if(o.tags.some(k=>k==='sparePart'||k==='repair'))return [];
+      const f=productForms.filter(([key,group,,,anchor])=>group.includes(o.theme)&&anchor.test(o.phrase)&&!incompatibleForms[key]?.test(o.phrase));
+      // Do not duplicate the same question into two variants when its form is ambiguous.
+      return f.length===1?[{form:f[0][0],o}]:[];
+    });
+    const shortlist=productForms.flatMap(([id,themes,name,keyword,,check])=>{
+      const matches=concrete.filter(r=>r.form===id).map(r=>r.o);
+      if(!matches.length)return [];
+      const measured=matches.filter(o=>o.tags.includes('experienceCue')||o.tags.includes('purchaseCue'));
+      return [{id,theme:themes[0],name,keyword,check,mentions:matches.length,statedSignals:measured.length,
+        recent:matches.filter(o=>period(o.created*1000,now)==='recent90').length,
+        sourceCount:new Set(matches.map(o=>o.site)).size,
+        sources:matches.sort((a,b)=>Number(b.tags.some(x=>x==='experienceCue'||x==='purchaseCue'))-
+          Number(a.tags.some(x=>x==='experienceCue'||x==='purchaseCue'))||b.created-a.created).slice(0,3)
+          .map(o=>({site:o.site,questionId:String(o.id),createdAt:new Date(o.created*1000).toISOString().slice(0,10),tags:o.tags}))}];
+    }).sort((a,b)=>b.statedSignals-a.statedSignals||b.recent-a.recent||b.mentions-a.mentions||a.id.localeCompare(b.id)).slice(0,6);
     return {provider:'lifehacks_community',kind:'discussion_sample',geography:'unknown',scope:'home_storage',topic:'storage',
-      network:'Stack Exchange',order:'activity',runAt:new Date(now).toISOString(),sampled:records.length,coverage,duplicates,excluded,rows};
+      network:'Stack Exchange',order:'activity',runAt:new Date(now).toISOString(),sampled:records.length,coverage,duplicates,excluded,rows,shortlist,shortlistKind:'solution_hypotheses'};
   }
   async function communityIssues(db,now){
     return analyzeCommunitySample(await collectCommunitySample(db,now),now);

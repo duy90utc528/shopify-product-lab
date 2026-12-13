@@ -154,3 +154,40 @@ test('commercial context, spare parts and simultaneous experience and purchase c
  assert.deepEqual(ex('46'),['unverified']);
  assert.deepEqual(ex('47'),['purchaseCue']);
 });
+
+test('solution shortlist keeps traceable forms and does not turn unrelated use cases into recommendations',async t=>{
+ const x=setup(t,{items:[
+  post(1,'What is the best way to store electronics (Raspberry, cables and co.)?'),
+  post(2,'How to optimally organize and store clothes in closet?'),
+  post(3,'What is an unobtrusive way to keep stuff stored on the fridge from falling off?'),
+  post(4,'Should my overhead garage storage rack be installed parallel with the joists?'),
+  post(5,'How to hang over-the-sink drying rack shelving from the inside wall? Rental-friendly suggestions needed'),
+  post(6,'Where can I buy a replacement bracket to fix my towel rack?'),
+  post(7,'Use my promo code for cord organizer cable storage'),
+  post(8,'How to store cables neatly in a drawer?')
+ ],quota_remaining:100});
+ const {body}=await x.call();
+ assert.equal(body.shortlistKind,'solution_hypotheses');
+ assert.deepEqual(body.shortlist.map(y=>[y.id,y.mentions,y.statedSignals,y.recent]),[['cable-pouch',2,0,0],['closet-shelf',1,0,0]]);
+ assert.ok(body.rows.some(r=>r.id==='fridge'));
+ assert.ok(body.rows.some(r=>r.id==='shelf'));
+ assert.ok(body.shortlist.every(r=>r.sources.every(ex=>ex.tags.includes('unverified'))));
+ assert.equal(body.geography,'unknown');
+ assert.doesNotMatch(JSON.stringify(body.shortlist),/Raspberry|towel rack|volume|sold/i);
+ const {validShortlist}=await import('../community-radar.js').then(m=>m.default);
+ assert.equal(validShortlist(body.shortlist,body.sampled),true);
+ assert.equal(validShortlist([],0),true);
+ const forged=structuredClone(body.shortlist);
+ forged[0].sources[0].tags=['repair'];
+ assert.equal(validShortlist(forged,body.sampled),false);
+ const duplicated=structuredClone(body.shortlist);
+ duplicated[1].sources[0]=duplicated[0].sources[0];
+ assert.equal(validShortlist(duplicated,body.sampled),false);
+});
+test('market reference accepts exact retailer pages only; never treats browse/search as an item',async()=>{
+ const {retailReference}=await import('../community-radar.js').then(m=>m.default);
+ assert.deepEqual(retailReference('https://www.walmart.com/ip/tech-pouch/1677673146'),{url:'https://www.walmart.com/ip/1677673146',merchant:'Walmart'});
+ assert.deepEqual(retailReference('https://www.target.com/p/-/A-83546644'),{url:'https://www.target.com/p/-/A-83546644',merchant:'Target'});
+ for(const bad of ['https://www.walmart.com/search?q=case','https://www.target.com/c/clothing','https://www.walmart.com/ip/123456?variant=3','https://www.ebay.com/itm/123456789','https://www.walmart.com.attacker.example/ip/1677673146','http://www.walmart.com/ip/1677673146'])
+  assert.equal(retailReference(bad),null);
+});

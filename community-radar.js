@@ -4,11 +4,91 @@
 const $=id=>document.getElementById(id);
 const el=(tag,t,cls)=>{const x=document.createElement(tag);if(t)x.textContent=t;if(cls)x.className=cls;return x;};
 const sourcesById={lifehacks:{name:'Lifehacks',url:'https://lifehacks.stackexchange.com/'},diy:{name:'Home Improvement',url:'https://diy.stackexchange.com/'}};
-const status=$('community-status'),target=$('community-results'),run=$('community-go');
+
 const evidenceKeys=['experienceCue','purchaseCue','sparePart','repair','unverified'];
 const exclusionKeys=['unsafe','promotion','promotionReview','unmatched'];
 const evidenceLabels={experienceCue:'Kể vướng mắc',purchaseCue:'Hỏi mua sản phẩm',sparePart:'Hỏi mua linh kiện',repair:'Hỏi sửa',unverified:'Chưa rõ'};
 const validCounts=(obj,keys,max)=>keys.every(k=>Number.isInteger(obj?.[k])&&obj[k]>=0&&obj[k]<=max);
+// Do not fetch retailer pages or accept generic category/search pages as evidence.
+function retailReference(raw){
+ if(typeof raw!=='string'||raw.length>350||/[\s\\]/.test(raw))return null;
+ try{
+  const u=new URL(raw);
+  if(u.protocol!=='https:'||u.username||u.password||u.port||u.search||u.hash)return null;
+  const rules={
+    'www.walmart.com':[/^\/ip\/(?:[a-z0-9-]+\/)?\d{4,16}\/?$/i,'Walmart'],
+    'business.walmart.com':[/^\/ip\/(?:[a-z0-9-]+\/)?\d{4,16}\/?$/i,'Walmart Business'],
+    'www.target.com':[/^\/p\/[a-z0-9-]+\/A-\d{5,14}\/?$/i,'Target'],
+    'www.homedepot.com':[/^\/p\/[a-z0-9-]+\/\d{7,14}\/?$/i,'Home Depot']
+  };
+  const rule=Object.hasOwn(rules,u.hostname)?rules[u.hostname]:null;
+  if(!rule?.[0].test(u.pathname))return null;
+  if(rule[1].startsWith('Walmart'))u.pathname='/ip/'+u.pathname.match(/\d{4,16}(?=\/?$)/)[0];
+  if(u.pathname.endsWith('/'))u.pathname=u.pathname.slice(0,-1);
+  return {url:u.href,merchant:rule[1]};
+ }catch{return null;}
+}
+const sourceOK=(ex)=>!!ex&&Object.hasOwn(sourcesById,ex.site)&&typeof ex.questionId==='string'&&/^\d{1,14}$/.test(ex.questionId)&&
+ /^\d{4}-\d\d-\d\d$/.test(ex.createdAt)&&Array.isArray(ex.tags)&&ex.tags.length>=1&&ex.tags.length<=3&&ex.tags.every(k=>Object.hasOwn(evidenceLabels,k));
+function validShortlist(list,sampled){
+ if(!Array.isArray(list)||list.length>6||new Set(list.map(x=>x?.id)).size!==list.length)return false;
+ const seen=new Set();
+ return list.every(x=>{
+  if(!x||typeof x.id!=='string'||!/^[a-z][a-z-]{1,39}$/.test(x.id)||typeof x.name!=='string'||!x.name.trim()||x.name.length>100||
+     typeof x.keyword!=='string'||!/^[a-z][a-z -]{1,79}$/.test(x.keyword)||typeof x.check!=='string'||x.check.length>220||
+     !Number.isInteger(x.mentions)||x.mentions<1||x.mentions>sampled||
+     !validCounts(x,['statedSignals','recent'],x.mentions)||!Number.isInteger(x.sourceCount)||x.sourceCount<1||x.sourceCount>2||x.sourceCount>x.mentions||
+     !Array.isArray(x.sources)||x.sources.length!==Math.min(3,x.mentions))return false;
+  return x.sources.every(ex=>{
+   if(!sourceOK(ex)||ex.tags.includes('repair')||ex.tags.includes('sparePart'))return false;
+   const key=ex.site+':'+ex.questionId;
+   if(seen.has(key))return false;
+   seen.add(key);return true;
+  });
+ });
+}
+if(typeof module!=='undefined'){module.exports={retailReference,validShortlist};return;}
+const status=$('community-status'),target=$('community-results'),run=$('community-go'),panel=$('shortlist-panel'),shortlist=$('shortlist-results');
+function outbound(url,title){
+ const a=el('a',title);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;
+}
+function renderShortlist(rows){
+ const cards=rows.map(row=>{
+  const card=el('article',null,'card');
+  const links=row.sources.map(x=>sourcesById[x.site].url+'questions/'+x.questionId);
+  const sourceList=el('ul');
+  row.sources.forEach((x,i)=>{
+   const line=el('li');line.append(outbound(links[i],sourcesById[x.site].name+' · '+x.createdAt+' · '+x.tags.map(k=>evidenceLabels[k]).join(', ')));sourceList.append(line);
+  });
+  const tools=el('div',null,'tools');
+  tools.append(outbound('https://www.walmart.com/search?q='+encodeURIComponent(row.keyword),'Tìm hàng trên Walmart US'),
+    outbound('https://www.target.com/s?searchTerm='+encodeURIComponent(row.keyword),'Tìm hàng trên Target'));
+  const google=el('button','Kiểm nhu cầu Google US','soft');google.type='button';
+  google.addEventListener('click',()=>globalThis.OneLabDemand.select({name:row.name,seed:row.keyword,count:row.mentions}));
+  tools.append(google);
+  const retailLabel=el('label','Link đúng sản phẩm US đã mở (không bắt buộc)');
+  const retail=el('input');retail.type='url';retail.maxLength=350;retail.placeholder='Một trang sản phẩm Walmart, Target hoặc Home Depot';retailLabel.append(retail);
+  const attestation=el('label','', 'check'), checked=el('input'); checked.type='checkbox';
+  attestation.append(checked,document.createTextNode(' Tôi đã đọc đúng sản phẩm hoặc biến thể. Đây chỉ là hàng chào bán.'));
+  retail.addEventListener('input',()=>{checked.checked=false;hint.textContent='';});
+  const hint=el('p',null,'quiet');hint.setAttribute('role','status');
+  const dossier=el('button','Chuyển vào hồ sơ cơ hội','soft');dossier.type='button';
+  dossier.addEventListener('click',()=>{
+   const value=retail.value.trim(),ref=retailReference(value);
+   if(value&&(!ref||!checked.checked)){hint.textContent='Dùng link trang sản phẩm không có tham số và xác nhận đã đọc, hoặc bỏ trống.';return;}
+   const alternative=ref?{url:ref.url,merchant:ref.merchant}:undefined;
+   try{sessionStorage.setItem('onelab.opportunity-handoff.v1',JSON.stringify({title:row.name,keyword:row.keyword,links,...(alternative?{alternative}:{})}));location.assign('./opportunity.html#radar');}
+   catch{hint.textContent='Không chuyển được trên trình duyệt này. Anh có thể tạo hồ sơ thủ công.';}
+  });
+  card.append(el('strong',row.name),
+    el('p',row.mentions+' câu phù hợp sau lọc · '+row.recent+' câu trong 90 ngày · '+row.statedSignals+' câu có dấu hiệu vướng mắc/hỏi mua · '+row.sourceCount+' cộng đồng','quiet'),
+    el('p','Giả thuyết cần kiểm: '+row.check),sourceList,
+    el('p','Niêm yết Mỹ: chưa đọc. Nhu cầu Mỹ: chưa xác minh.','quiet'),tools,retailLabel,attestation,dossier,hint);
+  return card;
+ });
+ shortlist.replaceChildren(...(cards.length?cards:[el('p','Chưa có dạng sản phẩm đủ dấu vết từ mẫu này. Không thêm ứng viên cho đủ số.')]));
+ panel.hidden=false;
+}
 function render(d){
  const stamp=Date.parse(d?.runAt);
  if(d?.provider!=='lifehacks_community'||d.kind!=='discussion_sample'||d.geography!=='unknown'||d.scope!=='home_storage'||
@@ -66,7 +146,9 @@ function render(d){
     el('p',row.idea),sources,button,crosscheck,dossier);
   return card;
  });
+ if(d.shortlistKind!=='solution_hypotheses'||!validShortlist(d.shortlist,d.sampled))throw Error('Danh sách ứng viên không hợp lệ.');
  if(d.rows.reduce((n,r)=>n+r.count,0)+d.duplicates+exclusionKeys.reduce((n,k)=>n+d.excluded[k],0)!==d.sampled)throw Error('Tổng phân loại không khớp mẫu.');
+ renderShortlist(d.shortlist);
  status.textContent=labels.join(' · ')+' · Bỏ '+d.duplicates+' bản trùng/gần trùng · '+d.excluded.promotion+' dấu hiệu quảng bá · '+d.excluded.promotionReview+' bài quảng bá chưa rõ · '+new Date(stamp).toISOString()+
    '. Phân loại theo tiêu đề, chưa xác minh. Mẫu sắp theo hoạt động, không đo tăng trưởng. Không biết địa lý/người mua; không phải volume hay doanh số.';
  target.replaceChildren(...(cards.length?cards:[el('p','Chưa có câu đủ khớp nhóm vấn đề. Không có dữ liệu để kết luận.')]));
@@ -76,7 +158,7 @@ const messages={rate_limited:'Hãy chờ ít nhất một phút hoặc kiểm tr
  provider_quota:'Nguồn đã giới hạn lượt đọc. Không tự gọi lại.',provider_timeout:'Nguồn hết thời gian chờ.',
  provider_invalid_response:'Phản hồi nguồn không đúng định dạng.'};
 run.addEventListener('click',async()=>{
- if(run.disabled)return;run.disabled=true;target.hidden=true;target.replaceChildren();
+ if(run.disabled)return;run.disabled=true;panel.hidden=true;shortlist.replaceChildren();target.hidden=true;target.replaceChildren();
  status.textContent='Đang đọc tối đa 50 câu hỏi từ hai cộng đồng…';
  const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),22000);
  try{
