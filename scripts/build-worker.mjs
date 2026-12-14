@@ -29,6 +29,7 @@ const mime = {
   'catalog-radar.js': 'text/javascript',
   'community-radar.js': 'text/javascript',
   'demand-crosscheck.js': 'text/javascript',
+  'planner-inbox.js': 'text/javascript',
   'opportunity.html': 'text/html', 'opportunity.css': 'text/css',
   'opportunity-core.js': 'text/javascript', 'opportunity.js': 'text/javascript'
 };

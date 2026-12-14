@@ -86,7 +86,12 @@ function renderShortlist(rows){
     el('p','Niêm yết Mỹ: chưa đọc. Nhu cầu Mỹ: chưa xác minh.','quiet'),tools,retailLabel,attestation,dossier,hint);
   return card;
  });
- shortlist.replaceChildren(...(cards.length?cards:[el('p','Chưa có dạng sản phẩm đủ dấu vết từ mẫu này. Không thêm ứng viên cho đủ số.')]));
+ const batch=el('button','Tra cả danh sách trong Google Ads','primary');batch.type='button';
+ if(rows.length)batch.addEventListener('click',()=>{
+  globalThis.OneLabPlannerInbox.setBatch(rows.map(r=>r.keyword));
+  $('planner-inbox').scrollIntoView({block:'start'});$('planner-batch').focus({preventScroll:true});
+ });
+ shortlist.replaceChildren(...(cards.length?[batch,...cards]:[el('p','Chưa có dạng sản phẩm đủ dấu vết từ mẫu này. Không thêm ứng viên cho đủ số.')]));
  panel.hidden=false;
 }
 function render(d){

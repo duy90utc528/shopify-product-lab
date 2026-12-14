@@ -124,13 +124,22 @@ function enNumber(v,percentage=false){
  if(!/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/.test(stripped))return null;
  return metric(Number(stripped.replace(/,/g,''))/(percentage&&s.endsWith('%')?100:1));
 }
+const plannerVn=['lượt tìm kiếm trung bình hằng tháng','lượt tìm kiếm trung bình hàng tháng','số lượt tìm kiếm trung bình hằng tháng','số lượt tìm kiếm trung bình hàng tháng','số lượt tìm kiếm trung bình mỗi tháng','lượt tìm kiếm trung bình mỗi tháng'];
+function plannerViVolume(v){
+ const s=String(v??'').trim().replace(/[\u00a0\u202f]/g,' ');
+ const one=x=>/^\d+$/.test(x)?x:/^\d{1,3}(?:[. ]\d{3})+$/.test(x)?x.replace(/[. ]/g,''):null;
+ const integer=one(s);if(integer!==null)return integer;
+ const r=/^(\d[\d. ]*?)\s*([KM]?)\s*[-–—]\s*(\d[\d. ]*?)\s*([KM]?)$/i.exec(s);
+ if(!r)return '';
+ const lo=one(r[1]),hi=one(r[3]);return lo!==null&&hi!==null?lo+r[2]+'–'+hi+r[4]:'';
+}
 function imported(text,provider,us=false,platform='',period={}){
  const startDate=reportDate(period.startDate),endDate=reportDate(period.endDate);
  if((period.startDate||period.endDate)&&(!startDate||!endDate||startDate>endDate))fail('Chọn đủ ngày đầu và cuối hợp lệ của báo cáo.');
  if(typeof text!=='string'||text.length>1200000||!['planner_csv','keywordtool_csv','keywordio_csv','gsc_csv'].includes(provider))fail('Tệp nhập không hợp lệ.');
  const parse=typeof module!=='undefined'?require('./core.js').parseCSV:root.Lab.parseCSV;
  const aliases=provider==='planner_csv'?
-  [['keyword','keywords'],['avg. monthly searches','avg monthly searches','average monthly searches','avg. monthly search volume']]:provider==='keywordtool_csv'?
+  [['keyword','keywords','từ khóa','từ khoá'],['avg. monthly searches','avg monthly searches','average monthly searches','avg. monthly search volume',...plannerVn]]:provider==='keywordtool_csv'?
   [['keyword','keywords'],['search volume','volume','monthly search volume']]:
   [['top queries','query','queries'],['clicks'],['impressions']];
  const rowText=text.split(/\r?\n/);
@@ -188,7 +197,9 @@ function imported(text,provider,us=false,platform='',period={}){
   seen.add(unique);
   if(provider==='planner_csv'){
    const index=enNumber(values(row,['competition (indexed value)','competition indexed value']));
-   mapped.push({keyword:label,volume:enNumber(values(row,aliases[1])),volumeRange:values(row,aliases[1]),competitionIndex:index,competition:values(row,['competition']),currency:values(row,['currency'])??''});
+   const rawVolume=values(row,aliases[1]);
+   const cleanVolume=plannerVn.includes(header[find(aliases[1])])?plannerViVolume(rawVolume):rawVolume;
+   mapped.push({keyword:label,volume:enNumber(cleanVolume),volumeRange:cleanVolume,competitionIndex:index,competition:values(row,['competition']),currency:values(row,['currency'])??''});
   }else if(provider==='keywordtool_csv'){
    const cpc=enNumber(values(row,['cpc','cost per click']));
    mapped.push({keyword:label,volume:enNumber(values(row,aliases[1])),volumeRange:values(row,aliases[1]),cpc,competition:values(row,['competition']),currency:values(row,['currency'])??''});

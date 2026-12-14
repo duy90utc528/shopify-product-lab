@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>Product Discovery · OneLab</title>
 <link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./discovery.css">
-<script defer src="./core.js"></script><script defer src="./discovery-engine.js"></script><script defer src="./discovery.js"></script><script defer src="./radar.js"></script><script defer src="./catalog-radar.js"></script><script defer src="./keyword-lab.js"></script><script defer src="./research-trends.js"></script><script defer src="./demand-crosscheck.js"></script><script defer src="./community-radar.js"></script>
+<script defer src="./core.js"></script><script defer src="./discovery-engine.js"></script><script defer src="./discovery.js"></script><script defer src="./radar.js"></script><script defer src="./catalog-radar.js"></script><script defer src="./keyword-lab.js"></script><script defer src="./research-trends.js"></script><script defer src="./demand-crosscheck.js"></script><script defer src="./planner-inbox.js"></script><script defer src="./community-radar.js"></script>
 </head><body>
 <main id="content" class="discovery">
  <header class="disc-head">
@@ -87,6 +87,24 @@
   </form>
   <div id="radar-result" hidden></div>
  </details>
+ <section class="card" aria-labelledby="planner-inbox-title">
+  <details id="planner-inbox"><summary id="planner-inbox-title">Google Ads · tra một lô từ khóa và đọc báo cáo</summary>
+   <p>Tra cả lô trong Keyword Planner. OneLab chỉ đọc báo cáo trên thiết bị, không truy cập tài khoản Google Ads, không tải tệp lên máy chủ.</p>
+   <label for="planner-batch">Từ khóa tiếng Anh (mỗi dòng một cụm, tối đa 60)</label>
+   <textarea id="planner-batch" rows="5" maxlength="6000" placeholder="Mỗi dòng một cụm. Có thể lấy danh sách từ Radar."></textarea>
+   <div class="tools"><button id="planner-batch-copy" type="button" class="primary">Sao chép danh sách từ khóa</button>
+    <a href="https://ads.google.com/home/tools/keyword-planner/" target="_blank" rel="noopener noreferrer">Mở Google Keyword Planner</a></div>
+   <p>Dán một lần vào <strong>Nhận thông tin dự đoán và lượng tìm kiếm</strong>; chọn Hoa Kỳ, chỉ Google, rồi tải báo cáo lịch sử. Nếu được, chọn giao diện hoặc tệp tiếng Anh để giữ tiêu đề cột chuẩn.</p>
+   <div class="tools"><button id="planner-watch" type="button" class="soft">Đón báo cáo từ thư mục riêng</button>
+    <button id="planner-watch-stop" type="button" class="soft" hidden>Dừng đọc thư mục</button></div>
+   <p class="quiet">Chỉ chọn một thư mục dành riêng cho báo cáo Google Ads. Cấp quyền đọc cho lần này, lưu tệp mới vào đó; OneLab tìm tối đa 10 phút. Không chọn cả thư mục Tải xuống chung.</p>
+   <div id="planner-batch-drop"><label for="planner-batch-file">Hoặc thả báo cáo vào đây / chọn tệp</label><input id="planner-batch-file" type="file" accept=".csv,.tsv"></div>
+   <p id="planner-inbox-status" role="status" aria-live="polite"></p>
+   <label class="check"><input id="planner-batch-us" type="checkbox"> Tôi chọn United States và chỉ Google Search khi xuất báo cáo.</label>
+   <div class="disc-fields"><label for="planner-batch-from">Ngày đầu kỳ đo<input id="planner-batch-from" type="date"></label><label for="planner-batch-to">Ngày cuối kỳ đo<input id="planner-batch-to" type="date"></label></div>
+   <div id="planner-batch-result"></div>
+  </details>
+ </section>
  <section class="card disc-start">
   <div><h2>1. Từ khóa gốc</h2><p>Không cần biết trước tên sản phẩm. Bắt đầu bằng cách khách mô tả nhu cầu.</p>
    <label for="seed">Ngách hoặc vấn đề bằng tiếng Anh</label>
