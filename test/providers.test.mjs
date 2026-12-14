@@ -277,11 +277,10 @@ test('provider failures, timeouts, echoes and partial reports never leak secrets
 
 const plannerConfig={
  GOOGLE_ADS_CUSTOMER_ID:'4200001111',GOOGLE_ADS_LOGIN_CUSTOMER_ID:'4200002222',
- GOOGLE_ADS_DEVELOPER_TOKEN:'fake-developer-token-for-tests-only',
  GOOGLE_ADS_CLIENT_ID:'demo-oauth-client-123.apps.googleusercontent.com',
  GOOGLE_ADS_CLIENT_SECRET:'fake-oauth-client-secret-only',GOOGLE_ADS_REFRESH_TOKEN:'fake-refresh-token-only-12345'
 };
-test('native Planner reads only historical Google Search in the US; handles variants, explicit zero and missing months',async t=>{
+test('native Planner without a legacy developer token reads only historical Google Search in the US; handles variants, explicit zero and missing months',async t=>{
  const oauth='test-bearer-token-do-not-export';
  const {request,sent}=setup(t,n=>n===1?answer({token_type:'Bearer',access_token:oauth}):answer({
   results:[{text:'travel water bottle',closeVariants:[keywords],keywordMetrics:{avgMonthlySearches:'40',
@@ -300,7 +299,9 @@ test('native Planner reads only historical Google Search in the US; handles vari
  assert.equal(sent[0].body.get('grant_type'),'refresh_token');
  assert.equal(sent[1].url.href,'https://googleads.googleapis.com/v26/customers/4200001111:generateKeywordHistoricalMetrics');
  assert.deepEqual(sent[1].body,{keywords:[keywords],geoTargetConstants:['geoTargetConstants/2840'],language:'languageConstants/1000',keywordPlanNetwork:'GOOGLE_SEARCH'});
- assert.equal(sent[1].headers['developer-token'],plannerConfig.GOOGLE_ADS_DEVELOPER_TOKEN);
+ assert.ok(!Object.hasOwn(sent[1].headers,'developer-token'));
+ assert.equal(sent[1].headers.authorization,'Bearer '+oauth);
+ assert.equal(sent[1].headers['login-customer-id'],plannerConfig.GOOGLE_ADS_LOGIN_CUSTOMER_ID);
  assert.equal(sent[1].redirect,'error');
  assert.equal((await request(seed('google_planner'))).status,429);
 });

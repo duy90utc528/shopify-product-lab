@@ -8,12 +8,12 @@
 - Google Trends Explore theo từng từ khóa vẫn nhập CSV. [Google Trends API](https://developers.google.com/search/apis/trends) đang early access; không dùng endpoint nội bộ để thay.
 
 ## Bật riêng phần Keyword Planner
-Admin dùng Google Ads app/token có quyền phù hợp và được người dùng cấp OAuth cho chính tài khoản nghiên cứu, theo [hướng dẫn Google chính thức](https://developers.google.com/google-ads/api/docs/oauth/single-user-authentication). OAuth scope `adwords` do Google cung cấp rộng hơn thao tác OneLab sử dụng, vì vậy chỉ cấp cho tài khoản phù hợp. Không gửi token, client secret hoặc mã đăng nhập qua chat hay GitHub. Cấu hình bí mật phía máy chủ:
+Quản trị viên bật Google Ads API trong Google Cloud project chứa OAuth client. Để đọc lịch sử từ khóa của tài khoản production, project cần quyền Basic hoặc Standard cho tính năng nghiên cứu từ khóa; Explorer không dùng được KeywordPlanIdeaService. Xem [cấp quyền và mục đích được phép](https://developers.google.com/google-ads/api/docs/api-policy/access-levels). Developer token đã ngừng từ 09/09/2026; OneLab không lấy hoặc gửi header này. Xem [thay đổi chính thức của Google](https://developers.google.com/google-ads/api/docs/api-policy/developer-token). Sau khi có quyền project, cấp OAuth cho đúng tài khoản Ads theo [hướng dẫn Google](https://developers.google.com/google-ads/api/docs/oauth/single-user-authentication). OAuth scope `adwords` do Google cung cấp rộng hơn thao tác OneLab sử dụng, vì vậy chỉ cấp cho tài khoản phù hợp. Không gửi token, client secret hoặc mã đăng nhập qua chat hay GitHub. Cấu hình bí mật phía máy chủ:
 - `RESEARCH_OWNER_EMAIL` khớp email cổng OneLab.
 - `GOOGLE_ADS_CUSTOMER_ID` 10 chữ số; thêm `GOOGLE_ADS_LOGIN_CUSTOMER_ID` nếu quyền được cấp qua tài khoản quản lý.
-- `GOOGLE_ADS_DEVELOPER_TOKEN`, `GOOGLE_ADS_CLIENT_ID`, `GOOGLE_ADS_CLIENT_SECRET`, `GOOGLE_ADS_REFRESH_TOKEN`.
+- `GOOGLE_ADS_CLIENT_ID`, `GOOGLE_ADS_CLIENT_SECRET`, `GOOGLE_ADS_REFRESH_TOKEN`.
 
-Một lần bấm mới gọi API; hai nguồn dùng giới hạn độc lập, 20 lần/ngày và cách tối thiểu 10 giây, không tự thử lại khi bị từ chối. Cache RSS ở tiến trình tối đa 15 phút, không lưu truy vấn hay token vào D1. Nếu lỗi một nguồn, nguồn còn lại vẫn được hiển thị.
+Cờ cấu hình chỉ xác nhận có đủ thông tin để thử gọi, không xác nhận Google đã duyệt project. Một lần bấm mới gọi API; hai nguồn dùng giới hạn độc lập, 20 lần/ngày và cách tối thiểu 10 giây, không tự thử lại khi bị từ chối. Cache RSS ở tiến trình tối đa 15 phút, không lưu truy vấn hay token vào D1. Nếu lỗi một nguồn, nguồn còn lại vẫn được hiển thị.
 
 ## Kiểm chứng
 13/12/2026: Worker gọi RSS Google thật từ môi trường kiểm tra có SQLite cục bộ, trả HTTP 200 cho `cable storage pouch organizer` và đọc được 10 chủ đề. Không thấy trùng chính xác trong bản tin. Cũng qua Worker, Keyword Planner trả trạng thái chưa có cấu hình; mô phỏng hợp đồng OAuth/Google Ads trong kiểm thử kỹ thuật không phải dữ liệu tìm kiếm thật. Chưa có căn cứ để mua mẫu.

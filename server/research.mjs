@@ -94,7 +94,6 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
   function plannerReady(env){
     return /^[0-9]{10}$/.test(env.GOOGLE_ADS_CUSTOMER_ID??'')&&
       (!env.GOOGLE_ADS_LOGIN_CUSTOMER_ID||/^[0-9]{10}$/.test(env.GOOGLE_ADS_LOGIN_CUSTOMER_ID))&&
-      printable(env.GOOGLE_ADS_DEVELOPER_TOKEN,12,256)&&
       typeof env.GOOGLE_ADS_CLIENT_ID==='string'&&
       /^[a-zA-Z0-9_-]{12,180}\.apps\.googleusercontent\.com$/.test(env.GOOGLE_ADS_CLIENT_ID)&&
       printable(env.GOOGLE_ADS_CLIENT_SECRET,12,256)&&printable(env.GOOGLE_ADS_REFRESH_TOKEN,16,4096);
@@ -660,7 +659,7 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
     }
     const {data:credential}=await payload(auth,'google_planner');
     if(credential?.token_type?.toLowerCase()!=='bearer'||!printable(credential?.access_token,16,8192))fail('provider_auth_failed');
-    const headers={accept:'application/json','content-type':'application/json','developer-token':env.GOOGLE_ADS_DEVELOPER_TOKEN,
+    const headers={accept:'application/json','content-type':'application/json',
       authorization:'Bearer '+credential.access_token};
     if(env.GOOGLE_ADS_LOGIN_CUSTOMER_ID)headers['login-customer-id']=env.GOOGLE_ADS_LOGIN_CUSTOMER_ID;
     const response=await fetch('https://googleads.googleapis.com/v26/customers/'+env.GOOGLE_ADS_CUSTOMER_ID+':generateKeywordHistoricalMetrics',
@@ -946,7 +945,7 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
       if(q.provider==='google_trending'||q.provider==='google_planner'){
         const result=await directGoogle(q,env,now);
         const proof=JSON.stringify(result);
-        const privateKeys=[env.GOOGLE_ADS_DEVELOPER_TOKEN,env.GOOGLE_ADS_CLIENT_ID,env.GOOGLE_ADS_CLIENT_SECRET,env.GOOGLE_ADS_REFRESH_TOKEN,
+        const privateKeys=[env.GOOGLE_ADS_CLIENT_ID,env.GOOGLE_ADS_CLIENT_SECRET,env.GOOGLE_ADS_REFRESH_TOKEN,
           env.GOOGLE_ADS_CUSTOMER_ID,env.GOOGLE_ADS_LOGIN_CUSTOMER_ID];
         if(privateKeys.some(k=>text(k)&&k.length>=6&&proof.includes(k)))fail();
         return json(result);
