@@ -44,9 +44,78 @@ function analyze(text,today=new Date().toISOString().slice(0,10)){
    const change=b[0]>0?[(a[0]/b[1]-1)*100,(a[1]/b[0]-1)*100]:null;
    const peak=Math.max(...recent.map(r=>r.values[i][0]));
    const sum=a[1]*4;
-   return {label,recent:a,prior:b,change,lowBaseline:b[0]<5,spike:sum>0&&peak/sum>=.45};
+   const year=complete.slice(-52).map(r=>(r.values[i][0]+r.values[i][1])/2);
+   const yearMean=year.reduce((t,v)=>t+v,0)/year.length;
+   let peakWindow=null;
+   for(let k=3;k<year.length;k++){
+    const mean=(year[k]+year[k-1]+year[k-2]+year[k-3])/4;
+    if(!peakWindow||mean>peakWindow.mean)peakWindow={mean,weeksAgo:year.length-1-k};
+   }
+   return {label,recent:a,prior:b,change,lowBaseline:b[0]<5,spike:sum>0&&peak/sum>=.45,yearMean,weeks:year.length,peakWindow};
   })
  };
+}
+const momentumLabels={alive:'Còn sống',steady:'Đi ngang',cooling:'Đang nguội',spike:'Spike 1 tuần',
+ low_baseline:'Nền quá thấp',stale:'Dữ liệu cũ'};
+// Verdict for one term: is the last 4 completed weeks still alive versus the prior 4 weeks and the 12-month mean?
+function momentum(result,term){
+ const mid=p=>(p[0]+p[1])/2;
+ const reasons=[];
+ if(!result.us)reasons.push('CSV không ghi United States trong tiêu đề cột; chưa chắc là dữ liệu Mỹ.');
+ const recentMid=mid(term.recent);
+ const vsYear=term.yearMean>0?Math.round((recentMid/term.yearMean-1)*100):null;
+ const vsPrior=term.change?Math.round(mid(term.change)):null;
+ let verdict;
+ if(result.stale){verdict='stale';reasons.push('Tuần mới nhất đã cũ hơn 21 ngày, cần xuất lại CSV.');}
+ else if(term.lowBaseline||term.change===null){verdict='low_baseline';reasons.push('4 tuần nền có chỉ số dưới 5: quá ít dữ liệu để kết luận.');}
+ else if(term.spike){verdict='spike';reasons.push('Một tuần chiếm từ 45% tổng 4 tuần gần nhất: dễ là cú nổ nhất thời.');}
+ else if(term.recent[0]>term.prior[1]*1.1){verdict='alive';reasons.push('4 tuần gần nhất cao hơn 4 tuần trước trên 10%.');}
+ else if(term.recent[1]<term.prior[0]*.85){verdict='cooling';reasons.push('4 tuần gần nhất thấp hơn 4 tuần trước trên 15%.');}
+ else if(term.yearMean>0&&recentMid>=term.yearMean*.9){verdict='alive';reasons.push('Đi ngang nhưng vẫn giữ quanh mức trung bình 12 tháng.');}
+ else if(term.yearMean>0&&recentMid<term.yearMean*.6){verdict='cooling';reasons.push('Đi ngang ở mức dưới 60% trung bình 12 tháng.');}
+ else {verdict='steady';reasons.push('Không có thay đổi rõ giữa hai cửa sổ 4 tuần.');}
+ const pastPeak=!!term.peakWindow&&term.yearMean>0&&term.peakWindow.mean>=term.yearMean*2&&
+  term.peakWindow.weeksAgo>=4&&term.peakWindow.weeksAgo<=26&&recentMid<term.peakWindow.mean*.6;
+ if(pastPeak){
+  reasons.push('Đỉnh mùa cách đây khoảng '+term.peakWindow.weeksAgo+' tuần, hiện còn dưới 60% đỉnh: có thể đã qua mùa.');
+  if(verdict==='alive'||verdict==='steady')verdict='cooling';
+ }
+ return {term:term.label,verdict,label:momentumLabels[verdict],pastPeak,vsPrior,vsYear,reasons,period:result.period,us:result.us};
+}
+const risingValue=raw=>{
+ const v=String(raw).trim();
+ if(/^breakout$/i.test(v)||/^tăng đột biến$/i.test(v))return {breakout:true,pct:null,score:null};
+ const pct=/^\+?\s*([\d.,]+)\s*%$/.exec(v);
+ if(pct){const n=Number(pct[1].replace(/[.,](?=\d{3}(?:\D|$))/g,'').replace(',','.'));return Number.isFinite(n)?{breakout:false,pct:n,score:null}:null;}
+ if(/^(?:100|[1-9]?\d)$/.test(v))return {breakout:false,pct:null,score:Number(v)};
+ if(v==='<1')return {breakout:false,pct:null,score:0};
+ return null;
+};
+const risingQuery=raw=>{
+ const q=String(raw).replace(/^"|"$/g,'').replace(/^\s*\d{1,2}[.)]?\s+(?=\D)/,'').trim().toLowerCase().replace(/\s+/g,' ');
+ return /^[a-z0-9][a-z0-9 '&+./-]{1,79}$/.test(q)&&!/(?:\d[ -]?){8}|@|https?:/.test(q)?q:'';
+};
+// Read Google Trends relatedQueries.csv (TOP / RISING sections) or pasted "query, value" lines.
+function relatedQueries(text){
+ if(typeof text!=='string'||text.length>200000)throw Error('Nội dung Related queries vượt 200 KB.');
+ const top=[],rising=[];let section=null;
+ for(const rawLine of text.replace(/^\uFEFF/,'').split(/\r?\n/)){
+  const line=rawLine.trim();
+  if(!line||/^category:/i.test(line))continue;
+  if(/^(top|hàng đầu)$/i.test(line)){section='top';continue;}
+  if(/^(rising|đang tăng)$/i.test(line)){section='rising';continue;}
+  const m=/^(.*?)(?:\s*,\s*|\t+|\s{2,})("[^"]*"|[^,\t]+)$/.exec(line);
+  if(!m)continue;
+  const query=risingQuery(m[1]),value=risingValue(m[2].replace(/"/g,''));
+  if(!query||!value)continue;
+  const target=section??(value.breakout||value.pct!==null?'rising':'top');
+  if(target==='rising'&&value.score!==null)continue;
+  const list=target==='rising'?rising:top;
+  if(!list.some(x=>x.query===query)&&list.length<25)list.push({query,...value});
+ }
+ if(!top.length&&!rising.length)throw Error('Không đọc được cụm nào. Dùng relatedQueries.csv hoặc dán dòng dạng "cụm từ, +250%".');
+ rising.sort((a,b)=>Number(b.breakout)-Number(a.breakout)||(b.pct??0)-(a.pct??0));
+ return {top,rising};
 }
 const nice=n=>new Intl.NumberFormat('vi-VN',{maximumFractionDigits:1}).format(n);
 const range=(p,suffix='')=>p[0]===p[1]?nice(p[0])+suffix:nice(p[0])+' đến '+nice(p[1])+suffix;
@@ -77,5 +146,5 @@ function browser(){
   const a=document.createElement('a');a.href=url;a.download='trends-evidence.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
  });
 }
-if(typeof module!=='undefined')module.exports={analyze,memo};else { root.OneLabTrends=Object.freeze({analyze,memo}); if(document.getElementById('trend-file'))browser(); }
+if(typeof module!=='undefined')module.exports={analyze,memo,momentum,relatedQueries,momentumLabels};else { root.OneLabTrends=Object.freeze({analyze,memo,momentum,relatedQueries,momentumLabels}); if(document.getElementById('trend-file'))browser(); }
 })(globalThis);

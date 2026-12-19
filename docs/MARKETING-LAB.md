@@ -19,6 +19,14 @@ Mở **Góc bán & trang sản phẩm** trong OneLab hoặc `marketing-lab.html`
 - A1 dẫn bằng **tình huống và cách làm**, xem phiên theo link / lượt xem. A2 dẫn bằng **phép thử và so sánh**, xem phiên thêm giỏ / phiên từ clip. A3 dẫn bằng **câu hỏi và giá**, xem đơn sau hoàn toàn bộ / phiên từ clip. Ba chỉ số khác mẫu số, không đem so trực tiếp để tuyên bố góc thắng. Đánh giá cuối bằng lãi đóng góp / 100 phiên, đơn sau hoàn và chi phí nội dung trong cùng kỳ. Không có phiên thì tỷ lệ chưa xác định, không đặt bằng 0.
 - Cùng kênh, SKU, giá và ưu đãi. Khi thử góc video, giữ nguyên trang đích và thay một yếu tố. Khi thử bố cục trang, cố định nguồn và nội dung đầu vào. Nếu thay cả video lẫn trang, chỉ được kết luận về tổ hợp. Đối chiếu mã A1–A3 với thứ tự góc trong OneLab trước khi lập UTM; thứ tự ưu tiên trên giao diện có thể khác mã. Không gán số đơn từ link chung cho từng clip.
 
+## Chuyển kế hoạch vào SKU
+
+Ở bước **Chọn góc bán**, bấm **Chuyển kế hoạch sang SKU**. Bàn điều hành mở trong tab mới để bạn chọn SKU và xem trước từng mã clip. Có thể tải CSV từ Marketing Lab hoặc chọn **Tải kế hoạch JSON** từ kế hoạch đang chờ trong SKU. Mở lại một trong hai tệp bằng **Nhập kế hoạch CSV / JSON** trong mục **Nội dung**. Tệp JSON giữ toàn bộ kế hoạch và phiên bản hồ sơ nguồn nếu có. OneLab kiểm tra lại clip nào có thể điền hoặc cập nhật trên SKU đích khi mở tệp.
+
+Trong **Nội dung**, nút **Tải lịch .ics** xuất nhắc việc cả ngày cho các clip chưa đăng đã có ngày dự kiến. Tệp ghi mã SKU, mã clip, kênh và góc bán. Nhập tệp vào ứng dụng lịch của anh khi cần xem các ngày đăng bên ngoài OneLab.
+
+Khi xác nhận, OneLab điền câu mở đầu, cảnh quay, yêu cầu bằng chứng, CTA nháp, chỉ số theo dõi và nguồn truy vấn vào các ô còn trống. Clip đã có nội dung, đã bắt đầu quay hoặc đã có số liệu giữ nguyên. Góc đã đặt tên hay đã có clip dùng đến cũng được giữ. Ngày, kênh, trạng thái, liên kết bài đăng và UTM vẫn lấy từ SKU. Có thể mở lại cùng kế hoạch để xem các mã đã điền mà không tạo thêm bản ghi.
+
 ## Định dạng và quyền riêng tư
 
 Đầu vào đơn giản nhất bên dưới chỉ minh họa một giả thuyết, **không chứa số liệu đo**:

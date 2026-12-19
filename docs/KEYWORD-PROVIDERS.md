@@ -12,12 +12,24 @@
 
 | Nguồn | Biến riêng trong Secrets | Kết quả | Trần của OneLab |
 | --- | --- | --- | --- |
+| Keyword Planner · ý tưởng | `GOOGLE_PLANNER_WEB_SESSION` | Tối đa 10 cụm Google Search · US · tiếng Anh, kèm kỳ đo và mã cạnh tranh khi có | 20 lần/ngày, cách nhau 10 giây |
+| Keyword Planner · lịch sử API | Bộ biến Google Ads OAuth và customer ID theo [hướng dẫn cấu hình](GOOGLE-DIRECT-DEMAND.md#bật-riêng-phần-keyword-planner) | Một cụm Google Search · US · tiếng Anh, số trung bình và chuỗi tháng nếu có | 20 lần/ngày, cách nhau 10 giây |
 | Keyword Tool | `KEYWORDTOOL_API_KEY` | Tối đa 30 gợi ý khác nhau; số liệu nếu nguồn có trả | 10 lần/ngày, cách nhau 6 giây |
 | DataForSEO | `DATAFORSEO_LOGIN`, `DATAFORSEO_PASSWORD` (thông tin API, không phải mật khẩu web) | Một cụm hoặc tối đa 30 ý tưởng Google Ads đầu tiên | Hai chức năng dùng chung 10 lần/ngày, cách nhau 6 giây |
 | YouTube | `YOUTUBE_API_KEY` (giới hạn cho YouTube Data API v3) | Tối đa 8 video theo thứ tự liên quan của YouTube | 20 lần/ngày, cách nhau 3 giây |
 | Search Console | `GSC_SITE_URL`, `GSC_ACCESS_TOKEN` | Tối đa 30 truy vấn của đúng website đã xác minh | 30 lần/ngày, cách nhau 3 giây |
 
-Các trần trên tính theo **UTC**, áp dụng chung cho Site, không thay thế hạn mức hay bảng giá của dịch vụ. Bộ đếm tăng ngay trước khi gọi, gồm cả lỗi và hết thời gian chờ. API ngoài có thể đã tiêu credit ngay cả khi trình duyệt chưa nhận kết quả. Worker dừng chờ sau 22 giây, không tự gọi lại và không gọi thêm để lấy số liệu thiếu. Chỉ tra lại khi đã kiểm tra hạn mức. Có thể tắt một nguồn bằng cách bỏ secret tương ứng trong Site.
+Các trần trên tính theo **UTC**, áp dụng chung cho Site, không thay thế hạn mức hay bảng giá của dịch vụ. Khi OneLab chặn lượt tra, giao diện báo số giây cần chờ hoặc thời điểm có thể tra lại theo UTC nếu đã hết lượt trong ngày. Mốc này dựa trên bộ đếm hiện tại, dùng chung giữa các tab. Bộ đếm tăng ngay trước khi gọi, gồm cả lỗi và hết thời gian chờ. API ngoài có thể đã tiêu credit ngay cả khi trình duyệt chưa nhận kết quả. Worker dừng chờ sau 22 giây, không tự gọi lại và không gọi thêm để lấy số liệu thiếu. Chỉ tra lại khi đã kiểm tra hạn mức. Có thể tắt một nguồn bằng cách bỏ secret tương ứng trong Site.
+
+### Keyword Planner trong Keyword Lab
+
+Chọn **ý tưởng** để tìm cụm liên quan hoặc **lịch sử API** để xem số liệu của một cụm. Hai lựa chọn dùng cùng hạn mức tương ứng với các nút trong Discovery. Chọn các dòng cùng cụm từ hai báo cáo để đối chiếu nguồn và kỳ đo. Phiên ý tưởng giữ kỳ Google trả về. Lịch sử API trình bày riêng các tháng có mặt trong phản hồi và chỉ so hai cửa sổ liền nhau khi có sáu tháng hoàn tất gần nhất.
+
+Khi chuyển sang Marketing Lab, từng dòng giữ nguồn, thị trường, kỳ đo nếu có và ngày đọc. Số 0 được giữ riêng. Một cụm Google không báo cáo số liệu vẫn có thể dùng như gợi ý ngôn ngữ.
+
+### Lưu phiên đối chiếu
+
+**Lưu phiên JSON** giữ tối đa 20 báo cáo từ khóa trong phiên, các dòng đã chọn, báo cáo đang xem và bộ lọc. **Mở phiên JSON** kiểm tra tệp ngay trên thiết bị và khôi phục màn hình đối chiếu. Dùng **Xuất từ khóa đã chọn** khi cần tệp đầu vào cho Marketing Lab. Video YouTube được xem trong tab tra cứu. Các số liệu trong phiên đã lưu giữ ngày đọc và kỳ báo cáo gốc.
 
 ### Keyword Tool, khác với Keyword.io
 

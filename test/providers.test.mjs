@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { compileWorker } from '../scripts/build-worker.mjs';
 import { localD1 } from '../scripts/local-d1.mjs';
+import { plannerWebCookie, plannerWebFixture, plannerWebToken } from '../test-support/planner-web.mjs';
 
 const source = Buffer.from(compileWorker()).toString('base64');
 const worker = (await import('data:text/javascript;base64,' + source)).default;
@@ -14,11 +15,18 @@ const demo = {
   KEYWORDTOOL_API_KEY: 'mock-keywordtool-test-only', YOUTUBE_API_KEY: 'mock-youtube-key-test-only',
   GSC_SITE_URL: 'sc-domain:example.com', GSC_ACCESS_TOKEN: 'mock-oauth-test-only-1234'
 };
-const flags = enabled => ({ fastmoss_radar: false, ebay_browse: false, google_planner:false,google_trending:true,discussion_history:true, ...Object.fromEntries(['dataforseo', 'dataforseo_ideas', 'keywordtool', 'youtube', 'gsc']
+const flags = enabled => ({ fastmoss_radar: false, ebay_browse: false, google_planner:false,google_planner_web:false,google_trending:true,discussion_history:true, ...Object.fromEntries(['dataforseo', 'dataforseo_ideas', 'keywordtool', 'youtube', 'gsc']
   .map(key => [key, enabled])) });
 const answer = (data, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { 'Content-Type': 'application/json' }
 });
+function plannerWebAnswer(rows, status = 0, months = [2], chartMonths = [], chartStatus = status) {
+  const rpc = code => ({ '1': { '3': { '1': code } } });
+  const axis = values => ({ '2': values.map(m => ({ '2': { '1': 2026, '2': m } })) });
+  const table = { ...rpc(status), '2': { '1': rows }, ...(months ? { '3': axis(months) } : {}) };
+  const chart = { ...rpc(chartStatus), '2': chartMonths.length ? axis(chartMonths) : {} };
+  return new Response(")]}'\n" + JSON.stringify({ '2': [table, chart].map(x => JSON.stringify(x)) }));
+}
 const seed = (provider, extra = {}) => ({ provider, keyword: keywords, ...extra });
 const paid = (provider = 'dataforseo', extra = {}) => seed(provider, { acknowledgePaid: true, ...extra });
 const kt = (platform = 'google', suggestionKind = 'suggestions') => paid('keywordtool', { platform, suggestionKind });
@@ -65,10 +73,151 @@ function setup(t, upstream, config = {}) {
     assert.equal(response.headers.has('access-control-allow-origin'), false);
     const content = await response.text();
     for (const key of Object.values(demo)) assert.ok(!content.includes(key), 'leaked config');
-    return { status: response.status, body: JSON.parse(content) };
+    return { status: response.status, body: JSON.parse(content),
+      ...(options.retryHeader?{ retryAfter: response.headers.get('retry-after') }: {}),
+      ...(options.plannerWait?{ plannerWait:['limit','after','at'].map(key=>response.headers.get('x-onelab-planner-retry-'+key)) }: {}) };
   }
   return { request, sent, DB, advance: delta => { now += delta; } };
 }
+
+test('web Planner reads one fixed HTTPS batch, replaces both seeds, and returns exact and related rows', async t => {
+  const session = plannerWebFixture();
+  const { request, sent } = setup(t, () => plannerWebAnswer([
+    { '1': keywords, '1000': '50000', '1001': 3 },
+    { '1': 'travel water bottle', '1000': '0', '1001': 1 },
+    { '1': 'foldable travel bottle' },
+    { '1': plannerWebToken, '1000': '70' },
+    { '1': keywords.toUpperCase(), '1000': '80' }
+  ]), { GOOGLE_PLANNER_WEB_SESSION: session });
+  assert.equal((await request()).body.google_planner_web, true);
+  const byOtherOwner = await request(seed('google_planner_web'), { headers: { 'oai-authenticated-user-email': 'other@example.invalid' } });
+  assert.equal(byOtherOwner.status, 503);
+  const { status, body } = await request(seed('google_planner_web'));
+  assert.equal(status, 200);
+  assert.deepEqual(body, { kind: 'google_ads_web_ideas', market: 'US', language: 'en', network: 'GOOGLE_SEARCH',
+    keyword: keywords, period: ['2026-02', '2026-02'], exactInPage: true,
+    rows: [{ keyword: keywords, monthlyVolume: 50000, competitionCode: 3 },
+      { keyword: 'travel water bottle', monthlyVolume: 0, competitionCode: 1 },
+      { keyword: 'foldable travel bottle', monthlyVolume: null, competitionCode: null }] });
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].url.origin + sent[0].url.pathname, 'https://ads.google.com/ga/_/AwKeywordPlanner/_/rpc/BatchService/Batch');
+  assert.equal(sent[0].method, 'POST');
+  assert.equal(sent[0].redirect, 'manual');
+  assert.equal(sent[0].headers.cookie, plannerWebCookie);
+  assert.equal(sent[0].headers['x-framework-xsrf-token'], plannerWebToken);
+  for (const part of JSON.parse(sent[0].body.get('__ar'))['2'].map(x => JSON.parse(x))) {
+    const query = part['2'];
+    assert.deepEqual(query['2'].find(x => x['1'] === 'keyword_seed')['4'], [{ '6': keywords }]);
+    assert.deepEqual(query['4'], { '1': { '1': 2025, '2': 3, '3': 1 }, '2': { '1': 2026, '2': 2, '3': 28 } });
+  }
+  assert.equal((await request(seed('google_planner_web'))).status, 429);
+});
+
+test('web Planner does not send a wrong scope or accept a failed inner RPC', async t => {
+  let response;
+  const { request, sent, advance } = setup(t, () => response, { GOOGLE_PLANNER_WEB_SESSION: plannerWebFixture() });
+  response = plannerWebAnswer([], 7);
+  assert.deepEqual(await request(seed('google_planner_web')), { status: 502, body: { error: 'provider_invalid_response' } });
+  advance(11000);
+  response = new Response('expired session', { status: 403 });
+  assert.deepEqual(await request(seed('google_planner_web')), { status: 502, body: { error: 'provider_auth_failed' } });
+  assert.equal(sent.length, 2);
+  const other = setup(t, null, { GOOGLE_PLANNER_WEB_SESSION: plannerWebFixture('2704') });
+  assert.equal((await other.request(seed('google_planner_web'))).status, 503);
+  assert.equal(other.sent.length, 0);
+});
+
+test('local Planner skips rejected sessions before reserving another lookup', async t => {
+  const health = { status: 'unverified' };
+  const { request, sent, advance, DB } = setup(t, call => {
+    if (call === 1) return plannerWebAnswer([]);
+    return plannerWebAnswer([], 16);
+  }, { GOOGLE_PLANNER_WEB_SESSION: plannerWebFixture(), ONELAB_LOCAL_PLANNER_HEALTH: health });
+  assert.equal((await request(seed('google_planner_web'))).status, 200);
+  assert.equal(health.status, 'accepted');
+  advance(11000);
+  assert.deepEqual(await request(seed('google_planner_web')), { status: 502, body: { error: 'provider_auth_failed' } });
+  assert.equal(health.status, 'rejected');
+  advance(11000);
+  assert.equal((await request(seed('google_planner_web'))).body.error, 'provider_auth_failed');
+  assert.equal((await request(seed('google_planner_web'), { headers: { 'oai-authenticated-user-email': 'other@example.invalid' } })).status, 503);
+  assert.equal(sent.length, 2);
+  const limit = await DB.prepare('SELECT attempts FROM google_planner_web_limits').bind().first();
+  assert.equal(limit.attempts, 2);
+});
+
+test('web Planner reports a Google login redirect without following it or returning its location',async t=>{
+  const {request,sent,advance}=setup(t,call=>new Response(null,{status:302,headers:{
+    location:call===1?'https://accounts.google.com/ServiceLogin?continue=fixture-sensitive-location':
+      'https://accounts.google.com.example.invalid/ServiceLogin'
+  }}),{GOOGLE_PLANNER_WEB_SESSION:plannerWebFixture()});
+  assert.deepEqual(await request(seed('google_planner_web')),{status:502,body:{error:'provider_auth_failed'}});
+  advance(11000);
+  assert.deepEqual(await request(seed('google_planner_web')),{status:502,body:{error:'provider_unavailable'}});
+  assert.equal(sent.length,2);
+  assert.ok(sent.every(item=>item.redirect==='manual'&&item.url.hostname==='ads.google.com'));
+});
+
+test('web Planner reads monthly series only on an aligned axis and distinguishes missing values from zero', async t => {
+  let axis=[1,2];
+  const {request,advance,sent}=setup(t,()=>plannerWebAnswer([
+    {'1':keywords,'1000':'30','1021':['0','missing']},
+    {'1':'travel water bottle','1000':'10','1021':['10']},
+    {'1':'foldable travel bottle','1000':'10','1021':['missing',null]}
+  ],0,[1,2],axis),{GOOGLE_PLANNER_WEB_SESSION:plannerWebFixture()});
+  const first=await request(seed('google_planner_web'));
+  assert.equal(first.status,200);
+  assert.deepEqual(first.body.rows[0].monthly,[{month:'2026-01',volume:0},{month:'2026-02',volume:null}]);
+  assert.ok(first.body.rows.slice(1).every(row=>!Object.hasOwn(row,'monthly')));
+  axis=[1,3];advance(11000);
+  const mismatch=await request(seed('google_planner_web'));
+  assert.equal(mismatch.status,200);
+  assert.ok(mismatch.body.rows.every(row=>!Object.hasOwn(row,'monthly')));
+  assert.equal(mismatch.body.rows[0].monthlyVolume,30);
+  assert.equal(sent.length,2);
+});
+
+test('Planner keeps a successful table after transient chart errors and reports the table errors separately', async t => {
+  const reading = [{ '1': keywords, '1000': 0, '1021': [0, null] }];
+  const health = { status: 'unverified' };
+  let response;
+  const { request, sent, advance } = setup(t, () => response, {
+    GOOGLE_PLANNER_WEB_SESSION: plannerWebFixture(), ONELAB_LOCAL_PLANNER_HEALTH: health,
+  });
+  response = plannerWebAnswer(reading, 0, [1,2], [1,3], 14);
+  const usable = await request(seed('google_planner_web'));
+  assert.equal(usable.status, 200);
+  assert.deepEqual(usable.body.rows[0].monthly, [{ month:'2026-01', volume:0 }, { month:'2026-02', volume:null }]);
+  assert.equal(health.status, 'accepted');
+
+  advance(11000);
+  response = plannerWebAnswer(reading, 0, null, [1,2], 8);
+  const volumeOnly = await request(seed('google_planner_web'));
+  assert.equal(volumeOnly.status, 200);
+  assert.equal(volumeOnly.body.period, null);
+  assert.equal(volumeOnly.body.rows[0].monthlyVolume, 0);
+  assert.equal(Object.hasOwn(volumeOnly.body.rows[0], 'monthly'), false);
+
+  for (const [rpc, status, error] of [
+    [8, 429, 'provider_quota'], [4, 504, 'provider_timeout'], [14, 502, 'provider_unavailable'],
+  ]) {
+    advance(11000);
+    response = plannerWebAnswer(reading, rpc, [1,2], [1,2], 0);
+    assert.deepEqual(await request(seed('google_planner_web')), { status, body:{ error } });
+    assert.equal(health.status, 'accepted');
+  }
+
+  advance(11000);
+  response = new Response('gateway timed out', { status:504 });
+  assert.deepEqual(await request(seed('google_planner_web')), { status:504, body:{ error:'provider_timeout' } });
+  assert.equal(health.status, 'accepted');
+
+  advance(11000);
+  response = plannerWebAnswer(reading, 0, [1,2], [1,2], 16);
+  assert.deepEqual(await request(seed('google_planner_web')), { status:502, body:{ error:'provider_auth_failed' } });
+  assert.equal(health.status, 'rejected');
+  assert.equal(sent.length, 7);
+});
 
 test('capabilities are boolean flags, not a remote health check or an owner identifier', async t => {
   const { request, sent } = setup(t);
@@ -212,6 +361,54 @@ test('YouTube returns ordered text and canonical links only, without statistics,
   assert.equal(DB.prepare('SELECT COUNT(*) AS n FROM workspaces').bind().first().n, 0);
 });
 
+test('YouTube product research scopes the search and links only public counts for returned videos', async t => {
+  const ids = ['ab123456789', 'ZZ123456789'];
+  const items = ids.map(videoId => ({ id: { videoId }, snippet: {
+    title: 'Example demo', channelTitle: 'Example channel', publishedAt: '2026-01-01T01:02:03Z'
+  } }));
+  const { request, sent, advance } = setup(t, call => {
+    if (call % 2 === 1) return answer({ items });
+    if (call === 4) return answer({ error: { code: 403 } }, 403);
+    return answer({ items: [
+      { id: ids[0], statistics: { viewCount: '124', commentCount: '0', likeCount: '15' } },
+      { id: 'XX123456789', statistics: { viewCount: '200' } }
+    ] });
+  });
+  const query = seed('youtube', { videoResearch: true });
+  const { status, body } = await request(query);
+  assert.equal(status, 200);
+  assert.equal(body.videoResearch, true);
+  assert.deepEqual(body.rows.map(({ videoId, views, comments }) => [videoId, views, comments]), [
+    [ids[0], 124, 0], [ids[1], null, null]
+  ]);
+  assert.ok(!Object.hasOwn(body.rows[0], 'likeCount'));
+  assert.equal(sent[0].url.searchParams.get('videoDuration'), 'short');
+  assert.equal(sent[0].url.searchParams.get('publishedAfter'),
+    new Date(Date.parse('2026-03-10T06:59:01Z') - 180 * 86400000).toISOString());
+  assert.equal(sent[1].url.pathname, '/youtube/v3/videos');
+  assert.equal(sent[1].url.searchParams.get('id'), ids.join(','));
+  assert.equal(sent[1].headers['x-goog-api-key'], demo.YOUTUBE_API_KEY);
+  advance(3500);
+  const partial = await request(query);
+  assert.equal(partial.status, 200);
+  assert.ok(partial.body.rows.every(row => row.views === null && row.comments === null));
+});
+
+test('local discovery measures earlier YouTube videos even when search results change', async t => {
+  const prior = 'ab123456789';
+  const {request, sent} = setup(t, call => call === 1 ? answer({items: []}) :
+    answer({items:[{id:prior,statistics:{viewCount:'1320',commentCount:'4'}}]}),
+    {ONELAB_RADAR_VIDEO_IDS:[prior,prior,'invalid']});
+  const query = seed('youtube', {videoResearch:true, discoverRecent:true});
+  const {status,body} = await request(query);
+  assert.equal(status, 200);
+  assert.deepEqual(body.rows, []);
+  assert.deepEqual(body.rechecked, [{id:prior,views:1320,comments:4}]);
+  assert.equal(sent[0].url.searchParams.get('maxResults'), '24');
+  assert.equal(sent[1].url.searchParams.get('id'), prior);
+  assert.equal((await request({...query,previous:[prior]})).status, 400);
+});
+
 test('Search Console binds one verified property and a 28-day, US web, Pacific calendar window across DST', async t => {
   const sample = { responseAggregationType: 'byProperty', rows: [
     { keys: ['travel bottle sling'], clicks: 2, impressions: 9, ctr: 2 / 9, position: 4.5 },
@@ -246,6 +443,58 @@ test('same-day hard cap and cooldown are shared across both paid Google Ads endp
   advance(86400000);
   assert.equal((await request(paid())).status, 200);
   assert.equal(sent.length, 11);
+});
+
+test('web Planner persists valid Google Retry-After across tabs and ignores invalid dates',async t=>{
+  const {request,sent,advance,DB}=setup(t,index=>{
+    if(index>=4)return plannerWebAnswer([]);
+    const hint=index===1?'45':index===2?new Date(Date.now()+60000).toUTCString():'unusable';
+    return new Response(null,{status:index===2?503:429,headers:{'Retry-After':hint}});
+  },{GOOGLE_PLANNER_WEB_SESSION:plannerWebFixture()});
+  const lookup=seed('google_planner_web');
+  const first=await request(lookup,{retryHeader:true,plannerWait:true});
+  assert.deepEqual(first,{status:429,body:{error:'provider_quota'},retryAfter:'45',plannerWait:['upstream','45','2026-03-10T06:59:46.000Z']});
+  advance(11000);
+  assert.deepEqual((await request(undefined,{plannerWait:true})).plannerWait,['upstream','34','2026-03-10T06:59:46.000Z']);
+  assert.equal((await request(lookup)).body.limit,'upstream');
+  assert.equal(sent.length,1);
+  assert.equal(DB.prepare('SELECT attempts FROM google_planner_web_limits').bind().first().attempts,1);
+  advance(34000);
+  const second=await request(lookup,{retryHeader:true,plannerWait:true});
+  assert.deepEqual(second,{status:502,body:{error:'provider_unavailable'},retryAfter:'60',plannerWait:['upstream','60','2026-03-10T07:00:46.000Z']});
+  advance(60000);
+  const invalid=await request(lookup,{retryHeader:true,plannerWait:true});
+  assert.equal(invalid.retryAfter,null);
+  assert.equal(invalid.plannerWait[0],'cooldown');
+  advance(10000);
+  assert.equal((await request(lookup)).status,200);
+  assert.equal(sent.length,4);
+});
+
+test('web Planner reports both daily limits and cooldown across UTC midnight without sending an extra request',async t=>{
+  const {request,sent,advance}=setup(t,()=>plannerWebAnswer([]),{GOOGLE_PLANNER_WEB_SESSION:plannerWebFixture()});
+  const lookup=seed('google_planner_web');
+  advance(Date.parse('2026-03-10T23:56:49Z')-Date.parse('2026-03-10T06:59:01Z'));
+  for(let i=0;i<20;i++){
+    if(i)advance(10000);
+    const accepted=await request(lookup,{plannerWait:true});
+    assert.equal(accepted.status,200);
+    assert.deepEqual(accepted.plannerWait.slice(0,2),[i===19?'daily':'cooldown','10']);
+  }
+  assert.deepEqual((await request(undefined,{plannerWait:true})).plannerWait,['daily','10','2026-03-11T00:00:09.000Z']);
+  assert.deepEqual((await request(undefined,{plannerWait:true,headers:{'oai-authenticated-user-email':'other@example.invalid'}})).plannerWait,[null,null,null]);
+  const daily=await request(lookup,{retryHeader:true});
+  assert.deepEqual(daily,{status:429,retryAfter:'10',body:{error:'rate_limited',limit:'daily',retryAfterSeconds:10,
+    retryAt:'2026-03-11T00:00:09.000Z'}});
+  advance(1000);
+  const cooldown=await request(lookup,{retryHeader:true});
+  assert.deepEqual(cooldown,{status:429,retryAfter:'9',body:{error:'rate_limited',limit:'cooldown',retryAfterSeconds:9,
+    retryAt:'2026-03-11T00:00:09.000Z'}});
+  assert.equal(sent.length,20);
+  advance(9000);
+  assert.deepEqual((await request(undefined,{plannerWait:true})).plannerWait,[null,null,null]);
+  assert.equal((await request(lookup)).status,200);
+  assert.equal(sent.length,21);
 });
 
 test('provider failures, timeouts, echoes and partial reports never leak secrets, retry or report fake zeroes', async t => {

@@ -17,6 +17,10 @@
 
 **Kiểm tra nguồn thật, 13/12/2026:** RSS US của Google Trends trả 10 chủ đề trong lượt đọc. Không mục nào đủ rõ để trở thành ứng viên hàng vật lý. Giữ RSS như tín hiệu phụ; không dùng nó làm nguồn danh mục mặc định và không tính lượt đọc này là nghiệm thu Radar. Bước tiếp theo là kiểm quyền và độ phủ của một API danh mục US trực tiếp, rồi chạy theo ngành hàng thay vì chờ một keyword xuất hiện trong tin nóng.
 
+**Kiểm tra giao diện, 14/12/2026:** Trên Edge kích thước điện thoại, OneLab đọc bản danh mục en-US lúc 04:42 UTC, nhận 6 nhóm sắp xếp nhà cửa, 4 nhóm bộ đồ thủ công và 4 nhóm phụ kiện thú cưng. Cùng một bản đọc phục vụ cả ba ngành. Luồng kiểm thử chọn cụm tiếng Anh, mở bản nháp và lưu hồ sơ theo mã nguồn. [Danh mục Google Merchant](https://www.google.com/basepages/producttype/taxonomy-with-ids.en-US.txt)
+
+Lượt đọc thảo luận lúc 04:39 UTC nhận đủ trang đầu gồm 25 câu từ mỗi cộng đồng Lifehacks và Home Improvement. Mười câu khớp bảy nhóm vấn đề; cả mười được giữ ở mức chưa rõ ý định. Việc nghiệm thu mốc 1 vẫn cần đối chiếu các mặt hàng đang được chào bán hoặc giao dịch đã ghi nhận tại Mỹ. [Stack Exchange API](https://api.stackexchange.com/docs/search)
+
 **Thứ tự triển khai và kiểm tra:**
 
 1. Kiểm tra đường đọc chính thức cho từng nguồn. Ưu tiên RSS và API trực tiếp thay vì mua gói trung gian. Nếu nguồn miễn phí cần khóa, tài khoản kỹ thuật hoặc xét duyệt, ghi rõ yêu cầu; không đánh đồng miễn thuê bao với không cần quyền. Chỉ bật nguồn sau khi kiểm được phép dùng cho trường hợp này.
@@ -36,7 +40,9 @@
 ## 3. Có hàng giao được và còn lãi
 
 - Đối chiếu tối thiểu hai báo giá đến tay khách Mỹ, gồm giá vốn, ship, thuế/phí liên quan, thời gian, MOQ và chính sách lỗi/hoàn. Không hỏi nhà cung cấp hoặc đặt mẫu khi chưa được phép. Kiểm mẫu thực theo checklist đúng biến thể, an toàn, chất lượng, đóng gói và khả năng demo.
+- Trong hồ sơ cơ hội, lưu nguồn thứ hai tại **Báo giá từ nguồn khác**. Các mức giá giao một đơn được so trên cùng cấu hình và ZIP. [Cách nhập và so báo giá](OPPORTUNITY-WORKBENCH.md#chi-phí-theo-phạm-vi-báo-giá-opportunity-cost-v3).
 - Tính lãi đóng góp theo kịch bản cơ sở và kịch bản xấu: giá thực thu trừ giá vốn, vận chuyển, phí giao dịch, dự phòng hoàn và sai lệch. Phân biệt dự kiến với lãi đã đối soát; tính trước giới hạn chi phí đưa về một đơn.
+- Trong **Lợi nhuận & quảng cáo → Mô phỏng giá và chi phí**, thử giá bán, giá vốn đến tay, dự phòng hoàn và CAC. Hai cột dùng cùng một CAC giả định. Các ngưỡng giá và chi phí đã tính mức muốn giữ cùng đệm rủi ro đang lưu trên SKU. Giá trị mô phỏng chỉ dùng trong màn hình này.
 - **Đạt khi:** mẫu đạt, chính sách phục vụ được, số liệu có nguồn và vẫn còn lãi đóng góp có dư địa trong kịch bản xấu. Không đạt thì dừng hoặc quay lại mốc 2.
 
 ## 4. Bán một sản phẩm, bắt đầu organic
@@ -48,7 +54,14 @@
 ## 5. Đo lợi nhuận thật rồi mới xem xét ads
 
 - Đối soát đơn Shopify, tiền thu/hoàn, phí, giá vốn và tình trạng giao. Fulfilled chưa đồng nghĩa đã giao. Theo dõi đơn organic theo clip, ngày; nếu kênh chưa xác định, để unknown.
-- Ngưỡng nội bộ ban đầu: ít nhất 10 đơn organic còn lại sau hoàn toàn bộ, từ ít nhất ba ngày và hai nội dung, trong đó ít nhất ba đơn đã giao; không có vấn đề chưa xử lý và lãi dương sau phí, hoàn và khoản đệm. Đây là cửa để cân nhắc, không phải chứng minh tăng ngân sách sẽ thắng. Nếu mở ads, người bán duyệt hạn mức, CPA tối đa, quy tắc dừng lỗ.
+- Mở **Đo lường → Đối soát theo kỳ** hoặc **Lợi nhuận & quảng cáo → Kết quả đã ghi theo kỳ**. Chọn cùng kỳ tạo đơn, kiểm tra ngày thiếu dữ liệu, lệch số đơn hoặc chi tiết vượt tổng. Từ mỗi ngày được đánh dấu, mở **Đo lường** hoặc **Sổ vận hành** đã lọc theo ngày, kể cả phía còn trống. **Quay lại kỳ đối soát** mở lại đúng khoảng ngày đã chọn. Báo cáo marketing giữ riêng doanh thu, hoàn, biến phí, nội dung, quảng cáo và lãi đóng góp. Sổ đơn hiển thị tiền thu và hoàn từ sổ vận hành. Các khoản thu có thể gồm thuế và ship. Số đơn khớp giữa hai sổ chưa xác nhận phí thực thu hay số tiền về tài khoản.
+- Bấm **Tải CSV đối soát** để lưu tất cả ngày có dữ liệu ở ít nhất một nguồn trong kỳ. Mỗi dòng có SKU, khoảng ngày, số đơn, chênh lệch và các khoản USD của từng nguồn. Ô trống biểu thị nguồn hoặc chênh lệch chưa xác định. Số 0 biểu thị giá trị đã ghi. Cột issues cho biết ngày thiếu một nguồn, lệch số đơn hoặc có chi tiết vượt dòng tổng.
+- Ngưỡng nội bộ ban đầu gồm ít nhất 10 đơn organic còn lại sau hoàn toàn bộ và đơn gắn với clip đã đăng từ ít nhất ba ngày và hai nội dung. Cùng SKU cần ít nhất ba đơn đã giao còn tiền thu trong sổ vận hành. Cần xử lý hết đơn trễ và yêu cầu trả, đồng thời giữ lãi dương sau phí, hoàn và khoản đệm. Nếu thử ads, người bán duyệt hạn mức, CPA tối đa và quy tắc dừng lỗ.
+- Trong **Lợi nhuận & quảng cáo → Điều kiện thử nhỏ**, ngày và clip chỉ được ghi nhận khi còn đơn sau hoàn, có phiên từ đúng kênh và clip đã đăng vào thời điểm báo cáo. Nếu dòng tổng ghi nhiều đơn hoàn toàn bộ hơn chi tiết, OneLab cũng xét khả năng phần hoàn chưa phân bổ thuộc về các clip đang kiểm tra. Đối chiếu các dòng theo ngày và kênh để khôi phục số đếm chính xác. Sổ vận hành chỉ tính đơn đã giao còn tiền thu vào ngưỡng giao hàng.
+- Trong **Quyết định quảng cáo**, chọn giữ organic, thử nhỏ hoặc dừng. Khi chọn thử nhỏ, ghi ngày kết thúc, tổng ngân sách, CAC tối đa và ngưỡng dừng lỗ bằng USD. Link UTM paid chỉ hiện khi quyết định còn hiệu lực, SKU vẫn đủ điều kiện, báo giá và trang bán vẫn khớp, và CAC đã ghi nằm trong trần hiện tại. Chi phí thực tế và thao tác dừng chiến dịch được quản lý tại nền tảng quảng cáo.
+- Mục **Theo dõi kỳ thử** cộng dữ liệu paid đã nhập của SKU từ ngày bắt đầu đến hôm nay hoặc ngày kết thúc, tùy ngày nào đến trước. Các kênh dùng chung hạn mức và mỗi ngày/kênh lấy dòng tổng nếu có. Sửa kế hoạch trong kỳ, cùng SKU, giá, báo giá và trang bán sẽ giữ ngày bắt đầu. Link UTM paid tạm khóa nếu chi hoặc lỗ chạm ngưỡng, CAC vượt mức tối đa hoặc chi tiết paid vượt dòng tổng. Chưa có khách mới thì CAC để trống. Kiểm tra ngày mới nhất có báo cáo trước khi dùng số lũy kế.
+- **Lịch sử kỳ thử** giữ tối đa 12 kỳ đã đóng. Khi dừng, chuyển sang organic hoặc lưu một kế hoạch thay thế sau khi hết hạn hay đổi phạm vi, OneLab giữ giới hạn, lý do đóng và số liệu paid đã nhập đến ngày đóng. Nếu nhập thêm báo cáo sau đó, số liệu tổng paid có thể đổi còn bản chụp của kỳ cũ giữ nguyên để đối chiếu quyết định đã ghi.
+- Mở **Bàn điều hành → Việc theo SKU → Quảng cáo** khi có cảnh báo để rà các kỳ chạm giới hạn, cần đối soát, hết hạn hoặc mất điều kiện. Bấm **Mở Quyết định quảng cáo** để xem kế hoạch của đúng SKU. Danh sách **Cần xử lý** ưu tiên đơn trễ và yêu cầu trả, sau đó là kỳ thử đã chạm giới hạn.
 - **Đạt khi:** người bán đối chiếu được chỉ số và ra quyết định giữ organic, thử ads với giới hạn nhỏ, hoặc dừng sản phẩm. OneLab không tự bật quảng cáo.
 
 ## Kiến trúc và nhịp triển khai

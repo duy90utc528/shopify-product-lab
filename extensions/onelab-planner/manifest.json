@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Kết nối Keyword Planner với OneLab",
+  "version": "1.1.0",
+  "permissions": ["webRequest", "storage"],
+  "host_permissions": ["https://ads.google.com/*"],
+  "background": {"service_worker": "capture.js"},
+  "content_scripts": [
+    {"matches": ["http://127.0.0.1/*"], "js": ["bridge.js"]},
+    {"matches": ["https://ads.google.com/*"], "js": ["planner.js"]}
+  ]
+}

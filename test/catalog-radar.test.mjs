@@ -5,6 +5,8 @@ import { localD1 } from '../scripts/local-d1.mjs';
 const origin='https://private.example';
 const source='https://www.google.com/basepages/producttype/taxonomy-with-ids.en-US.txt';
 const stem='Home & Garden > Household Supplies > Storage & Organization > ';
+const craft='Arts & Entertainment > Hobbies & Creative Arts > Arts & Crafts > Art & Craft Kits > ';
+const pets='Animals & Pet Supplies > Pet Supplies > ';
 const head='# Google_Product_Taxonomy_Version: 2021-09-21\n';
 const fixture=head+'8058 - '+stem+'Household Drawer Organizer Inserts\n5631 - '+stem+'Household Storage Containers\n99 - ignored\n';
 const plain=body=>new Response(body,{headers:{'content-type':'text/plain; charset=UTF-8'}});
@@ -55,6 +57,39 @@ test('HTML, schema mismatch, and oversized bytes cannot look like catalog result
   assert.deepEqual(await x.call(),{status:502,data:{error:'provider_invalid_response'}});
   x.advance(4000);
  }
+});
+test('Approved industries share one taxonomy read and never mix category rows',async t=>{
+ const body=fixture+'7096 - '+craft+'Needlecraft Kits\n6382 - '+craft+'Fabric Repair Kits\n6251 - '+pets+'Pet Carriers & Crates\n';
+ const x=setup(t,()=>plain(body));
+ assert.equal((await x.call('catalog',{scope:['craft_kits']})).status,400);
+ assert.equal((await x.call('category-listings',{scope:'craft_kits'})).status,400);
+ assert.equal((await x.call('community-issues',{scope:'pet_accessories'})).status,400);
+ assert.equal(x.calls.length,0);
+ const home=await x.call();
+ assert.equal(home.data.expectedCount,6);
+ assert.equal((await x.call('catalog',{scope:'craft_kits'})).status,429);
+ x.advance(4000);
+ const work=await x.call('catalog',{scope:'craft_kits'});
+ assert.equal(work.status,200);
+ assert.equal(work.data.scope,'craft_kits');
+ assert.equal(work.data.expectedCount,4);
+ assert.deepEqual(work.data.rows.map(r=>r.id),['7096','6382']);
+ x.advance(4000);
+ const pet=await x.call('catalog',{scope:'pet_accessories'});
+ assert.equal(pet.status,200);
+ assert.equal(pet.data.scope,'pet_accessories');
+ assert.deepEqual(pet.data.rows.map(r=>r.id),['6251']);
+ assert.equal(pet.data.runAt,home.data.runAt);
+ assert.equal(x.calls.length,1);
+});
+test('A changed path in one industry does not pollute another industry',async t=>{
+ const x=setup(t,()=>plain(fixture+'7096 - Only a mismatched path\n6251 - '+pets+'Pet Carriers & Crates\n'));
+ assert.equal((await x.call()).status,200);
+ x.advance(4000);
+ assert.deepEqual(await x.call('catalog',{scope:'craft_kits'}),{status:502,data:{error:'provider_invalid_response'}});
+ x.advance(4000);
+ assert.equal((await x.call('catalog',{scope:'pet_accessories'})).status,200);
+ assert.equal(x.calls.length,1);
 });
 test('eBay category scan requires account authorization; never sends a keyword or paid provider fallback',async t=>{
  const hits=setup(t,url=>{

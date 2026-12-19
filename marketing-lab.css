@@ -95,3 +95,8 @@
 #steps span{white-space:nowrap;flex:none}
 #sections label small{display:block;font-weight:450;line-height:1.4;margin:5px 0 8px}
 .sourceRow .searchAction{margin-top:10px;border-top:1px solid #c5ded0;padding-top:8px;color:#294b40}
+#opportunity-context:not([hidden]){display:block;border-color:#c5ded0;background:#f3f8f4;overflow-wrap:anywhere}
+#opportunity-context .head{gap:.5rem 1rem}
+#opportunity-context h2{font-size:1rem;margin:0}
+#opportunity-context p{margin:.5rem 0 0}
+#opportunity-context details{margin-top:.65rem}

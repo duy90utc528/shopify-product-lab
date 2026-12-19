@@ -41,6 +41,28 @@ test('CLI demo uses no secrets and produces known sample amounts, not sales clai
   assert.doesNotMatch(invalid.stderr, /SENSITIVE_VALUE/);
 });
 
+test('Opt-in Shopify UTM keeps only a matching single organic visit and drops raw journey data', async () => {
+  const visit = { utmParameters: { source:'tiktok', medium:'organic_social', campaign:'us_test_3_o1', content:'a1h1v1' },
+    landingPage:'private-landing-marker' };
+  const journey = { ready:true, momentsCount:{ count:1,precision:'EXACT' }, firstVisit:visit, lastVisit:visit };
+  const data = await snapshot({ ...config, includeOrganicUtm:true, fetcher:async (_url, options)=>{
+    const {query}=JSON.parse(options.body);
+    assert.match(query,/customerJourneySummary/);
+    assert.doesNotMatch(query,/landingPage|referrerUrl|email|phone/);
+    return page([
+      order(100,{customerJourneySummary:journey}),
+      order(101,{customerJourneySummary:{...journey,momentsCount:{count:2,precision:'EXACT'}}}),
+      order(102,{customerJourneySummary:{...journey,lastVisit:null}}),
+      order(103)
+    ]);
+  } });
+  assert.deepEqual(data.orders.map(row=>row.organicUtm),[
+    {channel:'tiktok',clip:'a1h1v1',campaign:'us_test_3_o1'},undefined,undefined,undefined
+  ]);
+  assert.ok(data.orders.every(row=>row.source==='unknown'));
+  assert.doesNotMatch(JSON.stringify(data),/private-landing-marker|customerJourneySummary/);
+});
+
 test('Read-only GraphQL, next cursor, UTC day window, money and statuses', async () => {
   const cursors = [];
   const result = await snapshot({ ...config, days: 5, fetcher: async (url, options) => {
@@ -75,10 +97,15 @@ test('No raw order IDs, optional PII, API credentials or domains in output; keye
   const data = await snapshot({ ...config, fetcher });
   const again = await snapshot({ ...config, fetcher, env: { ...env, SHOPIFY_ADMIN_TOKEN: 'Z'.repeat(22) } });
   const other = await snapshot({ ...config, fetcher, env: { ...env, SHOPIFY_REF_KEY: 'cd'.repeat(32) } });
+  const anotherShop = await snapshot({ ...config, fetcher, env: { ...env, SHOPIFY_SHOP: 'other.myshopify.com' } });
   assert.equal(data.orders[0].financialStatus, 'UNKNOWN');
   assert.match(data.orders[0].ref, /^S-[a-f0-9]{16}$/);
   assert.equal(again.orders[0].ref, data.orders[0].ref);
   assert.notEqual(other.orders[0].ref, data.orders[0].ref);
+  assert.match(data.sourceId,/^SH-[a-f0-9]{24}$/);
+  assert.equal(again.sourceId,data.sourceId);
+  assert.notEqual(other.sourceId,data.sourceId);
+  assert.notEqual(anotherShop.sourceId,data.sourceId);
   for (const marker of [...Object.values(env), 'gid://', 'do-not-export']) {
     assert.ok(!JSON.stringify(data).includes(marker));
   }

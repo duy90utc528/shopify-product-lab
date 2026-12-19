@@ -1,0 +1,85 @@
+# OneLab — Agent / Meta Muse Operating Manual
+
+OneLab is a **zero-dependency** US Shopify organic product research workbench (`Node >= 22.13.0`, built-in `node:sqlite`, no `npm install` needed).
+
+## 1. Quick Verify (Linux VM / macOS / Windows)
+
+```bash
+node -v                         # Requires >= 22.13.0
+node scripts/onelab-cli.mjs doctor
+```
+
+Optional environment variables:
+- `YOUTUBE_API_KEY`: enables 30-day US YouTube Shorts demo evidence (+20 score weight).
+- `ONELAB_LOCAL_DATA_DIR`: custom directory for `workspace.sqlite` and `planner-capture.txt` (defaults to `~/.onelab`).
+- `GOOGLE_ADS_CUSTOMER_ID`, `GOOGLE_ADS_CLIENT_ID`, `GOOGLE_ADS_CLIENT_SECRET`, `GOOGLE_ADS_REFRESH_TOKEN`: optional official Google Ads API credentials for Keyword Planner US (+30 score weight).
+
+Free Keyword Planner US setup (no paid API):
+1. Open Google Ads Keyword Planner (US / English / Google Search) in Chromium, run one keyword in *Discover new keywords*, and copy the `Batch` request as cURL (or use the unpacked extension `extensions/onelab-planner/`).
+2. Install it into OneLab's local directory:
+   ```bash
+   npm run install-planner -- "/path/to/copied-curl.txt" --replace
+   ```
+3. Never print or commit `planner-capture.txt`, cookies, or API keys.
+
+## 2. Connect OneLab as an MCP `stdio` Server (Recommended for Muse)
+
+```json
+{
+  "mcpServers": {
+    "onelab": {
+      "command": "node",
+      "args": ["scripts/onelab-mcp.mjs"],
+      "cwd": "/path/to/onelab",
+      "env": {
+        "YOUTUBE_API_KEY": "${YOUTUBE_API_KEY}",
+        "ONELAB_LOCAL_DATA_DIR": "/path/to/onelab-data"
+      }
+    }
+  }
+}
+```
+
+Available MCP tools (with read/write annotations):
+- `check_health` *(read)* — inspect Node, SQLite, API keys, and Keyword Planner session health.
+- `run_daily_autopilot` *(write)* — collect Stack Exchange pains + YouTube Shorts US + Google Taxonomy + Google Trending RSS + Keyword Planner US, score 0–100, generate deterministic evaluation & marketing insights, and persist to SQLite.
+- `get_today_products` *(read)* — fetch ranked product cards, score breakdown, evidence links, Trends URLs, and saved agent insights.
+- `lookup_keyword_planner` *(write)* — query Keyword Planner US for one keyword and optionally attach to a product card (respects 10s spacing & 20/day limit).
+- `analyze_trends_csv` *(write)* — attach Google Trends 12-month weekly CSV and/or Related Queries (Rising) + test retail price to a card and recalculate 4-week momentum + 0–100 score.
+- `generate_organic_brief` *(read)* — build Shopify SEO draft + blog outline + 4 video clips × 3 channels (Facebook Reels, TikTok, YouTube Shorts) + UTM CSV + Markdown.
+- `save_agent_insight` *(write)* — write Muse Spark's deep marketing insights, custom hooks, scripts, objections, and next actions directly back onto the product card in SQLite.
+- `list_opportunities` *(read)* / `create_opportunity` *(write)* — promote winning products into OneLab's Opportunity workbench.
+
+## 3. Direct Shell CLI (Alternative to MCP)
+
+```bash
+node scripts/onelab-cli.mjs doctor
+node scripts/onelab-cli.mjs run --planner 5 --limit 10
+node scripts/onelab-cli.mjs today
+node scripts/onelab-cli.mjs attach-trends --candidate "reusable pet hair roller" --csv multiTimeline.csv --property shopping --price 29
+node scripts/onelab-cli.mjs save-insight --candidate "reusable pet hair roller" --file muse-insight.json
+node scripts/onelab-cli.mjs brief --candidate "reusable pet hair roller" --format markdown
+node scripts/onelab-cli.mjs promote --candidate "reusable pet hair roller" --price 29
+```
+
+## 4. Browser UI (Optional visual dashboard)
+
+```bash
+npm run local
+```
+Opens loopback server at `http://127.0.0.1:4174` (prints a one-time session launch link on startup; never expose `4174` publicly). Visit `/discovery.html` to see the **Tìm sản phẩm hôm nay** board, including every insight saved by Muse via `save_agent_insight`.
+
+## 5. Daily Autonomous Operating SOP for Muse
+
+1. Call `check_health`. Report clearly if `YOUTUBE_API_KEY` or Keyword Planner session is missing/rejected.
+2. Call `run_daily_autopilot` (`limit: 10`, `maxPlannerLookups: 5`).
+3. Review the top 3–5 ranked cards from `get_today_products`.
+4. For the strongest 2–3 cards, open their `trendsUrls.shopping12m` and `trendsUrls.shopping90dRising` links in Chromium (when accessible without CAPTCHA), download the weekly CSV, and call `analyze_trends_csv` to lock in the 4-week momentum verdict (`alive` / `steady` / `cooling` / `spike`).
+5. Synthesize deep marketing insights (emotional triggers, objection handlers, 3-second visual hooks, and 3-channel short-form scripts) and persist them to each top card with `save_agent_insight`.
+6. Call `generate_organic_brief` for the top winner(s) and `create_opportunity` when ready for supplier quoting & sample testing.
+
+## 6. Hard Rules
+
+- **Zero fabrication:** Never invent sales counts, reviews, or monthly search volume. Missing sources score `0` and lower confidence.
+- **Respect rate limits & platform terms:** Never bypass CAPTCHAs, login walls, or Google Planner cooldowns.
+- **No secret leakage:** Never write tokens, cookies, emails, or phone numbers into `save_agent_insight`, Opportunities, or logs.

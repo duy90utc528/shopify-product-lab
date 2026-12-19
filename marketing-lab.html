@@ -7,6 +7,9 @@
 <title>Góc bán & trang đích · OneLab</title>
 <link rel="stylesheet" href="./styles.css">
 <link rel="stylesheet" href="./marketing-lab.css">
+<script defer src="./core.js"></script>
+<script defer src="./opportunity-core.js"></script>
+<script defer src="./discovery-session.js"></script>
 <script defer src="./marketing-lab.js"></script>
 </head>
 <body>
@@ -18,6 +21,8 @@
  <span class="tag amber">Chỉ lưu trong tab</span></div>
  <nav id="steps" aria-label="Các bước"></nav>
  <div id="alert" role="status" aria-live="polite" hidden></div>
+ <a id="opportunity-reopen" href="./opportunity.html" hidden>Mở hồ sơ hiện tại</a>
+ <section class="card" id="opportunity-context" aria-label="Nguồn hồ sơ cơ hội" hidden></section>
  <section id="step0">
   <div class="mlGrid">
    <section class="card inputCard">
@@ -63,7 +68,8 @@
   <section class="card"><h2>Giữ phép thử có thể so sánh</h2>
    <p>Dùng cùng SKU, mức giá, thị trường, kênh và khoảng đo. Mỗi góc quay hai câu mở × hai lần, đặt UTM riêng. Tệp mã đo bên dưới khớp với 12 mã clip OneLab nếu bạn đặt góc theo số A1–A3, không theo thứ tự ưu tiên hiển thị.</p>
    <p>Đối chiếu thêm lãi đóng góp trên 100 phiên, đơn sau hoàn và chi phí nội dung. Nếu chung một link bio hoặc không phân nguồn được, ghi <b>unknown</b>. Chưa đủ dữ liệu thì không chọn góc thắng.</p>
-   <button id="experiment" class="soft">Tải kế hoạch 12 clip</button>
+   <div class="tools"><button id="send-experiment" class="primary" type="button">Chuyển kế hoạch sang SKU</button>
+    <button id="experiment" class="soft" type="button">Tải kế hoạch 12 clip</button></div>
   </section>
  </section>
  <section id="step3" hidden>

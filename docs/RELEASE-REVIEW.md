@@ -16,5 +16,6 @@ V2 là không gian riêng để làm việc trên một SKU. Không đưa đơn 
 ## Tiêu chí ghi nhận
 
 - Ghi riêng kiểm thử cục bộ, kiểm thử trên bản hosted và kiểm thử Shopify thật.
+- Chạy `python scripts/qa-local-workspace.py --chromium <đường-dẫn-Chromium>` để thử mở phiên, tải SQLite, khởi động lại, phục hồi bản sửa SKU và lưu lại báo cáo Planner. Kiểm tra khôi phục hồ sơ cơ hội khi bản gốc còn nguyên và khi một tab khác đã lưu bản mới hơn.
 - Kèm ngày, loại dữ liệu (mẫu/giả lập/thật), bước thất bại và cách khôi phục.
 - Không bỏ qua kiểm tra chỉ vì giao diện hiển thị “đã lưu” hoặc một báo cáo cho thấy có doanh số.

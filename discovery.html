@@ -1,34 +1,216 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>Product Discovery · OneLab</title>
 <link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./discovery.css">
-<script defer src="./core.js"></script><script defer src="./discovery-engine.js"></script><script defer src="./discovery.js"></script><script defer src="./radar.js"></script><script defer src="./catalog-radar.js"></script><script defer src="./keyword-lab.js"></script><script defer src="./research-trends.js"></script><script defer src="./demand-crosscheck.js"></script><script defer src="./planner-inbox.js"></script><script defer src="./community-radar.js"></script>
+<script defer src="./workspace-instance.js"></script><script defer src="./core.js"></script><script defer src="./opportunity-core.js"></script><script defer src="./discovery-session.js"></script><script defer src="./discovery-engine.js"></script><script defer src="./discovery.js"></script><script defer src="./radar.js"></script><script defer src="./catalog-radar.js"></script><script defer src="./planner-response.js"></script><script defer src="./keyword-lab.js"></script><script defer src="./research-trends.js"></script><script defer src="./demand-crosscheck.js"></script><script defer src="./planner-inbox.js"></script><script defer src="./community-radar.js"></script>
+<script defer src="./discovery-pilot.js"></script>
+<script defer src="./supplier-request.js"></script>
+<script defer src="./tiktok-shop-watch.js"></script>
+<script defer src="./product-radar.js"></script>
+<script defer src="./autopilot-core.js"></script>
+<script defer src="./autopilot-ui.js"></script>
 </head><body>
 <main id="content" class="discovery">
  <header class="disc-head">
-  <nav aria-label="Điều hướng"><a href="./">OneLab</a><a href="./opportunity.html">Hồ sơ cơ hội</a><a href="./keyword-lab.html">Keyword Lab</a><a href="./marketing-lab.html">Marketing Lab</a></nav>
+  <nav aria-label="Điều hướng"><a href="./">OneLab</a><a href="./opportunity.html">Hồ sơ cơ hội</a><a href="./keyword-lab.html">Keyword Lab</a><a href="./marketing-lab.html">Marketing Lab</a><a href="./organic-brief.html">Organic Brief</a></nav>
   <p class="eyebrow">DISCOVERY / THỊ TRƯỜNG MỸ</p>
   <h1>Tìm từ ngách đến sản phẩm</h1>
-  <p>Nhập một vấn đề hoặc ngách. OneLab tìm cụm truy vấn liên quan, gom thành ứng viên sản phẩm và cho biết cần kiểm chứng gì tiếp.</p>
+  <p>Tìm ứng viên để thử bán bằng TikTok, Reels hoặc Shorts. Bắt đầu từ vấn đề khách gặp, kiểm tra nhu cầu tìm kiếm, rồi ghi phản hồi trên social và cảnh demo có thể quay bằng mẫu thật.</p>
  </header>
+ <section class="card" id="disc-shared-social" aria-labelledby="disc-shared-social-title" hidden>
+  <h2 id="disc-shared-social-title" tabindex="-1">Bài social vừa gửi</h2>
+  <p id="disc-shared-social-status" role="status"></p>
+  <div id="disc-shared-social-actions" hidden>
+   <p><a id="disc-shared-social-link" target="_blank" rel="noopener noreferrer"></a></p>
+   <div id="disc-shared-social-library" hidden>
+    <label for="disc-shared-social-workspace">Phiên đã lưu</label>
+    <div class="tools">
+     <select id="disc-shared-social-workspace"></select>
+     <button type="button" class="primary" id="disc-shared-social-open" disabled>Mở phiên và ghi nhận</button>
+    </div>
+   </div>
+   <p id="disc-shared-social-target" class="quiet"></p>
+   <ul id="disc-shared-social-other-records" class="disc-records" hidden></ul>
+   <button class="soft" id="disc-shared-social-attach" type="button" disabled>Ghi vào ứng viên đang mở</button>
+   <form id="disc-shared-social-form">
+    <label for="disc-shared-social-topic">Tên dạng sản phẩm mới bằng tiếng Anh</label>
+    <div class="tools">
+     <input id="disc-shared-social-topic" type="text" maxlength="80" required>
+     <button class="primary" id="disc-shared-social-new" type="submit">Tạo ứng viên và ghi nhận</button>
+    </div>
+   </form>
+  </div>
+  <button class="soft" id="disc-shared-social-dismiss" type="button">Bỏ link gửi đến</button>
+ </section>
+ <section class="card" id="disc-historical" aria-labelledby="disc-historical-title" hidden>
+  <div class="row head"><h2 id="disc-historical-title" tabindex="-1">Phiên Discovery tại ngày đối chiếu</h2>
+   <a class="soft btn" id="disc-historical-current" target="_blank" rel="noopener noreferrer" hidden>Mở phiên theo ngày hiện tại</a></div>
+  <p id="disc-historical-status" role="status"></p>
+  <div id="disc-historical-recovery" hidden>
+   <label for="disc-historical-backup">Khôi phục từ bản sao thư viện Discovery</label>
+   <input type="file" id="disc-historical-backup" accept=".json,application/json">
+  </div>
+  <div id="disc-historical-content"></div>
+  <details id="disc-historical-manual" hidden>
+   <summary>Ghi nhận kiểm chứng tại ngày đối chiếu</summary>
+   <ul class="disc-records" id="disc-historical-manual-records"></ul>
+  </details>
+  <div class="tools"><button type="button" class="primary" id="disc-historical-draft" hidden>Mở hồ sơ nháp từ ngày này</button></div>
+  <p class="quiet" id="disc-historical-draft-status" role="status"></p>
+ </section>
+ <section class="card autopilot-today" id="autopilot-today" aria-labelledby="autopilot-title" hidden>
+  <div class="row">
+   <div>
+    <p class="eyebrow">AUTOPILOT MỸ · ORGANIC SHOPIFY · SẴN SÀNG CHO MUSE</p>
+    <h2 id="autopilot-title">Tìm sản phẩm hôm nay</h2>
+    <p class="quiet">Tự động gom nỗi đau Stack Exchange, YouTube Shorts US, Google Taxonomy, đối chiếu Keyword Planner Mỹ, chấm điểm ưu tiên 0–100 kèm đánh giá &amp; marketing insight. Thiếu nguồn chấm 0 và hạ độ tin cậy.</p>
+   </div>
+   <div class="tools">
+    <button id="autopilot-run" type="button" class="primary">Tìm sản phẩm hôm nay</button>
+   </div>
+  </div>
+  <div class="tools ap-controls">
+   <label class="check"><input id="autopilot-scope-home" type="checkbox" checked>Sắp xếp nhà cửa</label>
+   <label class="check"><input id="autopilot-scope-pet" type="checkbox" checked>Dọn lông &amp; thú cưng</label>
+   <label class="check"><input id="autopilot-scope-craft" type="checkbox" checked>Bộ đồ thủ công</label>
+   <label>Keyword Planner
+    <select id="autopilot-planner-cap">
+     <option value="5" selected>Tự tra tối đa 5 cụm</option>
+     <option value="3">Tự tra tối đa 3 cụm</option>
+     <option value="0">Bỏ qua Planner (chạy nhanh)</option>
+    </select>
+   </label>
+   <label>Lịch sử lượt chạy
+    <select id="autopilot-history" disabled><option value="">Chưa có lượt quét</option></select>
+   </label>
+  </div>
+  <p id="autopilot-status" class="ap-status" role="status"></p>
+  <div id="autopilot-sources" class="ap-sources"></div>
+  <div class="tools ap-filters">
+   <label>Lọc kết luận
+    <select id="autopilot-filter">
+     <option value="">Tất cả sản phẩm</option>
+     <option value="test_now">Nên test ngay</option>
+     <option value="need_demand">Thiếu dữ liệu nhu cầu Mỹ</option>
+     <option value="check_more">Kiểm tra thêm</option>
+     <option value="skip">Bỏ qua</option>
+    </select>
+   </label>
+   <label>Tìm sản phẩm <input id="autopilot-search" type="search" maxlength="80" placeholder="vd: pet hair, lid, drawer…"></label>
+  </div>
+  <div id="autopilot-cards" class="ap-cards"></div>
+ </section>
+ <section class="card product-radar" id="product-radar" aria-labelledby="product-radar-title" hidden>
+  <div class="row">
+   <div><h2 id="product-radar-title">Radar sản phẩm</h2>
+    <p class="quiet">Sắp xếp nhà cửa, dọn lông thú và bộ đồ thủ công · tách riêng dữ liệu thị trường, tệp sở hữu, thủ công và mốc cũ</p></div>
+   <div class="tools">
+    <button id="product-radar-scan" type="button" class="primary">Tìm sản phẩm</button>
+    <button id="product-radar-cancel" type="button" class="soft" hidden>Dừng lượt quét</button>
+   </div>
+  </div>
+  <div class="tools">
+   <label class="check"><input id="product-radar-daily" type="checkbox">Tự quét mỗi ngày lúc 06:00 UTC cho nguồn được phép khi OneLab đang mở</label>
+   <button id="product-radar-browser" type="button" class="soft" hidden>Mở TikTok để xác minh</button>
+   <button id="product-radar-chrome-run" type="button" class="soft" hidden>Quét bằng Chrome 1 chạm</button>
+   <button id="product-radar-chrome-perms" type="button" class="soft" hidden>Cấp quyền tiện ích Chrome</button>
+  </div>
+  <p id="product-radar-status" role="status"></p>
+  <p id="product-radar-budget" class="quiet"></p>
+  <div id="product-radar-sources" class="radar-sources-grid"></div>
+  <details id="product-radar-chrome" hidden>
+   <summary>Đọc danh sách TikTok đang mở trong Chrome</summary>
+   <p id="product-radar-chrome-guide">Cài tiện ích <strong>Lưu bài vào OneLab</strong> phiên bản 1.4. Mở trang bên dưới trong cùng cửa sổ với Discovery ở cổng 4174 rồi bấm biểu tượng tiện ích để lưu tối đa 24 thẻ đã tải (không cần chép cURL).</p>
+   <div class="tools">
+    <a href="https://shop.tiktok.com/us/k/pet-hair-remover" target="_blank" rel="noopener noreferrer">Dọn lông thú</a>
+    <a href="https://shop.tiktok.com/us/k/home-organization-and-storage" target="_blank" rel="noopener noreferrer">Sắp xếp nhà cửa</a>
+    <a href="https://shop.tiktok.com/us/k/craft-kits" target="_blank" rel="noopener noreferrer">Bộ đồ thủ công</a>
+    <a href="https://www.tiktok.com/search/video?q=pet%20hair%20removal%20tools" target="_blank" rel="noopener noreferrer">Video TikTok</a>
+   </div>
+  </details>
+  <details id="product-radar-import">
+   <summary>Nhập báo cáo local được phép (CSV / TSV)</summary>
+   <p class="quiet">Dữ liệu tài khoản sở hữu hoặc catalog đối tác được tách riêng phạm vi, không gộp vào độ phủ thị trường và không suy ra số bán ngày từ hai kỳ tuần chồng nhau.</p>
+   <div class="tools">
+    <label>Loại tệp <select id="product-radar-import-kind">
+     <option value="affiliate_analytics">Affiliate Analytics (tài khoản sở hữu)</option>
+     <option value="video_analytics">Video Analytics (tài khoản sở hữu)</option>
+     <option value="partner_catalog">Catalog đối tác (chỉ hàng và giá)</option>
+    </select></label>
+    <label>Chọn tệp CSV/TSV <input id="product-radar-import-file" type="file" accept=".csv,.tsv"></label>
+    <button id="product-radar-import-go" type="button" class="soft">Nhập báo cáo</button>
+   </div>
+   <p id="product-radar-import-status" class="quiet" role="status"></p>
+   <ul id="product-radar-import-history" class="disc-records"></ul>
+  </details>
+  <details id="product-radar-watchlist-box" hidden>
+   <summary id="product-radar-watchlist-summary">Danh sách ID cố định đang đo lại</summary>
+   <p class="quiet">Nhóm ID đã đóng băng để đo lặp qua các ngày. ID mất khỏi trang ngành vẫn giữ nguyên lịch sử và lý do kiểm lại.</p>
+   <ul id="product-radar-watchlist" class="disc-records"></ul>
+  </details>
+  <div id="product-radar-board" hidden>
+   <div class="tools">
+    <label>So trong <select id="product-radar-period"><option value="1">1 ngày</option>
+     <option value="7" selected>7 ngày</option><option value="14">14 ngày</option><option value="30">30 ngày</option></select></label>
+    <label>Nguồn <select id="product-radar-source"><option value="">Tất cả</option><option value="shop">TikTok Shop</option>
+     <option value="tiktok">TikTok Video</option><option value="youtube">YouTube</option><option value="local_report">Báo cáo local</option></select></label>
+    <label>Phạm vi <select id="product-radar-scope"><option value="">Tất cả phạm vi</option><option value="market">Thị trường (US)</option>
+     <option value="owned_account">Tài khoản sở hữu</option><option value="partner">Catalog đối tác</option><option value="manual_local">Thủ công (Watch)</option><option value="stale">Chỉ mốc cũ</option></select></label>
+    <label>Lọc <select id="product-radar-filter"><option value="">Tất cả sản phẩm</option><option value="growing">Có thay đổi bộ đếm</option>
+     <option value="multi">Từ hai creator</option><option value="unmeasured">Chưa đo được</option></select></label>
+    <label>Tìm trong kết quả <input id="product-radar-find" type="search" maxlength="80"></label>
+   </div>
+   <p id="product-radar-count" class="quiet"></p>
+   <div id="product-radar-rows"></div>
+   <button type="button" id="product-radar-more" class="soft" hidden>Xem thêm sản phẩm</button>
+  </div>
+  <details id="product-radar-runs-box">
+   <summary>Nhật ký lượt quét và từng trang</summary>
+   <div id="product-radar-runs"></div>
+  </details>
+  <details class="product-radar-method"><summary>Cách đọc kết quả, độ chính xác và giới hạn P0</summary>
+   <p>Radar tách riêng ba câu hỏi: (1) có listing thật hay chỉ cùng chủ đề, (2) có thay đổi bộ đếm cùng ID/phạm vi/đơn vị qua các ngày khác nhau (cửa sổ 18–30 giờ) hay chưa đủ dữ liệu, và (3) video có liên kết sản phẩm trực tiếp hay chưa rõ nguồn quảng cáo/organic.</p>
+   <p>Số thiếu giữ trạng thái trống, không đổi thành 0. Số rút gọn như 2.1K hoặc 500+ được giữ nguyên văn. Nhãn tăng nhanh tạm ẩn trong P0. Lịch chạy 06:00 UTC chỉ bật cho nguồn được phép và giữ tối đa 30 ngày cho YouTube, 90 ngày cho các nguồn khác.</p>
+  </details>
+ </section>
+ <section class="card disc-radar" id="product-video-radar" aria-labelledby="product-video-title">
+  <h2 id="product-video-title">Quét video để chọn sản phẩm thử organic</h2>
+  <p>So video ngắn đăng trong 180 ngày qua, xem cách các kênh demo sản phẩm và chuyển cụm phù hợp sang Keyword Planner.</p>
+  <form id="product-video-form">
+   <label for="product-video-terms">Dạng sản phẩm bằng tiếng Anh · tối đa ba dòng</label>
+   <textarea id="product-video-terms" rows="3" maxlength="250" required placeholder="desk organizer"></textarea>
+   <div class="tools"><button class="primary" id="product-video-run" type="submit" disabled>Quét video YouTube</button></div>
+  </form>
+  <p class="quiet" id="product-video-status" role="status">Đang kiểm tra kết nối YouTube…</p>
+  <div id="product-video-results" class="disc-fields"></div>
+ </section>
  <section class="card disc-radar" aria-labelledby="catalog-title">
-  <header><p class="eyebrow">BƯỚC ĐẦU · KHÔNG CẦN KEYWORD</p><h2 id="catalog-title">Quét nhóm sản phẩm: sắp xếp nhà cửa</h2>
-  <p>Bắt đầu với nhóm vật dụng nhỏ, rồi đối chiếu mặt hàng đang chào bán tại Mỹ. Danh mục không phải bằng chứng đang bán chạy.</p></header>
-  <div class="tools"><button id="catalog-go" class="primary" type="button">Tìm nhóm sản phẩm</button>
-   <a href="https://www.ebay.com/b/Home-Organization-Supplies/43502/bn_2311028" target="_blank" rel="noopener noreferrer">Mở danh mục eBay Mỹ</a></div>
+  <header><p class="eyebrow">BƯỚC ĐẦU · KHÔNG CẦN KEYWORD</p><h2 id="catalog-title">Tìm nhóm sản phẩm</h2>
+  <p>Chọn ngành để lấy nhóm và cụm tiếng Anh dùng tra tiếp tại Mỹ.</p></header>
+  <div class="tools catalog-tools"><label for="catalog-scope">Ngành hàng<select id="catalog-scope">
+   <option value="home_storage">Sắp xếp nhà cửa</option><option value="craft_kits">Bộ đồ thủ công</option><option value="pet_accessories">Phụ kiện thú cưng</option>
+  </select></label><button id="catalog-go" class="primary" type="button">Tìm nhóm sản phẩm</button></div>
   <p id="catalog-status" role="status" aria-live="polite">Không cần mua gói hoặc kết nối Shopify để quét danh mục Google.</p>
   <div id="catalog-results" class="disc-fields" hidden></div>
-  <details><summary>Đối chiếu tin đang bán trên eBay</summary>
+  <details id="catalog-ebay"><summary>Đối chiếu đồ sắp xếp nhà cửa trên eBay</summary>
    <p id="category-status" role="status" aria-live="polite">Đang kiểm tra quyền eBay Browse…</p>
-   <button id="category-go" class="soft" type="button" disabled>Đọc tin mới đăng · eBay Mỹ</button>
+   <div class="tools"><button id="category-go" class="soft" type="button" disabled>Đọc tin mới đăng · eBay Mỹ</button>
+    <a href="https://www.ebay.com/b/Home-Organization-Supplies/43502/bn_2311028" target="_blank" rel="noopener noreferrer">Mở danh mục eBay Mỹ</a></div>
    <div id="category-results" hidden></div>
   </details>
  </section>
  <section class="card disc-radar" aria-labelledby="community-title">
   <header><p class="eyebrow">MỘT CÁCH TÌM HÀNG KHÁC</p><h2 id="community-title">Tìm vấn đề khách gặp</h2>
-  <p>Đọc một mẫu câu hỏi công khai về việc sắp xếp nhà cửa. Lấy vấn đề làm đầu vào tìm hàng, không lấy tên hay tài khoản người đăng.</p></header>
+  <p>Chọn chủ đề để đọc câu hỏi công khai và dùng vấn đề làm đầu vào tìm hàng.</p></header>
+  <label>Chủ đề Radar
+   <select id="community-scope">
+    <option value="home_storage">Sắp xếp nhà cửa</option>
+    <option value="pet_hair_cleanup">Dọn lông thú trong nhà</option>
+   </select>
+  </label>
   <div class="tools"><button id="community-go" class="primary" type="button">Chạy Radar · không cần từ khóa</button>
    <a href="https://lifehacks.stackexchange.com/" target="_blank" rel="noopener noreferrer">Nguồn: Lifehacks</a>
-   <a href="https://diy.stackexchange.com/" target="_blank" rel="noopener noreferrer">Home Improvement · Stack Exchange Network</a></div>
+   <a href="https://diy.stackexchange.com/" target="_blank" rel="noopener noreferrer">Home Improvement</a>
+   <a href="https://pets.stackexchange.com/" target="_blank" rel="noopener noreferrer">Pets Stack Exchange</a></div>
   <p id="community-status" role="status" aria-live="polite">Không cần tài khoản hay API key. Nguồn không xác nhận vị trí Mỹ, ý định mua hoặc đơn hàng.</p>
   <section id="shortlist-panel" aria-labelledby="shortlist-title" hidden>
    <h3 id="shortlist-title">Ứng viên để kiểm chứng tại Mỹ</h3>
@@ -42,12 +224,52 @@
    <label for="demand-term">Từ khóa cần đối chiếu (Mỹ)</label>
    <input id="demand-term" type="text" maxlength="80" autocomplete="off" placeholder="Ví dụ: small bathroom towel organizer">
    <p id="demand-context" class="quiet"></p>
-   <div class="tools"><button class="primary" id="demand-direct" type="button">Đọc trực tiếp từ Google Mỹ</button></div>
+   <div class="tools"><button class="primary" id="demand-direct" type="button">Đọc trực tiếp từ Google Mỹ</button>
+    <button class="soft" id="demand-planner-web" type="button" aria-describedby="demand-planner-wait">Tra ý tưởng từ Keyword Planner</button>
+    <a href="./keyword-lab.html#source=google_planner_web" id="demand-planner-status-link" target="_blank" rel="noopener noreferrer">Cấu hình Keyword Planner</a></div>
    <p>Đọc bảng Trending Now công khai và, nếu đã cấp quyền cho OneLab, số liệu lịch sử từ Google Ads. Hai nguồn không thay thế biểu đồ Trends theo từ khóa.</p>
    <div id="demand-direct-result" role="status" aria-live="polite"></div>
+   <p id="demand-planner-wait" class="quiet" role="timer" hidden></p>
+   <p id="demand-planner-error" class="quiet" role="status" hidden></p>
+   <div id="demand-planner-web-result" role="status" aria-live="polite"></div>
+   <div id="demand-planner-ideas" hidden>
+    <fieldset><legend>Chọn một cụm để nghiên cứu</legend><div id="demand-planner-rows"></div></fieldset>
+    <div class="tools"><button type="button" class="primary" id="demand-planner-use">Sàng lọc các gợi ý này</button>
+     <button type="button" class="primary" id="demand-planner-save-topic" hidden disabled>Lưu đúng cụm vào phiên này</button>
+     <button type="button" class="primary" id="demand-planner-save-variant" hidden disabled>Lưu đúng cụm cho biến thể</button>
+     <button type="button" class="soft" id="demand-planner-draft" disabled>Mở hồ sơ nháp trong tab mới</button></div>
+    <p id="demand-planner-draft-status" role="status"></p>
+   </div>
+   <section id="demand-gt" class="disc-gt" aria-labelledby="demand-gt-title">
+    <h3 id="demand-gt-title">Google Trends US · đà 4 tuần</h3>
+    <p>Liếc ba tab với cụm đang tra, tải CSV <strong>Interest over time</strong> 12 tháng theo tuần rồi thả vào đây. Tab <strong>Google Shopping · 90 ngày</strong> có mục <strong>Related queries → Rising</strong> để bắt biến thể mới.</p>
+    <div class="tools">
+     <a id="demand-gt-web" target="_blank" rel="noopener noreferrer">Web Search · 12 tháng</a>
+     <a id="demand-gt-shopping" target="_blank" rel="noopener noreferrer">Google Shopping · 12 tháng</a>
+     <a id="demand-gt-rising" target="_blank" rel="noopener noreferrer">Google Shopping · 90 ngày (Rising)</a>
+     <a id="demand-gt-youtube" target="_blank" rel="noopener noreferrer">YouTube Search · 12 tháng</a>
+    </div>
+    <label for="demand-gt-property">Loại tìm kiếm của CSV</label>
+    <select id="demand-gt-property"><option value="shopping">Google Shopping</option><option value="web">Web Search</option><option value="youtube">YouTube Search</option></select>
+    <label for="demand-gt-file">CSV theo tuần · 12 tháng</label><input id="demand-gt-file" type="file" accept=".csv,text/csv">
+    <div id="demand-gt-result" role="status" aria-live="polite"></div>
+    <details id="demand-gt-rising-box"><summary>Rising queries (relatedQueries.csv hoặc dán)</summary>
+     <input id="demand-gt-rising-file" type="file" accept=".csv,text/csv" aria-label="Tệp relatedQueries.csv">
+     <textarea id="demand-gt-rising-text" rows="3" maxlength="20000" placeholder="dog hair remover for car, Breakout"></textarea>
+     <button id="demand-gt-rising-read" type="button" class="soft">Đọc Rising</button>
+     <p id="demand-gt-rising-status" class="quiet" role="status"></p>
+    </details>
+    <div class="tools"><button id="demand-brief-open" type="button" class="primary">Lập Organic Brief (SEO + Reels / TikTok / Shorts)</button></div>
+    <p id="demand-brief-status" class="quiet" role="status"></p>
+   </section>
    <section aria-labelledby="discussion-history-title">
     <h3 id="discussion-history-title">Lịch sử vấn đề trên diễn đàn</h3>
     <p>Đối chiếu hai kỳ 90 ngày đã qua, tính theo ngày đăng. Không cần tài khoản. Đây không phải số lượt tìm, dữ liệu riêng của Mỹ hay số đơn.</p>
+    <label for="discussion-history-scope">Cộng đồng đối chiếu</label>
+    <select id="discussion-history-scope">
+     <option value="home_storage">Lifehacks và Home Improvement</option>
+     <option value="pet_hair_cleanup">Pets và Lifehacks</option>
+    </select>
     <label for="discussion-history-term">Cụm mô tả vấn đề (nên dùng 2–4 từ tiếng Anh)</label>
     <input id="discussion-history-term" type="text" maxlength="48" autocomplete="off" placeholder="Ví dụ: towel rack">
     <button id="discussion-history-go" class="soft" type="button">Đọc hai kỳ từ diễn đàn</button>
@@ -72,6 +294,22 @@
    <div id="demand-result" role="status" aria-live="polite"></div>
   </details>
  </section>
+ <section class="card disc-radar" id="tiktok-shop-watch" aria-labelledby="tiktok-shop-watch-title">
+  <h2 id="tiktok-shop-watch-title">Theo dõi sản phẩm TikTok Shop Mỹ</h2>
+  <p>Mở listing để đọc giá và bộ đếm đã bán, rồi lưu mốc. Quay lại cùng listing để xem bộ đếm thay đổi bao nhiêu giữa hai lần đọc.</p>
+  <form id="tiktok-shop-watch-form">
+   <div class="disc-fields">
+    <label>Link sản phẩm TikTok Shop Mỹ <input name="listing" type="url" maxlength="500" required></label>
+    <label>Tên sản phẩm <input name="title" maxlength="120" required></label>
+    <label>Giá hiển thị (USD) <input name="price" type="number" min="0.01" max="100000" step="0.01"></label>
+    <label>Bộ đếm đã bán <input name="sold" maxlength="20" placeholder="435 hoặc 1.2K+" required></label>
+   </div>
+   <div class="tools"><button type="submit" class="primary">Lưu mốc quan sát</button>
+    <button type="button" class="soft" id="tiktok-shop-watch-import-radar" hidden>Nhập mốc thủ công vào Radar</button></div>
+  </form>
+  <p class="quiet" id="tiktok-shop-watch-status" role="status"></p>
+  <div id="tiktok-shop-watch-results" class="disc-fields"></div>
+ </section>
  <details class="card disc-radar" aria-labelledby="radar-title">
   <summary id="radar-title">FastMoss · nguồn bổ sung tùy chọn</summary>
   <header><p class="eyebrow">MARKET RADAR</p><h2>Đối chiếu bảng FastMoss</h2>
@@ -85,6 +323,30 @@
    <label class="check"><input type="checkbox" id="radar-consent"> Tôi đồng ý dùng hạn mức FastMoss cho đúng một lượt đọc bảng đã chọn.</label>
    <div class="tools"><button class="soft" type="submit" id="radar-go" disabled>Lấy bảng FastMoss</button><a href="https://developers.fastmoss.com/api/overview" target="_blank" rel="noopener noreferrer">Tài liệu và hạn mức nguồn</a></div>
   </form>
+  <details id="radar-social" hidden>
+   <summary>Tìm video và creator TikTok Shop</summary>
+   <form id="radar-social-form">
+    <label for="radar-social-feed">Dữ liệu cần đọc</label>
+    <select id="radar-social-feed"><option value="videos">Video theo từ khóa US</option><option value="products">Listing theo từ khóa US</option><option value="product_videos">Video theo mã sản phẩm</option><option value="creators">Creator theo mã sản phẩm</option></select>
+    <label id="radar-social-input-label" for="radar-social-input">Từ khóa</label><input id="radar-social-input" maxlength="80" required>
+    <label class="check"><input type="checkbox" id="radar-social-confirm" required> <span id="radar-social-cost"></span></label>
+    <button class="soft" id="radar-social-go" type="submit">Gọi FastMoss</button>
+   </form>
+   <p id="radar-social-status" class="quiet" role="status"></p>
+   <section id="radar-listing-session" aria-labelledby="radar-listing-title" hidden>
+    <h4 id="radar-listing-title"></h4>
+    <p id="radar-listing-summary" class="quiet"></p>
+    <div class="tools">
+     <button type="button" class="soft" id="radar-listing-videos" hidden>Xem lại video đã tra</button>
+     <button type="button" class="soft" id="radar-listing-creators" hidden>Xem lại creator đã tra</button>
+    </div>
+   </section>
+   <p id="radar-social-scope" class="quiet" hidden></p>
+   <ul id="radar-social-results" class="disc-records"></ul>
+   <button type="button" class="soft" id="radar-social-record" hidden>Ghi nhận sau khi xem trên TikTok</button>
+   <button type="button" class="soft" id="radar-quota">Kiểm tra hạn mức FastMoss</button>
+   <p id="radar-quota-status" class="quiet" role="status"></p>
+  </details>
   <div id="radar-result" hidden></div>
  </details>
  <section class="card" aria-labelledby="planner-inbox-title">
@@ -103,13 +365,77 @@
    <label class="check"><input id="planner-batch-us" type="checkbox"> Tôi chọn United States và chỉ Google Search khi xuất báo cáo.</label>
    <div class="disc-fields"><label for="planner-batch-from">Ngày đầu kỳ đo<input id="planner-batch-from" type="date"></label><label for="planner-batch-to">Ngày cuối kỳ đo<input id="planner-batch-to" type="date"></label></div>
    <div id="planner-batch-result"></div>
+   <div id="planner-batch-variants-review" hidden>
+    <p>Đối chiếu CSV với các biến thể trong phiên này.</p>
+    <ul id="planner-batch-variants-rows"></ul>
+   </div>
+   <div class="tools" id="planner-batch-handoff" hidden><a href="#seed">Chọn chủ đề Discovery</a><button id="planner-batch-discover" type="button" class="soft">Đưa cụm khớp vào shortlist</button>
+    <button id="planner-batch-variant" type="button" class="soft" hidden disabled>Gắn đúng cụm CSV cho biến thể</button>
+    <button id="planner-batch-variants" type="button" class="primary" hidden disabled>Gắn các dòng CSV khớp</button></div>
   </details>
  </section>
  <section class="card disc-start">
   <div><h2>1. Từ khóa gốc</h2><p>Không cần biết trước tên sản phẩm. Bắt đầu bằng cách khách mô tả nhu cầu.</p>
    <label for="seed">Ngách hoặc vấn đề bằng tiếng Anh</label>
    <input id="seed" maxlength="80" autocomplete="off" placeholder="Ví dụ: pet hair on sofa">
-   <div class="tools"><button class="primary" id="plan" type="button">Chuẩn bị lượt tra cứu</button><button class="soft" id="example" type="button">Thử hồ sơ craft US</button></div>
+   <div class="tools"><button class="primary" id="plan" type="button">Chuẩn bị lượt tra cứu</button><button class="soft" id="disc-social-lead" type="button">Tạo ứng viên từ link social</button><button class="soft" id="example" type="button">Thử hồ sơ craft US</button><button class="soft" id="restore" type="button">Mở hồ sơ JSON</button></div>
+   <input id="restore-file" type="file" accept=".json,application/json" hidden>
+   <details id="disc-planner-library" class="disc-planner-library">
+    <summary>Dùng báo cáo Keyword Planner đã lưu</summary>
+    <div id="disc-planner-library-picker" hidden>
+     <label for="disc-planner-library-report">Báo cáo trong thư viện</label>
+     <select id="disc-planner-library-report"></select>
+    </div>
+    <div class="tools">
+     <button type="button" class="primary" id="disc-planner-library-apply" hidden disabled>Sàng lọc từ báo cáo đã lưu</button>
+     <button type="button" class="soft" id="disc-planner-library-variant" hidden disabled>Gắn báo cáo cho biến thể</button>
+     <button type="button" class="text" id="disc-planner-library-refresh">Làm mới danh sách</button>
+    </div>
+    <p id="disc-planner-library-status" class="quiet" role="status"></p>
+   </details>
+   <label class="check"><input id="disc-tab-keep" type="checkbox" checked> Giữ phiên trong tab này</label>
+   <div id="disc-tab-history-picker" hidden>
+    <label for="disc-tab-history">Ngách đã lưu trong tab</label>
+    <select id="disc-tab-history"></select>
+   </div>
+   <div class="tools">
+    <button type="button" class="soft" id="disc-tab-open" hidden>Mở bản lưu trong tab</button>
+    <button type="button" class="text" id="disc-tab-clear" hidden>Bỏ bản lưu trong tab</button>
+   </div>
+   <p class="quiet" id="disc-tab-status" role="status" hidden></p>
+   <details id="disc-workspace-library" class="disc-planner-library">
+    <summary>Thư viện phiên Discovery</summary>
+    <label for="disc-workspace-query">Tìm theo ngách hoặc nguồn</label>
+    <div class="tools"><input type="search" id="disc-workspace-query" maxlength="100" autocomplete="off">
+     <button type="button" class="text" id="disc-workspace-clear-query" hidden>Xóa bộ lọc</button></div>
+    <label class="check"><input type="checkbox" id="disc-workspace-evidence-only"> Chỉ phiên có ghi nhận kiểm chứng</label>
+    <p class="quiet" id="disc-workspace-count" role="status" hidden></p>
+    <div id="disc-workspace-picker" hidden>
+     <label for="disc-workspace-choice">Phiên nghiên cứu đã lưu</label>
+     <select id="disc-workspace-choice"></select>
+     <p class="quiet" id="disc-workspace-meta"></p>
+     <div class="tools">
+      <button type="button" class="primary" id="disc-workspace-open">Mở phiên</button>
+      <button type="button" class="soft" id="disc-workspace-export-one">Tải bản sao phiên này</button>
+      <button type="button" class="soft" id="disc-workspace-usage">Xem hồ sơ liên kết</button>
+      <button type="button" class="text" id="disc-workspace-delete">Xóa khỏi thư viện</button>
+     </div>
+     <section id="disc-workspace-usage-results" aria-label="Hồ sơ cơ hội liên kết" tabindex="-1" hidden></section>
+     <div id="disc-workspace-compare-picker" hidden>
+      <label for="disc-workspace-compare-choice">Phiên cùng ngách để đối chiếu</label>
+      <select id="disc-workspace-compare-choice"></select>
+      <button type="button" class="soft" id="disc-workspace-compare">So hai phiên</button>
+     </div>
+     <section id="disc-workspace-diff" tabindex="-1" aria-labelledby="disc-workspace-diff-title" hidden></section>
+    </div>
+    <div class="tools">
+     <button type="button" class="text" id="disc-workspace-refresh">Làm mới thư viện</button>
+     <button type="button" class="soft" id="disc-workspace-export" disabled>Tải thư viện JSON</button>
+     <button type="button" class="soft" id="disc-workspace-import">Nhập thư viện JSON</button>
+    </div>
+    <input id="disc-workspace-file" type="file" accept=".json,application/json" hidden>
+    <p class="quiet" id="disc-workspace-status" role="status"></p>
+   </details>
   </div>
   <div>
    <h3>Nguồn nào trả lời câu hỏi nào?</h3>
@@ -117,38 +443,208 @@
    <p class="hint">Nguồn phải được kết nối trước khi sử dụng. Tệp mẫu chỉ minh họa cách gom ứng viên; không chứa volume, giao dịch hay đơn giả.</p>
   </div>
  </section>
+ <details class="card" id="disc-pilot-measurement">
+  <summary>Đo thời gian pilot tìm sản phẩm</summary>
+  <p>Bấm giờ từ lúc nhận đầu vào đến khi mở lại được hồ sơ có link, đúng biến thể và bước kiểm chứng tiếp theo. Đo cả hai cách với cùng tình huống.</p>
+  <form id="disc-pilot-form">
+   <div class="disc-fields">
+    <label>Tình huống<select name="scenario">
+     <option value="niche">Ngách chưa có keyword</option><option value="keyword">Có sẵn một keyword</option>
+     <option value="clip">Clip dễ nhầm biến thể</option><option value="followup">Ngách bổ sung sau khi sửa</option>
+    </select></label>
+    <label>Cách làm<select name="method"><option value="before">Cách cũ</option><option value="after">OneLab nâng cấp</option></select></label>
+    <label>Đầu vào chung của hai lượt<input name="caseInput" maxlength="250" pattern=".*\S.*" placeholder="Tên ngách, keyword hoặc link clip công khai" autocomplete="off" required></label>
+    <label>Thời gian (giây)<input name="seconds" type="number" min="1" max="604800" step="1" required></label>
+   </div>
+   <div class="tools">
+    <button class="soft" id="disc-pilot-start" type="button">Bắt đầu bấm giờ</button>
+    <button class="soft" id="disc-pilot-stop" type="button" disabled>Dừng và lấy thời gian</button>
+   </div>
+   <div class="disc-fields">
+    <label>Tổng số ứng viên đã xem<input name="screened" type="number" min="0" max="10000" step="1" required></label>
+    <label>Ứng viên đủ bằng chứng để kiểm tiếp<input name="usable" type="number" min="0" max="10000" step="1" required></label>
+    <label>Kết quả trùng<input name="duplicate" type="number" min="0" max="10000" step="1" required></label>
+    <label>Kết quả sai biến thể<input name="incorrect" type="number" min="0" max="10000" step="1" required></label>
+    <label>Phí tra thực tế (USD)<input name="cost" type="number" min="0" max="10000" step="0.0001" required></label>
+   </div>
+   <p class="quiet">Chỉ đếm mỗi kết quả một lần trong số đủ bằng chứng, trùng hoặc sai biến thể.</p>
+   <div class="tools">
+    <button class="primary" type="submit">Lưu số đo</button>
+    <button class="soft" id="disc-pilot-export" type="button" disabled>Tải CSV số đo</button>
+   </div>
+  </form>
+  <p id="disc-pilot-status" class="quiet" role="status"></p>
+  <p id="disc-pilot-result" aria-live="polite"></p>
+  <ul id="disc-pilot-records" hidden></ul>
+ </details>
  <div id="notice" role="status" aria-live="polite"></div>
  <section class="card" id="request-plan" hidden>
-  <h2>2. Kiểm tra kế hoạch trước khi gọi nguồn</h2>
+  <h2 id="discovery-plan-title" tabindex="-1">2. Kiểm tra kế hoạch trước khi gọi nguồn</h2>
   <p>Chỉ gọi đúng nguồn đã chọn và chỉ một lần mỗi nguồn trong lượt. Không mở quảng cáo. Không tự thử lại.</p>
   <div id="plan-rows"></div>
+  <p id="discovery-plan-planner-wait" class="quiet" role="timer" hidden></p>
   <label class="check"><input type="checkbox" id="approve" autocomplete="off"> Tôi đồng ý gửi từ khóa đến các nguồn được chọn và dùng credit cho những lượt trả phí ghi ở trên.</label>
-  <button type="button" class="primary" id="run" disabled>Gọi các nguồn đã chọn</button>
+  <button type="button" class="primary" id="run" aria-describedby="discovery-plan-planner-wait" disabled>Gọi các nguồn đã chọn</button>
   <p><a href="https://dataforseo.com/pricing/keywords-data/google-ads" target="_blank" rel="noopener noreferrer">Giá API DataForSEO</a> · <a href="https://keywordtool.io/api" target="_blank" rel="noopener noreferrer">Hạn mức KeywordTool.io</a></p>
  </section>
+ <details class="card" id="discovery-attempt" hidden>
+  <summary id="discovery-attempt-title"></summary>
+  <ul id="discovery-attempt-errors"></ul>
+  <button type="button" class="soft" id="discovery-retry">Chuẩn bị tra lại nguồn lỗi</button>
+ </details>
  <section class="card" id="results" hidden>
-  <div class="row"><div><h2>3. Ứng viên và lý do xuất hiện</h2><p id="results-meta"></p></div><button type="button" class="soft" id="save" disabled>Tải hồ sơ nghiên cứu JSON</button></div>
-  <div id="runs"></div><div id="warnings"></div><div id="candidates"></div><div id="rejected"></div>
+  <div class="row"><div><h2 id="discovery-results-title" tabindex="-1">3. Ứng viên và lý do xuất hiện</h2><p id="results-meta"></p></div>
+   <div class="tools"><button type="button" class="soft" id="disc-planner-undo" hidden>Hoàn tác đổi báo cáo</button>
+    <button type="button" class="soft" id="disc-workspace-save" disabled>Lưu phiên vào thư viện</button>
+    <button type="button" class="soft" id="save" disabled>Tải hồ sơ nghiên cứu JSON</button></div></div>
+  <p id="disc-workspace-save-status" class="quiet" role="status"></p>
+  <div id="runs"></div><div id="warnings"></div>
+  <section id="disc-sample-shortlist" class="disc-planner-outcomes" aria-labelledby="disc-sample-shortlist-title" hidden>
+   <h3 id="disc-sample-shortlist-title">Ứng viên đáng thử mẫu</h3>
+   <p id="disc-sample-shortlist-empty" class="quiet" hidden>Chưa có ứng viên đủ nguồn độc lập, demo đúng dạng hàng và báo giá còn hiệu lực với phần dư dự kiến dương.</p>
+   <ul id="disc-sample-shortlist-rows" class="disc-records"></ul>
+  </section>
+  <details class="disc-planner-outcomes" id="disc-planner-outcomes" hidden>
+   <summary><strong>Kết quả từng cụm Keyword Planner</strong><span id="disc-planner-outcome-count" class="quiet"></span></summary>
+   <ul id="disc-planner-outcome-rows"></ul>
+  </details>
+  <details class="disc-comparison" id="discovery-comparison" hidden>
+   <summary id="discovery-comparison-title"><strong>So sánh ứng viên</strong><span id="discovery-comparison-count" class="quiet" aria-live="polite"></span></summary>
+   <p class="quiet" id="discovery-comparison-hint"></p>
+   <ul id="discovery-comparison-picks" class="disc-comparison-picks" aria-label="Ứng viên đã chọn"></ul>
+   <div class="disc-comparison-scroll" id="discovery-comparison-scroll" role="region" aria-labelledby="discovery-comparison-title" tabindex="0" hidden>
+    <table id="discovery-comparison-table"></table>
+   </div>
+  </details>
+  <div id="disc-candidate-filters" class="disc-fields disc-candidate-filters" hidden>
+   <label for="disc-candidate-query">Tìm theo tên hoặc từ khóa
+    <input id="disc-candidate-query" type="search" maxlength="100" autocomplete="off"></label>
+   <label for="disc-candidate-stage">Trạng thái
+    <select id="disc-candidate-stage"><option value="">Tất cả trạng thái</option></select></label>
+   <label class="check"><input type="checkbox" id="disc-candidate-social"> Có ghi nhận social và ý tưởng demo</label>
+  </div>
+  <p class="quiet" id="disc-candidate-count" tabindex="-1" role="status"></p>
+  <div id="candidates"></div>
+  <div class="tools" id="disc-candidate-pagination" role="group" aria-label="Trang ứng viên" hidden>
+   <button type="button" class="soft" id="disc-candidate-previous">Trang trước</button>
+   <button type="button" class="soft" id="disc-candidate-next">Trang sau</button>
+  </div>
+  <details class="disc-rejections" id="rejected" hidden>
+   <summary><strong>Cụm chưa thành ứng viên</strong><span id="rejected-count" class="quiet"></span></summary>
+   <p class="quiet" id="rejected-hint" hidden>Chọn cụm phù hợp để chuẩn bị lượt tra riêng. Kết quả hiện tại vẫn ở bên dưới kế hoạch.</p>
+   <div id="rejected-groups"></div>
+  </details>
  </section>
  <section class="card" id="evidence" hidden>
-  <h2>4. Kiểm chứng ứng viên đã chọn</h2>
+  <h2 id="discovery-evidence-title" tabindex="-1">4. Kiểm chứng ứng viên đã chọn</h2>
   <p id="picked"></p>
-  <div class="tools"><button type="button" class="soft" id="lookup">Đối chiếu listing đang bán trên eBay US</button><button type="button" class="primary" id="marketing" disabled>Chuyển keyword liên quan sang Marketing Lab</button></div>
+  <section id="disc-sample-gaps" aria-labelledby="disc-sample-gaps-title" hidden>
+   <h3 id="disc-sample-gaps-title">Cần kiểm thêm trước khi thử mẫu</h3>
+   <ul id="disc-sample-gaps-list"></ul>
+  </section>
+  <section class="disc-search-evidence" aria-labelledby="discovery-search-title">
+   <h3 id="discovery-search-title">Tín hiệu tìm kiếm</h3>
+   <p id="discovery-search-score"></p>
+   <p id="discovery-search-summary"></p>
+   <details id="discovery-trend-details" hidden>
+    <summary>Xem dữ liệu sáu tháng</summary>
+    <div id="discovery-trend-picker" hidden>
+     <label for="discovery-trend-reading">Cụm từ và nguồn</label>
+     <select id="discovery-trend-reading"></select>
+    </div>
+    <div id="discovery-trend-data"></div>
+   </details>
+  </section>
+  <details id="discovery-keyword-details" hidden><summary>Từ khóa và kỳ báo cáo</summary><ul id="discovery-keyword-rows" class="disc-records"></ul></details>
+  <div class="tools"><button type="button" class="primary" id="discovery-draft" disabled>Tạo hồ sơ cơ hội</button><button type="button" class="soft" id="lookup">Đối chiếu listing đang bán trên eBay US</button><button type="button" class="soft" id="marketing" disabled>Chuyển keyword liên quan sang Marketing Lab</button></div>
+  <p id="discovery-draft-status" role="status"></p>
+  <section class="disc-opportunity-matches" aria-label="Hồ sơ của ứng viên">
+   <div class="tools"><button type="button" class="soft" id="discovery-find-opportunity">Tìm hồ sơ đã lưu</button></div>
+   <p class="quiet" id="discovery-match-status" role="status" hidden></p>
+   <ul class="disc-records" id="discovery-match-results" hidden></ul>
+   <button type="button" class="soft" id="discovery-match-more" hidden>Tìm tiếp trong kho lưu trữ</button>
+  </section>
+  <div class="tools"><button type="button" class="soft" id="disc-record-social" hidden>Ghi tín hiệu social và cảnh demo</button>
+   <button type="button" class="soft" id="disc-supplier-request" hidden>Soạn yêu cầu báo giá</button>
+   <button type="button" class="soft" id="disc-fastmoss-search" hidden>Chuẩn bị tìm video TikTok Shop</button>
+   <button type="button" class="soft" id="disc-variant-demand" hidden>Đối chiếu Google cho biến thể</button>
+   <button type="button" class="soft" id="disc-social-demand" hidden>Đối chiếu Google cho ứng viên</button>
+   <button type="button" class="soft" id="disc-variant-csv" hidden>Nhập CSV cho biến thể</button>
+   <button type="button" class="soft" id="disc-variant-csv-batch" hidden>Nhập CSV cho các biến thể</button></div>
+  <details id="disc-variants" hidden>
+   <summary>Quản lý biến thể</summary>
+   <form id="disc-variant-form">
+    <label for="disc-variant-name">Tên biến thể bằng tiếng Anh<input id="disc-variant-name" maxlength="80" required placeholder="Ví dụ: hard shell cable organizer pouch"></label>
+    <div class="tools"><button type="submit" class="soft" id="disc-variant-submit">Tách thành ứng viên</button>
+     <button type="button" class="soft" id="disc-variant-rename" hidden>Đổi tên biến thể đã chọn</button>
+     <button type="button" class="soft" id="disc-variant-remove" hidden>Bỏ biến thể trống</button></div>
+   </form>
+   <p id="disc-variant-status" class="quiet" role="status"></p>
+   <p id="disc-variant-planner-note" class="quiet" hidden></p>
+  </details>
+  <details id="disc-social-search" hidden>
+   <summary>Tìm bài công khai theo ứng viên</summary>
+   <p><strong id="disc-social-search-keyword"></strong></p>
+   <p class="quiet">Mở tìm kiếm trực tiếp trên TikTok, YouTube hoặc xem kết quả Google theo từng mạng. Xem bài gốc rồi ghi lại link và bằng chứng đã đọc.</p>
+   <div id="disc-social-search-links" class="tools"></div>
+  </details>
+  <details id="disc-youtube">
+   <summary>Tìm video tham chiếu trên YouTube</summary>
+   <p class="quiet">Tối đa 8 video có thể xem ở Mỹ. Kết quả chỉ hiển thị trong phiên đang xem.</p>
+   <button id="disc-youtube-search" class="soft" type="button" disabled>Tìm video YouTube</button>
+   <button id="disc-youtube-record" class="soft" type="button" hidden>Ghi nhận sau khi xem video</button>
+   <p id="disc-youtube-status" role="status" class="quiet"></p>
+   <p id="disc-youtube-scope" class="quiet" hidden></p>
+   <ul id="disc-youtube-results" class="disc-records"></ul>
+  </details>
+  <details id="disc-social-link-preview" hidden>
+   <summary>Dán danh sách bài social</summary>
+   <form id="disc-social-link-form">
+    <label>Mỗi dòng một bài <textarea id="disc-social-links" rows="3" maxlength="20000" required></textarea></label>
+    <button type="submit" class="soft">Xem trước link</button>
+   </form>
+   <p id="disc-social-link-status" role="status" class="quiet"></p>
+   <ul id="disc-social-link-items" class="disc-records"></ul>
+  </details>
   <p class="hint">Listing đang bán chỉ cho biết sản phẩm đang được chào, không phải đã bán. Giá có thể chưa gồm ship/thuế. Kiểm tra giao dịch đã hoàn tất, mẫu, giá vốn và đơn Shopify thực trước khi đưa kết luận.</p>
   <section id="listing" class="ebay-reference" aria-label="Tham khảo từ eBay"></section>
  </section>
  <section class="card" id="manual-panel" hidden>
   <details><summary>Ghi bằng chứng đã kiểm tra (không bắt buộc)</summary>
   <p id="manual-count"></p>
+  <label id="manual-network-filter-label" hidden>Lọc ghi nhận theo mạng
+   <select id="manual-network-filter" aria-describedby="manual-network-count"></select>
+  </label>
+  <p id="manual-network-count" class="quiet" role="status" hidden></p>
+  <ul id="manual-records" class="disc-records"></ul>
+  <form id="disc-social-group-form" hidden>
+   <label for="disc-social-group-target">Ghi nhận chứa cùng video<select id="disc-social-group-target" required></select></label>
+   <div class="tools"><button class="primary" type="submit">Xác nhận cùng clip</button>
+    <button class="soft" type="button" id="disc-social-group-cancel">Hủy gộp</button></div>
+  </form>
   <form id="manual-form">
    <label for="manual-kind">Loại bằng chứng</label>
-   <select name="kind" id="manual-kind"><option value="sold">Giao dịch đã bán đối chiếu được</option><option value="quote">Báo giá và mẫu</option><option value="organic">Đơn Shopify organic của bạn</option></select>
+   <select name="kind" id="manual-kind"><option value="sold">Giao dịch đã bán đối chiếu được</option><option value="social">Tín hiệu social và ý tưởng demo</option><option value="quote">Báo giá và mẫu</option><option value="organic">Đơn Shopify organic của bạn</option></select>
    <div class="disc-fields">
      <label>Ngày xác nhận / cuối kỳ <input name="date" type="date" required></label>
      <label>URL nguồn hoặc mã tham khảo nội bộ <input name="source" maxlength="200" required placeholder="Không nhập dữ liệu cá nhân"></label>
+     <label data-proof="social" hidden>Khách quan tâm điều gì? <input name="buyerSignal" maxlength="240" placeholder="Tóm tắt câu hỏi về giá, cách dùng hoặc chỗ mua"></label>
+     <label data-proof="social" hidden>Cảnh nào có thể quay bằng mẫu thật? <input name="demoIdea" maxlength="240" placeholder="Ví dụ: quay trước và sau khi lăn trên cùng một ghế"></label>
+     <label id="manual-candidate-label" data-proof="social" hidden>Ứng viên nhận ghi nhận<select name="targetCandidate" disabled></select></label>
+     <label id="manual-new-variant-label" data-proof="social" hidden>Tên biến thể mới bằng tiếng Anh (không bắt buộc)<input name="newVariant" maxlength="80" placeholder="Để trống để ghi vào ứng viên đang mở" disabled></label>
+     <label data-proof="social" hidden>Link đăng lại cùng nội dung · mỗi dòng một link<textarea name="relatedSources" rows="3" maxlength="2000"></textarea></label>
+     <label data-proof="social" hidden>Ngày đăng (nếu biết)<input name="publishedOn" type="date"></label>
+     <label data-proof="social" hidden>Cụm đã tìm (nếu có)<input name="searchQuery" maxlength="120"></label>
+     <label data-proof="social" hidden>Địa lý nguồn<select name="geography"><option value="unknown">Chưa xác định</option><option value="US">Hoa Kỳ · đã đối chiếu</option><option value="outside_us">Ngoài Hoa Kỳ · tham khảo</option></select></label>
+     <label data-proof="social" hidden>Căn cứ địa lý (nếu có)<input name="geographyBasis" maxlength="160" placeholder="Ví dụ: bài đề cập giao hàng tại Mỹ"></label>
+     <label data-proof="social" hidden>Trạng thái bài<select name="availability"><option value="available">Đã mở được</option><option value="deleted">Đã bị xóa</option><option value="restricted">Bị giới hạn quyền xem</option><option value="unavailable">Không mở được, chưa rõ lý do</option></select></label>
+     <label data-proof="social" hidden>Tín hiệu đã đọc<select name="signalType"><option value="unclassified">Chưa phân loại</option><option value="problem">Vấn đề khách gặp</option><option value="purchase">Hỏi mua cụ thể</option><option value="demo">Demo đúng dạng hàng</option></select></label>
+     <label data-proof="social" class="check" hidden><input name="independent" type="checkbox"> Đã đối chiếu đây là nguồn độc lập, không trùng creator hoặc bài đăng lại đã ghi.</label>
+     <p id="disc-website-demo-note" class="quiet" hidden>Trang demo công khai được giữ để tham chiếu cảnh quay.</p>
      <label data-proof="sold organic">Ngày đầu kỳ <input name="startDate" type="date"></label>
      <label data-proof="sold">Số đơn đã bán đối chiếu được <input name="units" type="number" min="1"></label>
      <label data-proof="quote" hidden>Hiệu lực báo giá đến <input name="validUntil" type="date"></label>
+     <label data-proof="quote" hidden>ZIP dùng để báo giá giao hàng (nếu có)<input name="quoteZip" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" autocomplete="off"></label>
      <label data-proof="quote" hidden>Giá thu mỗi đơn (USD) <input name="price" type="number" min="0" step=".01"></label>
      <label data-proof="quote" hidden>Giá vốn đến tay khách (USD) <input name="landed" type="number" min="0" step=".01"></label>
      <label data-proof="quote" hidden>Phí mỗi đơn (USD) <input name="fees" type="number" min="0" step=".01"></label>
@@ -164,11 +660,40 @@
      <label data-proof="organic" hidden>Đơn lỗi/chưa giải quyết <input name="unresolved" type="number" min="0"></label>
      <label class="check" data-proof="organic" hidden><input name="paidOrganic" type="checkbox"> Đã đối chiếu đơn trả tiền do organic, không chạy ads</label>
    </div>
-   <label class="check"><input name="verified" type="checkbox"> Tôi xác nhận bằng chứng thuộc đúng ứng viên và đúng phạm vi Mỹ.</label>
+   <p id="disc-quote-preview" data-proof="quote" class="quiet" role="status" hidden></p>
+   <p id="disc-quote-origin" data-proof="quote" class="quiet" hidden></p>
+   <div id="disc-social-variant-overlap" hidden>
+    <p id="disc-social-variant-overlap-status" role="status"></p>
+    <label class="check"><input name="confirmVariantOverlap" type="checkbox" disabled> Tôi đã xem đúng phần của biến thể đang ghi.</label>
+   </div>
+   <label class="check"><input name="verified" type="checkbox"> <span data-proof="sold quote organic">Tôi xác nhận bằng chứng thuộc đúng ứng viên và đúng phạm vi Mỹ.</span><span data-proof="social" hidden>Tôi đã kiểm tra bài này và xác nhận ghi chú thuộc đúng ứng viên.</span></label>
    <button type="submit" class="soft">Ghi vào hồ sơ phiên này</button>
   </form>
   </details>
  </section>
  <footer><p>Không gom số liệu khác nguồn thành lượt bán. OneLab không đặt mẫu, đăng bán hay bật ads.</p></footer>
+ <dialog id="disc-tiktok-preview" aria-labelledby="disc-tiktok-preview-title">
+  <h2 id="disc-tiktok-preview-title">Xem video TikTok</h2>
+  <div id="disc-tiktok-player"></div>
+  <p id="disc-tiktok-status" class="quiet" role="status"></p>
+  <form method="dialog" class="tools">
+   <a id="disc-tiktok-original" target="_blank" rel="noopener noreferrer">Mở bài gốc trên TikTok</a>
+   <button type="submit" class="soft" autofocus>Đóng video</button>
+  </form>
+ </dialog>
+ <dialog id="disc-planner-review" class="disc-planner-review" aria-labelledby="disc-planner-review-title">
+  <h2 id="disc-planner-review-title" tabindex="-1">Đối chiếu trước khi thay báo cáo</h2>
+  <p id="disc-planner-review-topic"></p>
+  <div id="disc-planner-review-reports" class="disc-fields"></div>
+  <p id="disc-planner-review-impact"></p>
+  <div id="disc-planner-review-changes"></div>
+  <label for="disc-planner-review-term">Cụm từ đối chiếu</label>
+  <select id="disc-planner-review-term"></select>
+  <div id="disc-planner-review-term-data"></div>
+  <div class="tools">
+   <button type="button" class="primary" id="disc-planner-review-apply">Áp dụng báo cáo đã chọn</button>
+   <form method="dialog"><button class="soft">Giữ báo cáo đang dùng</button></form>
+  </div>
+ </dialog>
 </main>
 </body></html>

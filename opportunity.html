@@ -1,26 +1,138 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
 <title>Hồ sơ cơ hội · OneLab</title><link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./opportunity.css">
-<script defer src="./opportunity-core.js"></script><script defer src="./opportunity.js"></script></head>
+<script defer src="./workspace-instance.js"></script><script defer src="./opportunity-core.js"></script><script defer src="./discovery-session.js"></script><script defer src="./supplier-request.js"></script><script defer src="./opportunity.js"></script></head>
 <body><main id="content" class="op-shell">
 <header class="op-hero"><nav aria-label="Điều hướng"><a href="./">OneLab</a><a href="./discovery.html">Discovery</a><a href="./marketing-lab.html">Marketing Lab</a></nav>
 <p class="op-kicker">ONE PRODUCT STUDIO / US</p><h1>Hồ sơ cơ hội</h1>
 <p>Lý do để khách đổi sang sản phẩm của mình. Mỗi hồ sơ đi từ một vấn đề đến một phép thử có thể bác bỏ ý tưởng.</p>
 <div class="op-toolbar"><button type="button" id="op-new" class="op-primary">Tạo hồ sơ</button><button type="button" id="op-cadia" class="soft">Mở hồ sơ thật: Cadia</button><a href="./discovery.html">Tìm vấn đề từ Radar</a></div></header>
+<details id="op-compare" class="op-card op-compare" tabindex="-1">
+ <summary>So sánh hồ sơ</summary>
+ <p class="op-muted">Chọn hai hoặc ba hồ sơ đang theo dõi. Kết quả lấy từ bản đã lưu tại lúc bấm so sánh.</p>
+ <div class="op-compare-grid">
+  <label>Hồ sơ thứ nhất<select id="op-compare-first" disabled></select></label>
+  <label>Hồ sơ thứ hai<select id="op-compare-second" disabled></select></label>
+  <label>Hồ sơ thứ ba (không bắt buộc)<select id="op-compare-third" disabled></select></label>
+ </div>
+ <div class="op-toolbar"><button type="button" id="op-compare-run" class="op-primary" disabled>So sánh bản đã lưu</button><button type="button" id="op-compare-reload" class="soft">Tải lại danh sách</button></div>
+ <p id="op-compare-status" class="op-muted" role="status"></p>
+ <div id="op-compare-results" class="op-compare-grid"></div>
+</details>
+<details id="op-sample-decision" class="op-card op-compare" tabindex="-1">
+ <summary>Quyết định kiểm mẫu</summary>
+ <div id="op-sample-current" class="op-sample-current" hidden></div>
+ <form id="op-sample-form">
+  <p class="op-muted">Chọn một hồ sơ đã có kế hoạch kiểm mẫu hoặc ghi nhận chưa có ứng viên phù hợp.</p>
+  <div class="op-grid">
+   <label for="op-sample-case">Ứng viên kiểm mẫu<select id="op-sample-case" required disabled></select></label>
+   <label for="op-sample-reason">Lý do quyết định<textarea id="op-sample-reason" rows="2" maxlength="420" required placeholder="Dựa vào bằng chứng nào và cần kiểm lại điều gì?"></textarea></label>
+  </div>
+  <div class="op-toolbar"><button type="submit" id="op-sample-save" class="op-primary" disabled>Lưu quyết định</button><button type="button" id="op-sample-reload" class="soft">Đọc lại quyết định</button></div>
+ </form>
+ <p id="op-sample-status" class="op-muted" role="status"></p>
+ <details id="op-sample-history" hidden><summary>Quyết định trước đây</summary><ul id="op-sample-history-list"></ul></details>
+</details>
 <div class="op-layout">
 <aside class="op-rail"><section class="op-card"><p class="op-kicker">WORKSPACE RIÊNG</p><h2>Hồ sơ đã lưu</h2>
-<div id="op-list" role="list"><p>Đang tải…</p></div><p class="op-muted">Tối đa 30 hồ sơ. Không lưu tài khoản người đăng hoặc thông tin khách.</p></section>
+<div class="op-toolbar op-library-tabs" role="group" aria-label="Danh sách hồ sơ">
+ <button type="button" class="soft" id="op-view-active" aria-pressed="true">Đang theo dõi</button>
+ <button type="button" class="soft" id="op-view-archived" aria-pressed="false">Lưu trữ</button>
+</div>
+<form id="op-library-search" role="search" aria-label="Tìm hồ sơ đã lưu">
+ <label for="op-library-query">Tên hoặc từ khóa</label>
+ <input type="search" id="op-library-query" maxlength="100">
+ <div class="op-toolbar"><button type="submit" class="soft">Tìm hồ sơ</button>
+  <button type="button" class="soft" id="op-library-clear" hidden>Xóa tìm kiếm</button></div>
+</form>
+<section id="op-library-compare" class="op-library-compare" aria-label="Hồ sơ đã chọn để so sánh" hidden>
+ <p id="op-library-compare-count" class="op-muted" role="status"></p>
+ <ol id="op-library-compare-picks"></ol>
+ <button type="button" class="op-primary" id="op-library-compare-run" disabled>So sánh hồ sơ đã chọn</button>
+</section>
+<div id="op-list" role="list"><p>Đang tải…</p></div>
+<p id="op-list-status" class="op-muted" role="status"></p><button type="button" class="soft" id="op-list-more" hidden>Xem thêm</button>
+<p class="op-muted">Tối đa 30 hồ sơ đang theo dõi.</p></section>
 <section class="op-card" aria-labelledby="op-gate-title"><p class="op-kicker">TRẠNG THÁI</p><h2 id="op-gate-title">Cần nghiên cứu</h2>
 <p id="op-gate-sub">Tạo hoặc mở một hồ sơ để xem bước tiếp theo.</p>
 <div id="op-money" aria-live="polite"></div><ul id="op-next"></ul><div id="op-advice"></div>
 </section></aside>
+<div class="op-editor">
+<section id="op-kept-draft" class="op-card op-draft" aria-labelledby="op-kept-title" hidden>
+ <h2 id="op-kept-title">Tiếp tục bản nháp trong tab</h2>
+ <p id="op-kept-name"></p>
+ <p id="op-kept-status" class="op-muted" role="status"></p>
+ <div class="op-toolbar">
+  <button type="button" class="op-primary" id="op-kept-open">Khôi phục bản nháp</button>
+  <button type="button" class="op-primary" id="op-kept-copy" hidden>Mở thành hồ sơ mới</button>
+  <button type="button" class="soft" id="op-kept-discard">Bỏ bản nháp trong tab</button>
+ </div>
+</section>
 <section id="op-empty" class="op-card"><h2>Đừng chốt hàng chỉ vì trend</h2><p>Bắt đầu bằng một việc khách đã thử mà không hiệu quả. So cách giải quyết đang bán, rồi ghi phép thử có thể làm mình đổi ý.</p>
 <ol><li>Ghi nguồn và đánh dấu đâu là tín hiệu, đâu là bằng chứng đã đọc.</li><li>So với cách thay thế đang có.</li><li>Ghi giới hạn giao hàng, lãi đóng góp và tiêu chí thử mẫu trước khi quay.</li></ol></section>
 <form id="op-form" novalidate hidden>
+ <div id="op-archived" class="op-card op-archive-banner" hidden>
+  <p id="op-archived-date" tabindex="-1"></p><button type="button" class="soft" id="op-restore">Khôi phục để tiếp tục</button>
+ </div>
  <section class="op-card" aria-labelledby="op-problem"><p class="op-kicker">01 / VẤN ĐỀ</p><h2 id="op-problem">Ai vướng gì, khi nào?</h2>
   <p class="op-muted">Một thảo luận chưa rõ ý định mua vẫn là điểm bắt đầu. Ghi nó là tín hiệu thô, không phải xác nhận nhu cầu ở Mỹ.</p>
   <label>Tên hồ sơ<input data-field="title" maxlength="100" placeholder="Thanh treo khăn cho cửa phòng tắm hẹp"></label>
   <div class="op-grid"><label>Nhóm khách / bối cảnh<input data-field="segment" maxlength="180" placeholder="Người thuê nhà, cửa mở quay"></label><label>Từ khóa đã dùng (không bắt buộc)<input data-field="keyword" maxlength="80"></label></div>
+  <section class="op-ob" id="op-planner-evidence" aria-labelledby="op-planner-heading" hidden>
+   <div class="op-ob-head"><h3 id="op-planner-heading" tabindex="-1">Ghi nhận Keyword Planner</h3><button type="button" class="soft" id="op-planner-remove">Bỏ ghi nhận</button></div>
+   <div id="op-planner-details"></div>
+   <details id="op-planner-monthly" hidden><summary>Lượt tìm theo tháng</summary><dl id="op-planner-monthly-values"></dl></details>
+   <div id="op-planner-saved" hidden>
+    <button type="button" class="soft" id="op-planner-saved-find">Tìm báo cáo khớp trong thư viện</button>
+    <p id="op-planner-saved-status" class="op-muted" role="status" hidden></p>
+    <ul id="op-planner-saved-list" hidden></ul>
+   </div>
+   <p class="op-muted">Ước tính lượt tìm theo từng cụm. Đối chiếu nguồn gốc của vấn đề trước khi chọn mẫu.</p>
+  </section>
+  <details class="op-ob" id="op-planner-history" hidden>
+   <summary id="op-planner-history-title">Lịch sử Keyword Planner</summary>
+   <section id="op-planner-history-compare" hidden>
+    <h4>Đối chiếu hai lượt đọc đã lưu</h4>
+    <div class="op-grid"><label>Lượt A<select id="op-planner-history-left"></select></label>
+     <label>Lượt B<select id="op-planner-history-right"></select></label></div>
+    <p id="op-planner-history-scope" class="op-muted"></p>
+    <p id="op-planner-history-status" class="op-muted" role="status"></p>
+    <div id="op-planner-history-table"></div>
+   </section>
+   <div id="op-planner-history-readings"></div>
+  </details>
+  <section class="op-ob" id="op-planner-intake" aria-labelledby="op-planner-intake-title" hidden>
+   <h3 id="op-planner-intake-title">Hồ sơ đã lưu cùng từ khóa</h3>
+   <p class="op-muted">Mở bản đã lưu để so số liệu trước khi cập nhật.</p>
+   <div id="op-planner-matches" class="op-toolbar"></div>
+   <p id="op-planner-intake-status" class="op-muted" role="status"></p>
+   <div id="op-planner-intake-review" tabindex="-1"></div>
+  </section>
+  <section class="op-ob" id="op-discovery-evidence" aria-labelledby="op-discovery-heading" hidden>
+   <div class="op-ob-head"><h3 id="op-discovery-heading" tabindex="-1">Dữ kiện từ Discovery</h3><button type="button" class="soft" id="op-discovery-remove">Bỏ báo cáo từ khóa</button></div>
+   <p id="op-discovery-context"></p>
+   <details><summary>Từ khóa và kỳ báo cáo</summary><ul id="op-discovery-rows"></ul></details>
+   <p id="op-discovery-keyword-note" class="op-muted" hidden></p>
+   <a id="op-discovery-return" href="./discovery.html">Mở ngách trong Discovery</a>
+   <div id="op-discovery-saved" hidden>
+    <button type="button" class="soft" id="op-discovery-saved-find">Tìm phiên Discovery khớp dữ kiện</button>
+    <p id="op-discovery-saved-status" class="op-muted" role="status" hidden></p>
+    <ul id="op-discovery-saved-list" hidden></ul>
+   </div>
+  </section>
+  <p id="op-discovery-draft-source" hidden><a id="op-discovery-draft-source-link" target="_blank" rel="noopener noreferrer">Mở phiên Discovery gốc</a></p>
+  <section class="op-ob" id="op-discovery-update" aria-labelledby="op-discovery-update-title" hidden>
+   <h3 id="op-discovery-update-title" tabindex="-1">Đối chiếu báo cáo Discovery</h3>
+   <div id="op-discovery-update-summary"></div>
+   <div id="op-discovery-update-columns" class="op-grid"></div>
+   <div id="op-discovery-update-months"></div>
+   <p class="op-muted" id="op-discovery-update-note"></p>
+   <button type="button" class="soft" id="op-discovery-apply" hidden>Dùng báo cáo mới</button>
+  </section>
+  <details class="op-ob" id="op-discovery-history" hidden>
+   <summary>Lịch sử dữ kiện Discovery</summary>
+   <div id="op-discovery-history-rows"></div>
+  </details>
   <label>Việc khách cố làm và cách đã thử<textarea data-field="problem" maxlength="600" rows="3" placeholder="Mô tả việc đang vướng, không dùng tên hay thông tin liên hệ."></textarea></label>
   <div class="op-section-head"><h3>Bằng chứng</h3><button type="button" class="soft" id="op-observation-add">Thêm nguồn</button></div>
   <div id="op-observations"></div><p class="op-muted">Dùng link HTTPS công khai không có tham số hoặc mã theo dõi. Chỉ ghi tóm tắt của anh và thông tin được phép giữ.</p>
@@ -30,6 +142,9 @@
   <label>Nguồn đối chiếu<input data-field="alternativeUrl" type="url" maxlength="350" placeholder="https://…"></label></div>
   <label>Ngày xem đối chiếu<input data-field="alternativeDate" type="date"></label>
   <label>Điểm chưa giải quyết được<textarea data-field="gap" maxlength="460" rows="3" placeholder="Cấn cửa, khăn không trải hết, hoặc không hợp kích thước."></textarea></label>
+  <div class="op-section-head"><h3>Giá chào bán tại Mỹ</h3><button type="button" class="soft" id="op-retail-add">Thêm mặt hàng đối chiếu</button></div>
+  <p class="op-muted">Ghi trang sản phẩm đã mở, đúng cấu hình và số món trong gói. Dùng giá niêm yết bằng USD quan sát trên trang. Để trống nếu chưa thấy giá.</p>
+  <div id="op-retail-comparisons"></div>
   <label>Giả thuyết sản phẩm có thể chứng minh<textarea data-field="hypothesis" maxlength="650" rows="3" placeholder="Cụ thể khách nào đổi, đổi vì tính năng gì và mình sẽ chứng minh thế nào?"></textarea></label>
  </section>
  <section class="op-card" aria-labelledby="op-test"><p class="op-kicker">03 / KIỂM MẪU</p><h2 id="op-test">Phép thử có thể làm mình dừng</h2>
@@ -76,7 +191,15 @@
    <label>Căn cứ báo giá một đơn<input data-cost="proof" maxlength="260" placeholder="Ví dụ: bảng giá chính thức hoặc trang báo cước cho SKU và ZIP này; không ghi thông tin cá nhân"></label>
    <label><input type="checkbox" data-cost="confirmed"> Báo giá này đúng một đơn, đúng biến thể và ZIP nêu trên; không phải giá mẫu hay giá sỉ.</label>
    <p id="op-legacy-cost" class="op-muted"></p>
+   <button id="op-supplier-request" type="button" class="soft">Tạo bản hỏi giá</button>
+   <a id="op-quote-to-discovery" class="soft" target="_blank" rel="noopener noreferrer" hidden>Đưa báo giá vào Discovery</a>
   </fieldset>
+  <details id="op-supplier-compare" class="op-cost-group">
+   <summary>Báo giá từ nguồn khác</summary>
+   <p class="op-muted">Dùng cùng cấu hình và ZIP để so chi phí đến tay khách. Chỉ báo giá chính ở trên được dùng để tính lãi.</p>
+   <div id="op-supplier-quotes"></div>
+   <button id="op-supplier-add" type="button" class="soft">Thêm báo giá đối chiếu</button>
+  </details>
   <div class="op-grid">
    <label>Giới hạn ngày giao<input data-field="maxDays" type="number" min="1" step="1" inputmode="numeric"></label>
    <label>Biên lãi tối thiểu (%)<input data-field="margin" type="number" min="0" max="100" step=".01" inputmode="decimal"></label>
@@ -90,9 +213,12 @@
   <div class="op-grid"><label>Quyết định của anh<select data-field="status"><option value="open">Tiếp tục xem xét</option><option value="paused">Tạm dừng</option></select></label>
   <label>Lý do tạm dừng / ghi chú quyết định<input data-field="pauseNote" maxlength="360"></label></div>
   <p class="op-muted">“Đủ điều kiện thử organic nhỏ” không phải sản phẩm winning. Việc đưa hàng lên Shopify, đăng video hay chạy quảng cáo không xảy ra tự động.</p>
-  <div class="op-toolbar"><button class="op-primary" id="op-save" type="submit">Lưu hồ sơ</button><button class="soft" type="button" id="op-export">Xuất tóm tắt quyết định</button></div>
+  <div class="op-toolbar"><button class="op-primary" id="op-save" type="submit">Lưu hồ sơ</button><button class="soft" type="button" id="op-keep-draft" hidden>Giữ bản nháp trong tab</button><button class="soft" type="button" id="op-export">Xuất tóm tắt quyết định</button><button class="soft" type="button" id="op-archive" hidden>Lưu trữ hồ sơ</button></div>
+  <div class="op-toolbar"><a id="op-workspace" class="soft btn" aria-describedby="op-handoff-note" hidden>Chuẩn bị SKU ứng viên</a><a id="op-marketing" class="soft btn" aria-describedby="op-handoff-note" hidden>Chuẩn bị nội dung từ hồ sơ</a></div>
+  <p class="op-muted" id="op-handoff-note">Lưu hồ sơ để dùng lại dữ kiện.</p>
   <details><summary>Lịch sử quyết định đã lưu</summary><ol id="op-history"></ol></details>
  </section>
 </form>
+</div>
 </div><div id="op-status-wrap" class="op-status-wrap"><p id="op-status" role="status" aria-live="polite"></p><button id="op-reload" type="button" class="soft" hidden>Mở lại bản đã lưu</button></div>
 </main></body></html>

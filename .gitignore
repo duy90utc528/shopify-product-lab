@@ -17,3 +17,8 @@ onelab-*.json
 *.sqlite
 *.sqlite-wal
 *.sqlite-shm
+*.sqlite-journal
+planner-capture.txt
+.onelab-planner-*/
+__pycache__/
+*.py[cod]

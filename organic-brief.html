@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>Organic Brief · OneLab</title>
+<link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./organic-brief.css">
+<script defer src="./core.js"></script><script defer src="./research-trends.js"></script><script defer src="./organic-brief.js"></script><script defer src="./organic-brief-page.js"></script>
+</head><body>
+<main id="content" class="organic-brief">
+ <header class="ob-head">
+  <nav aria-label="Điều hướng"><a href="./">OneLab</a><a href="./discovery.html">Discovery</a><a href="./keyword-lab.html">Keyword Lab</a><a href="./marketing-lab.html">Marketing Lab</a><a href="./opportunity.html">Hồ sơ cơ hội</a></nav>
+  <p class="eyebrow">SEO + ORGANIC ĐA KÊNH / THỊ TRƯỜNG MỸ</p>
+  <h1>Organic Brief</h1>
+  <p>Từ cụm nhu cầu Keyword Planner US, nỗi đau thật và đà Google Trends, lập trang sản phẩm Shopify chuẩn SEO, bài blog và kịch bản video cho Facebook Reels, TikTok, YouTube Shorts với link UTM riêng từng kênh.</p>
+ </header>
+
+ <section class="card" aria-labelledby="ob-input-title">
+  <h2 id="ob-input-title">1. Dữ kiện đầu vào</h2>
+  <p id="ob-handoff" class="quiet" role="status" hidden></p>
+  <div class="ob-grid">
+   <label>Tên dạng sản phẩm (tiếng Anh) <input id="ob-product" maxlength="90" placeholder="Reusable pet hair roller"></label>
+   <label>Từ khóa chính (Keyword Planner US) <input id="ob-primary" maxlength="80" placeholder="pet hair remover for couch"></label>
+   <label>Volume/tháng của từ khóa chính <input id="ob-primary-volume" inputmode="numeric" maxlength="9" placeholder="880"></label>
+   <label>Khách hàng <input id="ob-audience" maxlength="160" placeholder="Dog owners with fabric sofas"></label>
+  </div>
+  <label for="ob-keywords">Cụm liên quan · mỗi dòng “cụm, volume” (dán từ Keyword Planner)</label>
+  <textarea id="ob-keywords" rows="6" maxlength="6000" placeholder="how to remove dog hair from couch, 1300&#10;reusable lint roller, 2400"></textarea>
+  <details id="ob-library"><summary>Nạp từ thư viện Keyword Planner đã lưu</summary>
+   <div class="tools"><select id="ob-library-select" aria-label="Báo cáo Keyword Planner đã lưu"><option value="">Chưa tải danh sách</option></select>
+    <button id="ob-library-refresh" type="button" class="soft">Tải danh sách</button>
+    <button id="ob-library-use" type="button" class="soft" disabled>Nạp cụm và volume</button></div>
+   <p id="ob-library-status" class="quiet" role="status"></p>
+  </details>
+  <label for="ob-pains">Nỗi đau thật · mỗi dòng một câu đã đọc ở diễn đàn / bình luận</label>
+  <textarea id="ob-pains" rows="3" maxlength="2400" placeholder="Dog hair sticks to my velvet couch and tape rollers run out in a day"></textarea>
+  <div class="ob-grid">
+   <label>Cảnh demo quay được trong 5 giây <input id="ob-demo" maxlength="280" placeholder="Roll 3 strokes and open the chamber full of hair"></label>
+   <label>Cách cũ khách đang dùng <input id="ob-old" maxlength="120" placeholder="sticky tape rollers"></label>
+   <label>Giá bán dự kiến (USD) <input id="ob-price" inputmode="decimal" maxlength="9" placeholder="29.95"></label>
+   <label>Giá gạch (USD, tùy chọn) <input id="ob-compare" inputmode="decimal" maxlength="9"></label>
+   <label>Domain cửa hàng <input id="ob-store" maxlength="120" placeholder="https://your-store.com"></label>
+  </div>
+ </section>
+
+ <section class="card" aria-labelledby="ob-trends-title">
+  <h2 id="ob-trends-title">2. Google Trends US · đà 4 tuần</h2>
+  <p>Liếc nhanh ba tab, rồi tải CSV <strong>Interest over time</strong> 12 tháng (theo tuần) để chốt đà. Mở tab <strong>Google Shopping 90 ngày</strong> và xem mục <strong>Related queries → Rising</strong> để bắt biến thể mới.</p>
+  <div class="tools ob-links">
+   <a id="ob-trends-web" target="_blank" rel="noopener noreferrer">Web Search · 12 tháng</a>
+   <a id="ob-trends-shopping" target="_blank" rel="noopener noreferrer">Google Shopping · 12 tháng</a>
+   <a id="ob-trends-rising" target="_blank" rel="noopener noreferrer">Google Shopping · 90 ngày (Rising)</a>
+   <a id="ob-trends-youtube" target="_blank" rel="noopener noreferrer">YouTube Search · 12 tháng</a>
+  </div>
+  <div class="ob-grid">
+   <label>Loại tìm kiếm của CSV <select id="ob-trends-property"><option value="shopping">Google Shopping</option><option value="web">Web Search</option><option value="youtube">YouTube Search</option></select></label>
+   <label>CSV Interest over time (theo tuần, 12 tháng) <input id="ob-trends-file" type="file" accept=".csv,text/csv"></label>
+  </div>
+  <div id="ob-trends-result" role="status" aria-live="polite"></div>
+  <details id="ob-rising-box"><summary>Rising queries (relatedQueries.csv hoặc dán)</summary>
+   <input id="ob-rising-file" type="file" accept=".csv,text/csv" aria-label="Tệp relatedQueries.csv">
+   <textarea id="ob-rising-text" rows="4" maxlength="20000" placeholder="dog hair remover for car, Breakout&#10;couch hair remover, +300%"></textarea>
+   <div class="tools"><button id="ob-rising-read" type="button" class="soft">Đọc Rising</button></div>
+   <p id="ob-rising-status" class="quiet" role="status"></p>
+   <ul id="ob-rising-list" class="ob-rising"></ul>
+  </details>
+ </section>
+
+ <section class="card" aria-labelledby="ob-actions-title">
+  <h2 id="ob-actions-title">3. Lập brief</h2>
+  <div class="tools">
+   <button id="ob-build" type="button" class="primary">Lập Organic Brief</button>
+   <button id="ob-save" type="button" class="soft" disabled>Lưu brief</button>
+   <select id="ob-saved" aria-label="Brief đã lưu"><option value="">Brief đã lưu</option></select>
+   <button id="ob-open" type="button" class="soft" disabled>Mở</button>
+   <button id="ob-delete" type="button" class="soft" disabled>Xóa</button>
+   <label class="ob-file">Nhập JSON <input id="ob-import" type="file" accept=".json,application/json"></label>
+  </div>
+  <p id="ob-status" role="status" aria-live="polite"></p>
+ </section>
+
+ <section id="ob-output" hidden aria-labelledby="ob-output-title">
+  <div class="card">
+   <div class="row head"><h2 id="ob-output-title">Organic Brief</h2><span id="ob-readiness" class="tag"></span></div>
+   <ul id="ob-warnings" class="ob-warnings"></ul>
+   <div class="tools">
+    <button id="ob-copy-md" type="button" class="soft">Sao chép Markdown</button>
+    <button id="ob-dl-md" type="button" class="soft">Tải .md</button>
+    <button id="ob-dl-json" type="button" class="soft">Tải JSON</button>
+    <button id="ob-dl-shopify" type="button" class="soft">Tải CSV nháp Shopify</button>
+    <button id="ob-dl-utm" type="button" class="soft">Tải CSV link UTM</button>
+   </div>
+  </div>
+  <div class="card"><h3>Bản đồ từ khóa</h3><div class="scroll"><table class="ob-table"><thead><tr><th>Cụm</th><th>Volume/tháng</th><th>Mức</th><th>Ý định</th><th>Dùng cho</th></tr></thead><tbody id="ob-keyword-rows"></tbody></table></div></div>
+  <div class="card"><h3>Trang sản phẩm Shopify</h3><dl id="ob-shopify" class="ob-fields"></dl><div id="ob-shopify-body"></div></div>
+  <div class="card"><h3>Bài blog SEO</h3><dl id="ob-blog" class="ob-fields"></dl><ol id="ob-blog-outline"></ol><p id="ob-blog-secondary" class="quiet"></p></div>
+  <div class="card"><h3>Video ngắn · quay 1 lần, đăng 3 kênh</h3><p class="quiet">Mỗi mã clip là một video. Đăng lại trên Facebook Reels, TikTok và YouTube Shorts với link UTM riêng để Shopify biết kênh nào ra đơn. Kiểm tra quy định đặt link hiện hành của từng nền tảng.</p><div id="ob-clips"></div></div>
+  <div class="card"><h3>Video dài YouTube (tùy chọn)</h3><dl id="ob-youtube" class="ob-fields"></dl></div>
+ </section>
+</main>
+</body></html>

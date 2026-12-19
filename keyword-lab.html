@@ -5,13 +5,13 @@
 <meta name="referrer" content="no-referrer">
 <title>Keyword Lab · OneLab</title>
 <link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./keyword-lab.css">
-<script defer src="./core.js"></script><script defer src="./keyword-lab.js"></script>
+<script defer src="./core.js"></script><script defer src="./opportunity-core.js"></script><script defer src="./planner-response.js"></script><script defer src="./keyword-lab.js"></script>
 </head>
 <body>
 <main id="content" class="kw">
   <header class="row lead">
-    <div><p class="kw-eyebrow">ONELAB / RESEARCH STUDIO</p><h1>Tìm kiếm &amp; phân tích keyword</h1><p>Tìm truy vấn, đối chiếu nguồn và chọn bằng chứng đưa vào góc bán hàng.</p></div>
-    <div class="tools"><a class="kw-link" href="./#search">OneLab</a><a class="kw-link" href="./marketing-lab.html">Góc bán &amp; trang sản phẩm</a></div>
+    <div><p class="kw-eyebrow">ONELAB / RESEARCH STUDIO</p><h1>Tìm kiếm &amp; phân tích keyword</h1><p>Tìm truy vấn, đối chiếu nguồn và chọn cụm để nghiên cứu sản phẩm hoặc dựng góc bán.</p></div>
+    <div class="tools"><a class="kw-link" href="./#search">OneLab</a><a class="kw-link" href="./discovery.html">Discovery</a><a class="kw-link" href="./marketing-lab.html">Góc bán &amp; trang sản phẩm</a></div>
   </header>
   <section class="card kw-intro" aria-label="Phân biệt dữ liệu">
     <div><strong>Nhu cầu thị trường</strong><span>Volume từ DataForSEO/Keyword Planner là ước tính. CPC và cạnh tranh phản ánh quảng cáo, không phải độ khó SEO.</span></div>
@@ -22,15 +22,23 @@
   <section class="card">
     <h2>Tra cứu trực tiếp</h2>
     <div id="kw-cap" class="kw-status" role="status" aria-live="polite">Đang kiểm tra nguồn…</div>
+    <div class="kw-actions">
+      <button class="soft" id="kw-check-sources" type="button">Kiểm tra lại cấu hình</button>
+      <button class="soft" id="kw-reload-planner" type="button" hidden>Nạp lại tệp phiên Google</button>
+    </div>
     <form id="kw-query">
       <label for="kw-provider">Nguồn</label>
       <select id="kw-provider" required>
+        <option value="google_planner_web">Keyword Planner · gợi ý từ Google Ads</option>
+        <option value="google_planner">Keyword Planner · số liệu lịch sử API</option>
         <option value="keywordtool">Keyword Tool · gợi ý đa nền tảng</option>
         <option value="dataforseo_ideas">DataForSEO · gợi ý keyword liên quan</option>
         <option value="dataforseo">DataForSEO · kiểm tra search volume một từ khóa</option>
         <option value="gsc">Google Search Console · truy vấn trang của bạn</option>
         <option value="youtube">YouTube · video tham khảo</option>
       </select>
+      <p id="kw-planner-scope" class="hint" hidden></p>
+      <p id="kw-planner-setup" class="hint" hidden></p>
       <div id="kw-platform-wrap" hidden>
         <label for="kw-platform">Nền tảng</label>
         <select id="kw-platform"><option value="google">Google</option><option value="youtube">YouTube</option><option value="amazon">Amazon</option><option value="ebay">eBay</option><option value="tiktok">TikTok</option></select>
@@ -41,7 +49,8 @@
       <input id="kw-seed" required maxlength="80" placeholder="Ví dụ: beginner needlepoint kit">
       <label id="kw-paid-wrap" class="kw-check"><input id="kw-paid" type="checkbox">Tôi đồng ý dùng hạn mức hoặc credit của nguồn trả phí cho đúng một lượt này.</label>
       <p class="hint">Không tra cứu tự động. Từ khóa được gửi đến nguồn đã chọn. Không đưa tên khách, email hay bí mật vào ô tìm kiếm.</p>
-      <button class="primary" id="kw-run" disabled>Tra cứu</button>
+      <button class="primary" id="kw-run" aria-describedby="kw-planner-wait" disabled>Tra cứu</button>
+      <p id="kw-planner-wait" class="hint" role="timer" hidden></p>
     </form>
   </section>
   <section class="card">
@@ -49,6 +58,7 @@
     <label for="kw-import">Định dạng</label>
     <select id="kw-import">
       <option value="planner_csv">Google Ads Keyword Planner (.csv hoặc .tsv)</option>
+      <option value="planner_batch_response">Google Ads Keyword Planner · Batch Response</option>
       <option value="keywordtool_csv">KeywordTool.io (.csv hoặc .tsv)</option>
       <option value="keywordio_csv">Keyword.io (CSV hoặc danh sách TXT)</option>
       <option value="gsc_csv">Google Search Console (.csv hoặc .tsv)</option>
@@ -58,18 +68,36 @@
       <select id="kw-import-platform"><option value="">Chưa rõ</option><option value="google">Google</option><option value="youtube">YouTube</option><option value="amazon">Amazon</option><option value="ebay">eBay</option><option value="tiktok">TikTok</option><option value="bing">Bing</option><option value="wikipedia">Wikipedia</option></select>
     </div>
     <label for="kw-file">Tệp từ công cụ gốc</label>
-    <input type="file" id="kw-file" accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values">
-    <label class="kw-check"><input type="checkbox" id="kw-us">Tôi đã lọc Mỹ ở nguồn trước khi xuất</label>
-    <label for="kw-start">Ngày đầu kỳ báo cáo (nếu biết)</label><input id="kw-start" type="date">
-    <label for="kw-end">Ngày cuối kỳ báo cáo (nếu biết)</label><input id="kw-end" type="date">
-    <p class="hint">Nếu tệp không ghi địa lý, hồ sơ hiển thị theo xác nhận này. Không suy đoán thị trường từ ngôn ngữ của từ khóa.</p>
+    <input type="file" id="kw-file" accept=".csv,.tsv,.txt,.json,text/csv,text/tab-separated-values,application/json">
+    <div id="kw-import-csv">
+      <label class="kw-check"><input type="checkbox" id="kw-us">Tôi đã lọc Mỹ ở nguồn trước khi xuất</label>
+      <label for="kw-start">Ngày đầu kỳ báo cáo (nếu biết)</label><input id="kw-start" type="date">
+      <label for="kw-end">Ngày cuối kỳ báo cáo (nếu biết)</label><input id="kw-end" type="date">
+      <p class="hint">Nếu tệp không ghi địa lý, hồ sơ hiển thị theo xác nhận này. Không suy đoán thị trường từ ngôn ngữ của từ khóa.</p>
+    </div>
+    <div id="kw-import-batch" hidden>
+      <label for="kw-batch-response">Hoặc dán nội dung tab Response của request Batch</label>
+      <textarea id="kw-batch-response" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+      <label for="kw-batch-seed">Từ khóa đã nhập trong Google Ads</label><input id="kw-batch-seed" maxlength="80">
+      <label for="kw-batch-date">Ngày đọc báo cáo (UTC)</label><input id="kw-batch-date" type="date">
+      <label class="kw-check"><input id="kw-batch-scope" type="checkbox">Tôi đã kiểm tra lượt tra dùng Hoa Kỳ, tiếng Anh và Google Search.</label>
+    </div>
     <button type="button" id="kw-load" class="soft">Đọc tệp trên thiết bị</button>
     <a class="kw-link" href="./research-trends.html">Đọc Google Trends theo tuần</a>
   </section>
   </div>
   <p id="kw-notice" role="status" aria-live="polite"></p>
   <section class="card kw-results">
-    <div class="row kw-summary"><div><h2>Kết quả theo nguồn</h2><p id="kw-context">Chưa có lần tra cứu trong phiên này.</p></div></div>
+    <div class="row kw-summary"><div><h2 id="kw-results-title" tabindex="-1">Kết quả theo nguồn</h2><p id="kw-context">Chưa có lần tra cứu trong phiên này.</p></div>
+      <div class="tools"><button type="button" class="soft" id="kw-session-open">Mở phiên JSON</button><button type="button" class="soft" id="kw-session-save" disabled>Lưu phiên JSON</button></div>
+    </div>
+    <input id="kw-session-file" type="file" accept=".json,application/json" hidden>
+    <div class="tools kw-tab-session">
+      <label class="kw-check"><input type="checkbox" id="kw-tab-keep" disabled>Tự lưu phiên trong tab</label>
+      <button type="button" class="soft" id="kw-tab-restore" hidden>Mở bản lưu trong tab</button>
+      <button type="button" class="text" id="kw-tab-discard" hidden>Bỏ bản lưu trong tab</button>
+    </div>
+    <p id="kw-tab-status" class="note" role="status" hidden></p>
     <div id="kw-limit"></div>
     <div id="kw-videos"></div>
     <div id="kw-workbench" hidden>
@@ -77,13 +105,38 @@
         <label>Lọc từ khóa<input id="kw-filter" type="search" placeholder="Từ khóa trong danh sách"></label>
         <label>Ý định dự đoán<select id="kw-intent"><option value="">Tất cả</option><option value="buy">Có dấu hiệu mua</option><option value="compare">So sánh</option><option value="solve">Học / giải quyết vấn đề</option><option value="unknown">Chưa rõ</option></select></label>
         <label>Nhóm keyword<select id="kw-group"><option value="">Tất cả</option><option value="question">Câu hỏi</option><option value="compare">So sánh</option><option value="context">Đối tượng / bối cảnh</option><option value="details">Tính năng / điều kiện</option><option value="long">Từ khóa dài</option><option value="seed">Từ khóa gốc</option></select></label></div>
+      <div class="tools" id="kw-discovery-tools" hidden>
+        <button type="button" class="soft" id="kw-discovery">Sàng lọc báo cáo trong Discovery</button>
+        <span class="note" id="kw-discovery-status" role="status"></span>
+      </div>
       <p id="kw-group-summary" class="note"></p>
       <p class="hint">Ý định chỉ là phân loại ngôn ngữ để ưu tiên đọc. Kiểm tra trang kết quả thực và phản đối của khách trước khi quyết định.</p>
       <div id="kw-table" class="scroll"></div>
+      <p id="kw-opportunity-notice" class="note" role="status"></p>
       <p id="kw-picked" role="status"></p>
       <div id="kw-overlap"></div>
+      <details id="kw-month-comparison" hidden>
+        <summary>So sánh lượt tìm theo tháng</summary>
+        <div class="tools kw-filters">
+          <label>Dòng A <select id="kw-month-left"></select></label>
+          <label>Dòng B <select id="kw-month-right"></select></label>
+        </div>
+        <p id="kw-month-scope" class="note" role="status"></p>
+        <dl id="kw-month-names" class="kw-month-names" hidden>
+          <div><dt>Dòng A</dt><dd id="kw-month-name-left"></dd></div>
+          <div><dt>Dòng B</dt><dd id="kw-month-name-right"></dd></div>
+        </dl>
+        <div id="kw-month-summary" class="kw-month-summary" hidden>
+          <p id="kw-month-average"></p>
+          <p id="kw-month-shift"></p>
+          <p id="kw-month-match" class="note" hidden>Hai dòng cùng cụm từ. Dùng để kiểm tra mức chênh giữa báo cáo.</p>
+        </div>
+        <p id="kw-month-scale" class="note" hidden></p>
+        <div id="kw-month-table" class="scroll"></div>
+        <div class="tools"><button id="kw-month-export" type="button" class="soft" disabled>Tải bảng tháng CSV</button></div>
+      </details>
       <button type="button" class="primary" id="kw-handoff" disabled>Chuyển nhóm đã chọn sang góc bán</button>
-      <button type="button" class="soft" id="kw-export" disabled>Xuất JSON</button>
+      <button type="button" class="soft" id="kw-export" disabled>Xuất từ khóa đã chọn</button>
       <a class="kw-link" href="./marketing-lab.html">Mở công cụ dựng góc bán</a>
     </div>
   </section>

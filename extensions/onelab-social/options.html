@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Quyền tiện ích OneLab Social</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; color: #163029; line-height: 1.5; }
+    .card { border: 1px solid #c9ded0; border-radius: 12px; padding: 1.25rem; background: #f8fcf8; }
+    .tools { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
+    button { padding: 0.55rem 0.9rem; border-radius: 8px; border: 1px solid #2b6e52; cursor: pointer; font-weight: 600; }
+    button.primary { background: #1e5f45; color: #fff; }
+    button.soft { background: #fff; color: #1e5f45; }
+    #status { margin-top: 0.8rem; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Quyền tùy chọn cho Radar trên Chrome</h1>
+    <p>Tiện ích chỉ xin quyền đọc đúng hai tên miền <code>https://shop.tiktok.com/*</code> và <code>https://www.tiktok.com/*</code> khi người bán chủ động bấm cấp quyền bên dưới. Không yêu cầu quyền toàn bộ website, cookie, lịch sử trình duyệt hoặc debugger.</p>
+    <p>Quyền trình duyệt chỉ cho phép đọc trang đang hiển thị; việc tự động thu thập vẫn phụ thuộc điều khoản sử dụng và quyền nguồn của OneLab.</p>
+    <div class="tools">
+      <button id="grant" type="button" class="primary">Cấp quyền hai tên miền TikTok</button>
+      <button id="revoke" type="button" class="soft">Thu hồi quyền</button>
+    </div>
+    <p id="status" role="status">Đang kiểm tra trạng thái quyền…</p>
+  </main>
+  <script src="options.js"></script>
+</body>
+</html>

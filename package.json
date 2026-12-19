@@ -6,6 +6,14 @@
   "engines": { "node": ">=22.13.0" },
   "scripts": {
     "dev": "node scripts/preview-worker.mjs",
+    "local": "node scripts/preview-worker.mjs --persistent",
+    "doctor": "node scripts/onelab-cli.mjs doctor",
+    "autopilot": "node scripts/onelab-cli.mjs run",
+    "cli": "node scripts/onelab-cli.mjs",
+    "mcp": "node scripts/onelab-mcp.mjs",
+    "check-planner": "node scripts/planner-capture.mjs",
+    "install-planner": "node scripts/planner-capture.mjs --install",
+    "restore-local": "node scripts/restore-local.mjs",
     "test": "node --test",
     "build": "node scripts/build-worker.mjs"
   }

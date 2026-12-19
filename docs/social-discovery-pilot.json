@@ -1,0 +1,340 @@
+{
+  "schema": "onelab-discovery-library/v1",
+  "workspaces": [
+    {
+      "savedAt": "2026-12-16T14:43:52.990Z",
+      "workspace": {
+        "schema": "onelab-discovery/v1",
+        "mode": "live",
+        "market": "US",
+        "candidateRules": 2,
+        "topic": "reusable lint brush for clothes",
+        "selected": "lint-brush",
+        "reports": [
+          {
+            "provider": "social_lead",
+            "platform": "social",
+            "market": "US",
+            "topic": "reusable lint brush for clothes",
+            "runAt": "2026-12-16",
+            "rows": []
+          }
+        ],
+        "manual": [
+          {
+            "candidateId": "lint-brush",
+            "kind": "social",
+            "date": "2026-12-16",
+            "market": "US",
+            "verified": true,
+            "geography": "unknown",
+            "availability": "available",
+            "source": "https://lifehacks.stackexchange.com/questions/14971",
+            "publishedOn": "2017-01-08",
+            "signalType": "problem",
+            "independent": true,
+            "buyerSignal": "Người dùng thử tay ướt và giặt nhưng lông mèo dài vẫn ghim vào áo cotton mỏng. Người này phải kéo từng sợi. Chưa rõ thị trường.",
+            "demoIdea": "Quay cận áo cotton mỏng trước và sau năm lượt chải cùng chiều. Kiểm tra vải có xù hoặc bị kéo sợi."
+          },
+          {
+            "candidateId": "lint-brush",
+            "kind": "social",
+            "date": "2026-12-16",
+            "market": "US",
+            "verified": true,
+            "geography": "unknown",
+            "availability": "available",
+            "source": "https://pets.stackexchange.com/questions/5774",
+            "publishedOn": "2014-07-11",
+            "signalType": "problem",
+            "independent": true,
+            "buyerSignal": "Chủ mèo lông dài cho biết lông sáng dễ thấy trên áo và quần tối màu khi bế mèo. Chưa có dấu hiệu chọn mẫu hoặc vị trí người đăng.",
+            "demoIdea": "Thử trên áo tối màu lúc đặt phẳng, cùng ánh sáng trước và sau. Ghi riêng lông còn sót."
+          },
+          {
+            "candidateId": "lint-brush",
+            "kind": "social",
+            "date": "2026-12-16",
+            "market": "US",
+            "verified": true,
+            "geography": "unknown",
+            "availability": "available",
+            "source": "https://www.reddit.com/comments/1mmy1en",
+            "searchQuery": "reusable velvet lint brush cat hair clothes",
+            "signalType": "problem",
+            "independent": true,
+            "buyerSignal": "Người đăng đã có con lăn cho sofa và hỏi dụng cụ riêng cho quần áo. Một người đề xuất Evercare Magik mặt nhung, chải ngược chiều trên khăn để làm sạch đầu chải.",
+            "demoIdea": "Quay hai thao tác riêng, chải một chiều trên áo, rồi gạt lông khỏi mặt chải trên khăn."
+          },
+          {
+            "candidateId": "lint-brush",
+            "kind": "social",
+            "date": "2026-12-16",
+            "market": "US",
+            "verified": true,
+            "geography": "unknown",
+            "availability": "available",
+            "source": "https://www.reddit.com/comments/1xtfrm4",
+            "searchQuery": "red directional velvet lint brush on clothes",
+            "signalType": "problem",
+            "independent": true,
+            "buyerSignal": "Có người trong thảo luận về dụng cụ dùng lại cho biết đã chuyển sang bàn chải nhung có hướng chải cho quần áo. Không nêu mã của bàn chải hoặc thị trường.",
+            "demoIdea": "So trên cùng áo tối màu với lăn băng dính thường. Quay cảnh cùng số lượt và phần lông còn sót."
+          },
+          {
+            "candidateId": "lint-brush",
+            "kind": "social",
+            "date": "2026-12-16",
+            "market": "US",
+            "verified": true,
+            "geography": "unknown",
+            "availability": "unavailable",
+            "source": "https://www.youtube.com/watch?v=yegOyPZJ0Ec",
+            "searchQuery": "Evercare Magik double sided lint brush demonstration",
+            "signalType": "unclassified",
+            "independent": false,
+            "buyerSignal": "Chỉ mục YouTube ghi Evercare Magik hai mặt. Chưa mở được video gốc để xác nhận chất liệu, hướng chải và kết quả.",
+            "demoIdea": "Giữ link để đối chiếu mẫu. Chỉ ghi demo sau khi xem được cảnh chải và làm sạch mặt chải."
+          }
+        ]
+      }
+    },
+    {
+      "savedAt": "2026-12-16T07:26:00.000Z",
+      "workspace": {
+        "schema": "onelab-discovery/v1",
+        "mode": "live",
+        "market": "US",
+        "topic": "cable storage pouch organizer",
+        "selected": "cable-storage-pouch-organizer",
+        "reports": [{"provider": "social_lead", "platform": "social", "market": "US", "topic": "cable storage pouch organizer", "runAt": "2026-12-16", "rows": []}],
+        "manual": [
+          {
+            "candidateId": "cable-storage-pouch-organizer", "kind": "social", "date": "2026-12-16", "market": "US", "verified": true,
+            "source": "https://www.reddit.com/comments/1skgwbw", "availability": "available", "geography": "outside_us",
+            "geographyBasis": "Tác giả cho biết ở Ireland. Chưa xác định thị trường của người hỏi chỗ mua.",
+            "signalType": "purchase", "independent": false,
+            "buyerSignal": "Người đi công tác cần túi nhỏ để bớt mang dây thừa. Có người hỏi chỗ mua chiếc túi trong bài.",
+            "demoIdea": "Quay cảnh xếp một củ sạc và hai cáp vào túi, đóng khóa rồi cất vào ngăn trước của ba lô."
+          },
+          {
+            "candidateId": "cable-storage-pouch-organizer", "kind": "social", "date": "2026-12-16", "market": "US", "verified": true,
+            "source": "https://www.reddit.com/comments/1xf1sqt", "availability": "available", "geography": "unknown",
+            "signalType": "problem", "independent": false,
+            "buyerSignal": "Có người dùng túi đồ vệ sinh để lấy sạc và cáp nhanh khi đi máy bay hoặc tàu.",
+            "demoIdea": "Dùng cùng bộ sạc và dây để so thao tác lấy đúng cáp bằng một tay giữa mẫu và túi khóa kéo thường."
+          }
+        ]
+      }
+    },
+    {
+      "savedAt": "2026-12-17T02:23:51.138Z",
+      "workspace": {
+        "schema": "onelab-discovery/v1",
+        "mode": "live",
+        "market": "US",
+        "topic": "reusable pet hair roller",
+        "selected": "pet-hair-roller",
+        "reports": [{"provider": "social_lead", "platform": "social", "market": "US", "topic": "reusable pet hair roller", "runAt": "2026-12-16", "rows": []}],
+        "manual": [
+          {
+            "candidateId": "pet-hair-roller", "kind": "social", "date": "2026-12-16", "market": "US", "verified": true,
+            "source": "https://www.reddit.com/comments/1y8bkp0", "availability": "available", "geography": "unknown",
+            "searchQuery": "reusable pet hair roller", "signalType": "problem", "independent": false,
+            "buyerSignal": "Người dùng nói lông mèo bám vào ghế vải và mô tả cách dùng loại lăn có khoang thu lông. Lông đôi lúc mắc ở hai bên con lăn.",
+            "demoIdea": "Quay số lượt lăn thực tế trên ghế vải bằng đúng mẫu, mở khoang thu và cho thấy phần lông còn mắc nếu có."
+          },
+          {
+            "candidateId": "pet-hair-roller", "kind": "social", "date": "2026-12-16", "market": "US", "verified": true,
+            "source": "https://www.reddit.com/comments/1xg7tfy", "availability": "available", "geography": "unknown",
+            "searchQuery": "reusable pet hair roller", "signalType": "problem", "independent": false,
+            "buyerSignal": "Chủ nhà có hai mèo hỏi cách xử lý lông trên ghế. Có người đề xuất con lăn dùng lại, hút bụi hoặc dùng găng tay.",
+            "demoIdea": "Chia cùng một đệm ghế thành hai vùng và thử con lăn với công cụ đang dùng, cùng lượng lông và thời gian."
+          },
+          {
+            "candidateId": "pet-hair-roller", "kind": "social", "date": "2026-12-16", "market": "US", "verified": true,
+            "source": "https://www.youtube.com/watch?v=4BPgiQJF1iw", "availability": "unavailable", "geography": "unknown",
+            "searchQuery": "ChomChom Roller reusable pet hair on couch review", "signalType": "unclassified", "independent": false,
+            "buyerSignal": "Mô tả video được lập chỉ mục nêu thử con lăn trên ghế vải, thảm và ghế ô tô. Chưa mở được video gốc để xác nhận cấu hình, cách quay hoặc kết quả.",
+            "demoIdea": "Dùng ghế vải làm bề mặt chung. Quay liên tục số lượt lăn đã định trước rồi mở khoang để thấy lượng lông thu được."
+          },
+          {
+            "candidateId": "pet-hair-roller", "kind": "social", "date": "2026-12-16", "market": "US", "verified": true,
+            "source": "https://www.reddit.com/comments/1wdkrgq", "availability": "available", "geography": "unknown",
+            "searchQuery": "ChomChom pet hair roller embedded couch hair", "signalType": "problem", "independent": true,
+            "buyerSignal": "Chủ ghế cho biết đã đặt con lăn ChomChom. Họ lấy được một phần lông, phần còn lại vẫn bám vào vải. Chưa xác định mã mẫu và thị trường.",
+            "demoIdea": "Dùng cùng số lượt lăn trên hai mẫu vải, với lông rời và lông ghim vào sợi. Quay cận phần còn lại trước khi dùng công cụ khác."
+          },
+          {
+            "candidateId": "pet-hair-roller", "kind": "social", "date": "2026-12-16", "market": "US", "verified": true,
+            "source": "https://www.reddit.com/comments/1wb5azb", "availability": "available", "geography": "unknown",
+            "searchQuery": "ChomChom reusable roller rental couch pet hair", "signalType": "problem", "independent": true,
+            "buyerSignal": "Chủ chỗ lưu trú hỏi cách dọn lông trên ghế khi nguồn điện hạn chế. Một người khác nói dùng con lăn ChomChom để dọn ghế. Người hỏi cuối cùng dùng gạt nước và con lăn đã có.",
+            "demoIdea": "Bấm giờ dọn hai phần đệm ghế cùng kích thước bằng con lăn có khoang và dụng cụ đang dùng, rồi thử dọn khoang sau mỗi lượt."
+          },
+          {
+            "candidateId": "pet-hair-roller", "kind": "social", "date": "2026-12-16", "market": "US", "verified": true,
+            "source": "https://www.tiktok.com/@thisisprobablyaboutacat/video/6814888995605056774", "availability": "unavailable", "geography": "unknown",
+            "searchQuery": "ChomChom roller on floral chair cover TikTok", "signalType": "unclassified", "independent": false,
+            "buyerSignal": "Apartment Therapy dẫn đúng link và mô tả cảnh lăn trên vỏ ghế hoa. Lần đối chiếu này chưa mở được clip gốc để kiểm cấu hình và kết quả.",
+            "demoIdea": "Quay cận vải có hoa văn từ cùng vị trí và ánh sáng trước khi lăn, sau số lượt cố định, rồi mở khoang."
+          },
+          {
+            "candidateId": "pet-hair-roller", "kind": "social", "date": "2026-12-16", "market": "US", "verified": true,
+            "source": "https://buyifworks.com/reviews/chomchom-roller/", "availability": "available", "geography": "unknown",
+            "searchQuery": "ChomChom original roller couch waste chamber video", "signalType": "demo", "independent": false,
+            "buyerSignal": "Đã mở clip 12 giây về ChomChom Original. Hình cho thấy con lăn trên ghế vải, nắp khoang mở và thao tác lấy lông. Clip trang đánh giá dùng không phải phép thử có đối chứng.",
+            "demoIdea": "Quay ghế và phần còn sót sau số lượt lăn cố định, rồi mở và đổ khoang trong cùng cảnh. Quay lại bằng chính mẫu sẽ bán."
+          },
+          {
+            "candidateId": "pet-hair-roller", "kind": "social", "date": "2026-12-16", "market": "US", "verified": true,
+            "source": "https://www.reddit.com/comments/1x9uny6", "availability": "available", "geography": "unknown",
+            "searchQuery": "ChomChom reusable roller pet hair ordered", "signalType": "purchase", "independent": false,
+            "buyerSignal": "Người đăng hỏi cách gỡ lông trên áo rồi cập nhật đã đặt ChomChom. Chưa rõ bản thường hay bản nhỏ, địa điểm và giá đã trả.",
+            "demoIdea": "Thử khả năng làm sạch trên ghế trước. Chỉ thêm cảnh trên áo nếu mẫu qua thử nghiệm trên vải mềm."
+          },
+          {
+            "candidateId": "pet-hair-roller", "kind": "social", "date": "2026-12-16", "market": "US", "verified": true,
+            "source": "https://www.reddit.com/comments/1scela8/_/oeadroy", "availability": "available", "geography": "unknown",
+            "searchQuery": "reusable pet hair roller couch before after model", "signalType": "unclassified", "independent": false,
+            "buyerSignal": "Bài về ghế vải có câu hỏi tên sản phẩm. Tác giả xác nhận dụng cụ trong bài là Black & Decker HMSCT0001. Bình luận còn nhắc bản ChomChom cỡ lớn và cỡ nhỏ.",
+            "demoIdea": "Giữ làm đối chiếu khi tách mã mẫu. Quay tên mẫu và toàn bộ thân con lăn để người xem nhận đúng phiên bản."
+          }
+        ]
+      }
+    },
+    {
+      "savedAt": "2026-12-16T07:43:00.000Z",
+      "workspace": {
+        "schema": "onelab-discovery/v1",
+        "mode": "live",
+        "market": "US",
+        "topic": "travel electronics cable organizer",
+        "selected": "social-variant-58cf00d603164094b0458b0744816648",
+        "reports": [{
+          "provider": "social_lead", "platform": "social", "market": "US", "topic": "travel electronics cable organizer", "runAt": "2026-12-16", "rows": [],
+          "variants": [
+            {"id": "social-variant-58cf00d603164094b0458b0744816648", "name": "three layer travel electronics organizer pouch", "parentId": "electronics-cable-organizer"},
+            {"id": "social-variant-ef45309a309541eaafae3a75bab49294", "name": "small hard shell cable organizer pouch", "parentId": "electronics-cable-organizer"}
+          ]
+        }],
+        "compared": ["social-variant-58cf00d603164094b0458b0744816648", "social-variant-ef45309a309541eaafae3a75bab49294"],
+        "manual": [
+          {
+            "candidateId": "social-variant-58cf00d603164094b0458b0744816648", "kind": "social", "date": "2026-12-16", "market": "US", "verified": true,
+            "source": "https://www.youtube.com/watch?v=t6TapT85nmE", "publishedOn": "2017-08-10", "availability": "available", "geography": "unknown",
+            "signalType": "unclassified", "independent": false,
+            "buyerSignal": "Nội dung của hãng giới thiệu túi ba tầng cho phụ kiện và thiết bị lớn hơn. Dùng để nhận diện cấu hình trước khi đọc phản hồi người dùng.",
+            "demoIdea": "Quay từng tầng và kiểm sức chứa bằng mẫu túi thật. Đo và ghi riêng sức chứa của mẫu hộp cứng mini."
+          },
+          {
+            "candidateId": "social-variant-ef45309a309541eaafae3a75bab49294", "kind": "social", "date": "2026-12-16", "market": "US", "verified": true,
+            "source": "https://www.youtube.com/watch?v=lkNdqT5PQSY", "availability": "unavailable", "geography": "unknown",
+            "searchQuery": "small hard shell cable organizer pouch", "signalType": "unclassified", "independent": false,
+            "buyerSignal": "Mô tả YouTube giới thiệu hộp EVA cầm tay có khóa kéo, ngăn lưới và móc treo. Chưa mở được video gốc để đối chiếu kích thước hoặc phản hồi.",
+            "demoIdea": "Thử đóng khóa với một cáp cuộn và tai nghe trước. Thử thêm củ sạc nhỏ ở lượt riêng và quay cả giới hạn của mẫu."
+          }
+        ]
+      }
+    },
+    {
+      "savedAt": "2026-12-16T14:10:00.000Z",
+      "workspace": {
+        "schema": "onelab-discovery/v1",
+        "mode": "live",
+        "market": "US",
+        "topic": "under desk cable tray",
+        "selected": "social-variant-aa7c1464a16241ceb155ac73f5f99f20",
+        "reports": [{
+          "provider": "social_lead",
+          "platform": "social",
+          "market": "US",
+          "topic": "under desk cable tray",
+          "runAt": "2026-12-16",
+          "rows": [],
+          "variants": [
+            {"id": "social-variant-aa7c1464a16241ceb155ac73f5f99f20", "name": "fixed steel clamp on under desk cable tray", "parentId": "under-desk-cable-tray"},
+            {"id": "social-variant-8f377ae5788d4c1c9d3f208a60f8082a", "name": "screw mount under desk cable tray", "parentId": "under-desk-cable-tray"}
+          ]
+        }],
+        "manual": [
+          {
+            "candidateId": "social-variant-aa7c1464a16241ceb155ac73f5f99f20", "kind": "social", "date": "2026-12-16", "market": "US", "verified": true,
+            "source": "https://www.reddit.com/comments/1w1q4tx", "availability": "available", "geography": "unknown",
+            "signalType": "problem", "independent": true,
+            "buyerSignal": "Người dùng bàn nâng hạ muốn gom dây nhưng thùng ngăn kéo dày 4,75 inch. Kẹp tiêu chuẩn họ tìm được không mở đủ rộng.",
+            "demoIdea": "Dùng thước đo khoảng mở của kẹp và mép bàn. Quay một mép phẳng lắp được và một mép dày hơn giới hạn."
+          },
+          {
+            "candidateId": "social-variant-aa7c1464a16241ceb155ac73f5f99f20", "kind": "social", "date": "2026-12-16", "market": "US", "verified": true,
+            "source": "https://www.reddit.com/comments/15eaml3", "availability": "available", "geography": "unknown",
+            "signalType": "problem", "independent": true,
+            "buyerSignal": "Một bài cũ ghi nhận khay kẹp đã mua bị vướng nẹp kim loại làm dày mép bàn. Mã sản phẩm và thị trường chưa rõ.",
+            "demoIdea": "Đặt thước qua cả mặt bàn và nẹp kim loại để kiểm khoảng mở thực tế của kẹp."
+          },
+          {
+            "candidateId": "social-variant-aa7c1464a16241ceb155ac73f5f99f20", "kind": "social", "date": "2026-12-16", "market": "US", "verified": true,
+            "source": "https://www.reddit.com/comments/1skce7d", "availability": "available", "geography": "outside_us",
+            "geographyBasis": "Người đăng nói muốn tìm sản phẩm mua tại Australia.",
+            "signalType": "problem", "independent": false,
+            "buyerSignal": "Tấm gỗ đứng bên dưới mặt bàn chặn chỗ đưa kẹp chữ C vào. Độ dày mặt bàn riêng không đủ để xác định có lắp được.",
+            "demoIdea": "Quay từ dưới mặt bàn để cho thấy lượng không gian trống cần cho chân kẹp và vị trí khung cản."
+          },
+          {
+            "candidateId": "social-variant-aa7c1464a16241ceb155ac73f5f99f20", "kind": "social", "date": "2026-12-16", "market": "US", "verified": true,
+            "source": "https://www.youtube.com/watch?v=T46uHwpZ4XE", "publishedOn": "2023-12-08", "availability": "unavailable", "geography": "unknown",
+            "signalType": "unclassified", "independent": false,
+            "buyerSignal": "Video hãng được lập chỉ mục theo đúng mã VIVO DESK-CM6L-B. Đã đối chiếu cấu hình qua trang thông số của hãng và chưa mở được video gốc.",
+            "demoIdea": "Quay cảnh đặt ổ cắm và hai cục nguồn vào khay. Kiểm tra khoảng trống và độ chùng dây ở cả hai vị trí của bàn nâng hạ."
+          },
+          {
+            "candidateId": "social-variant-aa7c1464a16241ceb155ac73f5f99f20", "kind": "social", "date": "2026-12-16", "market": "US", "verified": true,
+            "source": "https://www.reddit.com/comments/1xtn2a5", "publishedOn": "2026-11-11", "availability": "available", "geography": "unknown",
+            "signalType": "problem", "independent": true,
+            "buyerSignal": "Một người dùng nói đã chọn khay kẹp kim loại để đỡ ổ cắm và dây mà không khoan. Họ cho rằng bộ dây và ổ cắm quá nặng để dùng băng dính hai mặt. Đây là nhận xét sử dụng, chưa có tải trọng đo.",
+            "demoIdea": "Đặt cùng ổ cắm và hai cục nguồn chưa cắm điện vào khay. Quay cận mép kẹp trước và sau khi nâng hạ bàn để kiểm tra xê dịch."
+          }
+        ]
+      }
+    },
+    {
+      "savedAt": "2026-12-16T07:59:00.000Z",
+      "workspace": {
+        "schema": "onelab-discovery/v1",
+        "mode": "live",
+        "market": "US",
+        "topic": "bathtub drain hair catcher",
+        "selected": "social-variant-fd21e85234e74beb996b1637a329ae93",
+        "reports": [{
+          "provider": "social_lead",
+          "platform": "social",
+          "market": "US",
+          "topic": "bathtub drain hair catcher",
+          "runAt": "2026-12-16",
+          "rows": [],
+          "variants": [
+            {"id": "social-variant-fd21e85234e74beb996b1637a329ae93", "name": "domed hair catcher over pop-up bathtub drain", "parentId": "bathtub-drain-hair-catcher"},
+            {"id": "social-variant-ce3a9af56d7f4119b42d95f9803d0dd2", "name": "in-drain hair catcher for removable bathtub stopper", "parentId": "bathtub-drain-hair-catcher"}
+          ]
+        }],
+        "compared": ["social-variant-fd21e85234e74beb996b1637a329ae93", "social-variant-ce3a9af56d7f4119b42d95f9803d0dd2"],
+        "manual": [
+          {
+            "candidateId": "social-variant-fd21e85234e74beb996b1637a329ae93", "kind": "social", "date": "2026-12-16", "market": "US", "verified": true,
+            "source": "https://www.reddit.com/comments/1w59hbv", "availability": "available", "geography": "unknown",
+            "searchQuery": "bathtub drain hair catcher for pop-up stopper", "signalType": "problem", "independent": false,
+            "buyerSignal": "Người đăng có nút nhấn không tháo được và thanh ngang bên dưới. Họ kể loại lắp trong không vừa và đang dùng lưới đặt ngoài. Bài giúp nhận diện tình huống cần chụp phủ, chưa có đánh giá riêng về mẫu vòm.",
+            "demoIdea": "Quay từ bên hông để thấy vòm có chạm nút khi nút đang mở hay không. Sau đó thử lượng tóc và nước bằng nhau với và không có mẫu."
+          },
+          {
+            "candidateId": "social-variant-ce3a9af56d7f4119b42d95f9803d0dd2", "kind": "social", "date": "2026-12-16", "market": "US", "verified": true,
+            "source": "https://www.reddit.com/comments/1i3a1l4", "availability": "available", "geography": "unknown",
+            "searchQuery": "bathtub drain hair catcher for small opening", "signalType": "problem", "independent": false,
+            "buyerSignal": "Người đăng tìm cách giữ tóc cho lỗ thoát khoảng 1,5 inch. Loại họ dùng có phần lắp vào lỗ nhưng tóc và cặn xà phòng bám khó vệ sinh.",
+            "demoIdea": "Đo miệng thoát, đặt đúng mẫu, xả rồi quay trọn thao tác tháo tóc, rửa và lắp lại."
+          }
+        ]
+      }
+    }
+  ]
+}

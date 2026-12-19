@@ -1,6 +1,8 @@
+import { createPlannerWeb } from './planner-web.mjs';
+
 // Owner-only, one search per POST; eBay may also mint an app token. Runtime secrets never
 // enter the asset map, workspace records, audit trail or provider diagnostics.
-export function createResearch({ json, error, unsupported, readJson, token, email, phone }) {
+export function createResearch({ json, error, unsupported, readJson, token, email, phone, tiktokShopProductLink }) {
   const providers = {
     dataforseo:       { bucket: 'dataforseo', paid: true, daily: 10, interval: 6000 },
     dataforseo_ideas: { bucket: 'dataforseo', paid: true, daily: 10, interval: 6000 },
@@ -9,13 +11,36 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
     ebay_browse:      { bucket: 'ebay_browse', paid: false, daily: 20, interval: 3000 },
     gsc:              { bucket: 'gsc', paid: false, daily: 30, interval: 3000 },
     google_planner:   { bucket: 'google_planner', paid: false, daily: 20, interval: 10000 },
+    google_planner_web: { bucket: 'google_planner_web', paid: false, daily: 20, interval: 10000 },
     google_trending:  { bucket: 'google_trending', paid: false, daily: 20, interval: 10000 }
   };
   const radarPolicy={bucket:'fastmoss_radar',paid:true,daily:10,interval:6000};
+  const radarQuotaPolicy={bucket:'fastmoss_quota',paid:false,daily:10,interval:6000};
+  const radarPaths={videos:'/video/v1/search',products:'/product/v1/search',
+    product_videos:'/product/v1/videoList',creators:'/product/v1/creatorList'};
   const socialPolicy={bucket:'lifehacks_community',paid:false,daily:10,interval:60000};
   const socialSources=[
     {site:'lifehacks',name:'Lifehacks',path:'https://lifehacks.stackexchange.com/'},
     {site:'diy',name:'Home Improvement',path:'https://diy.stackexchange.com/'}
+  ];
+  const petHairSources=[
+    {site:'pets',name:'Pets Stack Exchange',searchTitle:'fur'},
+    {...socialSources[0],searchTitle:'hair'}
+  ];
+  const petFur=/\b(?:(?:pet|cat|dog|animal) (?:hair|fur)|fur)\b/;
+  const petHairThemes=[
+    {id:'fur-upholstery',name:'Lông thú bám ghế, thảm hoặc đệm',seed:'pet hair remover for upholstery',
+      idea:'Tách lông nằm trên mặt vải khỏi lông cắm vào sợi. Thử trên cùng một bề mặt.',
+      fits:t=>petFur.test(t)&&/\b(?:couch(?:es)?|sofas?|upholster\w*|furniture|cushions?|carpets?|rugs?)\b/.test(t)},
+    {id:'fur-clothes',name:'Lông thú bám quần áo khi mặc hoặc giặt',seed:'pet hair remover for clothes',
+      idea:'Phân biệt làm sạch lúc đang mặc với xử lý trong máy giặt.',
+      fits:t=>petFur.test(t)&&/\b(?:clothes|clothing|laundry|washing machine|fleece|jackets?|socks?)\b/.test(t)}
+  ];
+  const petHairProducts=[
+    ['fabric-fur-roller',['fur-upholstery'],'Con lăn lấy lông trên ghế vải','reusable pet hair roller',
+      /\b(?:couch(?:es)?|sofas?|upholster\w*|cushions?)\b/,'So trên ghế vải với cách dọn đang dùng, rồi mở khoang để kiểm lượng lông thu được.'],
+    ['clothes-lint-brush',['fur-clothes'],'Bàn chải lấy lông trên quần áo','reusable lint brush for clothes',
+      /\b(?:clothes|clothing|fleece|jackets?|socks?)\b/,'Thử trên vải thông thường và vải mỏng để xem sợi có bị kéo xù.']
   ];
   const themes=[
     {id:'food-boxes',name:'Hộp và nắp đựng đồ ăn khó sắp xếp',seed:'food container lid organizer',
@@ -55,19 +80,38 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
     'fridge-bin':/\b(?:on (?:the |my |our )?(?:fridge|refrigerator)|above (?:the |my |our )?(?:fridge|refrigerator)|top of (?:the |my |our )?(?:fridge|refrigerator))\b/,
     'utility-shelf':/\b(?:fix|install\w*|mount\w*|wall|ceiling|joists?|overhead|next to existing cabinet)\b/,
     'no-drill':/\b(?:joists?|ceiling)\b|\bhang\w*\b.*\b(?:from|on)\b.*\bwall\b/,
-    'bath-caddy':/\b(?:shavers?|trimmers?|holster|razors?)\b/
+    'bath-caddy':/\b(?:shavers?|trimmers?|holster|razors?)\b/,
+    'clothes-lint-brush':/\b(?:laundry|washing machine|tumble dry\w*|dryer)\b/
+  };
+  const communityScopes={
+    home_storage:{topic:'storage',sources:socialSources,themes,productForms},
+    pet_hair_cleanup:{topic:'pet hair',sources:petHairSources,themes:petHairThemes,productForms:petHairProducts}
   };
   const taxonomyPolicy={bucket:'google_taxonomy',paid:false,daily:24,interval:3000};
   const taxonomyURL='https://www.google.com/basepages/producttype/taxonomy-with-ids.en-US.txt';
-  const homeRoot='Home & Garden > Household Supplies > Storage & Organization > ';
-  const homeTypes={
-    '8058':['Household Drawer Organizer Inserts','Khay chia ngăn kéo','drawer organizer insert'],
-    '3561':['Household Storage Bags','Túi đựng đồ','household storage bag'],
-    '6986':['Household Storage Caddies','Giỏ xách đựng đồ','household storage caddy'],
-    '5631':['Household Storage Containers','Hộp đựng đồ','household storage container'],
-    '5559':['Clothing & Closet Storage > Shoe Racks & Organizers','Kệ và bộ xếp giày','shoe rack organizer'],
-    '5707':['Storage Hooks & Racks > Utility Hooks','Móc treo đa dụng','utility storage hook']
+  const taxonomyScopes={
+    home_storage:{root:'Home & Garden > Household Supplies > Storage & Organization > ',types:{
+      '8058':['Household Drawer Organizer Inserts','Khay chia ngăn kéo','drawer organizer insert'],
+      '3561':['Household Storage Bags','Túi đựng đồ','household storage bag'],
+      '6986':['Household Storage Caddies','Giỏ xách đựng đồ','household storage caddy'],
+      '5631':['Household Storage Containers','Hộp đựng đồ','household storage container'],
+      '5559':['Clothing & Closet Storage > Shoe Racks & Organizers','Kệ và bộ xếp giày','shoe rack organizer'],
+      '5707':['Storage Hooks & Racks > Utility Hooks','Móc treo đa dụng','utility storage hook']
+    }},
+    craft_kits:{root:'Arts & Entertainment > Hobbies & Creative Arts > Arts & Crafts > Art & Craft Kits > ',types:{
+      '7096':['Needlecraft Kits','Bộ thêu và đan móc','needlecraft kit'],
+      '6382':['Fabric Repair Kits','Bộ vá vải','fabric repair kit'],
+      '502979':['Jewelry Making Kits','Bộ làm trang sức','jewelry making kit'],
+      '503758':['Scrapbooking & Stamping Kits','Bộ làm album và đóng dấu','scrapbooking kit']
+    }},
+    pet_accessories:{root:'Animals & Pet Supplies > Pet Supplies > ',types:{
+      '6385':['Pet Grooming Supplies > Pet Combs & Brushes','Lược và bàn chải chải lông','pet grooming brush'],
+      '6251':['Pet Carriers & Crates','Túi và lồng vận chuyển','small pet carrier'],
+      '6249':['Pet Leashes','Dây dắt thú cưng','pet leash'],
+      '6252':['Pet Bowls, Feeders & Waterers','Bát ăn và dụng cụ cho ăn uống','pet feeding bowl']
+    }}
   };
+  const taxonomyIds=new Set(Object.values(taxonomyScopes).flatMap(group=>Object.keys(group.types)));
   // Keyword Tool v2 OpenAPI extensions: x-kt-search-types, x-kt-languages-by-provider.
   const platforms = {
     google:  ['en',    ['suggestions', 'related', 'questions', 'prepositions']],
@@ -108,6 +152,7 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
       printable(env.DATAFORSEO_PASSWORD, 8, 256);
     return {
       discussion_history: !!env?.DB, google_trending: !!env?.DB, google_planner: allowed && plannerReady(env),
+      google_planner_web: allowed && plannerWeb.ready(env.GOOGLE_PLANNER_WEB_SESSION),
       dataforseo: dfs, dataforseo_ideas: dfs,
       fastmoss_radar: allowed && printable(env.FASTMOSS_API_KEY, 12, 512),
       ebay_browse: allowed && printable(env.EBAY_CLIENT_ID, 12, 256) && !/[:]|-SBX-/i.test(env.EBAY_CLIENT_ID) &&
@@ -131,33 +176,74 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
       if (!text(body.platform) || !Object.hasOwn(platforms, body.platform) ||
           !platforms[body.platform][1].includes(body.suggestionKind)) return null;
     }
+    if (body.provider === 'youtube' && body.videoResearch === true) keys.push('videoResearch');
+    if (body.provider === 'youtube' && body.videoResearch === true && body.discoverRecent === true)
+      keys.push('discoverRecent');
     if (Object.keys(body).some(k => !keys.includes(k))) return null;
     return { ...body, keyword };
   }
-  async function reserve(db, policy, now) {
+  function lookupWait(row, policy, now) {
+    if (!row || !Number.isSafeInteger(row.last_run_ms) || !Number.isSafeInteger(row.attempts)) return null;
+    const day = new Date(now).toISOString().slice(0,10);
+    const storedDay = Date.parse(row.utc_day+'T00:00:00.000Z');
+    const daily = row.utc_day>=day && row.attempts>=policy.daily;
+    const retry = Math.max(row.last_run_ms+policy.interval,storedDay+(daily?86400000:0),row.upstream_retry_ms??0);
+    const seconds = Math.ceil((retry-now)/1000);
+    if (!Number.isFinite(seconds) || seconds<1 || seconds>172800) return null;
+    const limit=retry===row.upstream_retry_ms?'upstream':daily?'daily':'cooldown';
+    return {limit,retryAt:new Date(now+seconds*1000).toISOString(),retryAfterSeconds:seconds};
+  }
+  function plannerWaitHeaders(row) {
+    const wait = lookupWait(row, providers.google_planner_web, Date.now());
+    return wait ? {'x-onelab-planner-retry-after':String(wait.retryAfterSeconds),
+      'x-onelab-planner-retry-at':wait.retryAt,'x-onelab-planner-retry-limit':wait.limit} : {};
+  }
+  function fastMossWait(retryAt,now){
+    const seconds=Math.ceil((retryAt-now)/1000);
+    if(!Number.isSafeInteger(seconds)||seconds<1||seconds>172800)return null;
+    return json({error:'rate_limited',provider:'fastmoss_radar',limit:'upstream',
+      retryAt:new Date(retryAt).toISOString(),retryAfterSeconds:seconds},429,{'Retry-After':String(seconds)});
+  }
+  async function reserve(db, policy, now, radarFeed=null) {
     // One SQL statement serializes attempts across isolates and tabs. A timeout
     // may already have used a provider credit; deliberately do not issue a refund.
-    // Both statements are constants. No user-provided identifier enters SQL.
-    const insert = policy.bucket === 'ebay_browse' ?
-      'INSERT INTO ebay_research_limits ' : policy.bucket === 'fastmoss_radar' ?
-      'INSERT INTO fastmoss_radar_limits ' : policy.bucket === 'google_taxonomy' ?
-      'INSERT INTO taxonomy_scan_limits ' : policy.bucket === 'lifehacks_community' ?
-      'INSERT INTO community_scan_limits ' : ['google_trending','google_planner'].includes(policy.bucket) ?
-      'INSERT INTO google_demand_limits ' : 'INSERT INTO research_limits ';
-    const result = await db.prepare(
-      insert + '(bucket, utc_day, attempts, last_run_ms) VALUES (?, ?, 1, ?) ' +
+    // Table names come only from the policies declared in this module.
+    const tables={ebay_browse:'ebay_research_limits',fastmoss_radar:'fastmoss_radar_limits',fastmoss_quota:'fastmoss_quota_limits',google_taxonomy:'taxonomy_scan_limits',
+      lifehacks_community:'community_scan_limits',google_trending:'google_demand_limits',google_planner:'google_demand_limits',
+      google_planner_web:'google_planner_web_limits'};
+    const table=tables[policy.bucket]??'research_limits';
+    const planner=policy.bucket==='google_planner_web';
+    const columns='utc_day, attempts, last_run_ms'+(planner?', upstream_retry_ms':'');
+    const day=new Date(now).toISOString().slice(0,10);
+    const attempt=radarFeed?'SELECT ?, ?, 1, ? WHERE NOT EXISTS (SELECT 1 FROM fastmoss_retry_after WHERE feed=? AND retry_ms>?)':'VALUES (?, ?, 1, ?)';
+    const reserved = await db.prepare(
+      `INSERT INTO ${table} (bucket, utc_day, attempts, last_run_ms) ${attempt} `+
       'ON CONFLICT(bucket) DO UPDATE SET utc_day=excluded.utc_day, last_run_ms=excluded.last_run_ms, ' +
       'attempts=CASE WHEN utc_day=excluded.utc_day THEN attempts+1 ELSE 1 END ' +
       'WHERE excluded.last_run_ms-last_run_ms>=? AND ' +
-      '(excluded.utc_day>utc_day OR (excluded.utc_day=utc_day AND attempts<?))'
-    ).bind(policy.bucket, new Date(now).toISOString().slice(0, 10), now, policy.interval, policy.daily).run();
-    if (result?.meta?.changes === 0) return false;
-    if (result?.meta?.changes !== 1) throw Error('cannot reserve');
-    return true;
+      '(excluded.utc_day>utc_day OR (excluded.utc_day=utc_day AND attempts<?)) ' +
+      (planner?'AND excluded.last_run_ms>=upstream_retry_ms ':'')+
+      'RETURNING '+columns
+    ).bind(policy.bucket,day,now,...(radarFeed?[radarFeed,now]:[]),policy.interval,policy.daily).first();
+    if (reserved) return { reserved };
+    // The write has already rejected this attempt. This read only estimates the
+    // next eligible time and can never authorize an outbound lookup.
+    let row;
+    try{
+      if(radarFeed){
+        const backoff=await db.prepare('SELECT retry_ms FROM fastmoss_retry_after WHERE feed=?').bind(radarFeed).first();
+        const wait=fastMossWait(backoff?.retry_ms,now);
+        if(wait)return {limited:wait};
+      }
+      row=await db.prepare(`SELECT ${columns} FROM ${table} WHERE bucket=?`).bind(policy.bucket).first();
+    }
+    catch{return {limited:error(429,'rate_limited')};}
+    const wait = lookupWait(row, policy, now);
+    return {limited:wait?json({error:'rate_limited',...wait},429,{'Retry-After':String(wait.retryAfterSeconds)}):error(429,'rate_limited')};
   }
 
   class ProviderError extends Error {}
-  const fail = (code = 'provider_invalid_response') => { throw new ProviderError(code); };
+  const fail = (code = 'provider_invalid_response', retryAt) => { throw Object.assign(new ProviderError(code), {retryAt}); };
   const requireData = value => { if (!value) fail(); };
   function value(x, max = 1e12, integer = false) {
     if (x == null) return null;
@@ -197,6 +283,15 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
     headers: { 'content-type': 'application/json', ...(authorization ? { authorization } : {}) }
   });
   function parseRadar(body) {
+    if(object(body)&&body.feed==='quota'&&Object.keys(body).length===1)return {provider:'fastmoss_radar',feed:'quota'};
+    if(object(body)&&Object.hasOwn(radarPaths,body.feed)){
+      const search=['videos','products'].includes(body.feed),field=search?'keyword':'productId';
+      if(Object.keys(body).some(k=>!['feed',field,'acknowledgePaid'].includes(k))||
+         ('acknowledgePaid' in body&&typeof body.acknowledgePaid!=='boolean')||!text(body[field]))return null;
+      const input=body[field].trim().replace(/ +/g,' ');
+      if(search?!/^[A-Za-z0-9][A-Za-z0-9 '’-]{1,79}$/.test(input)||sensitive(input):!/^\d{5,32}$/.test(input))return null;
+      return {provider:'fastmoss_radar',feed:body.feed,[field]:input,acknowledgePaid:body.acknowledgePaid};
+    }
     if (!object(body) || !['new','top'].includes(body.feed) ||
       Object.keys(body).some(k=>!['feed','categoryId','acknowledgePaid'].includes(k)) ||
       ('acknowledgePaid' in body && typeof body.acknowledgePaid!=='boolean') ||
@@ -206,6 +301,18 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
   function outbound(env, q, now) {
     const { provider, keyword } = q;
     if (provider === 'fastmoss_radar') {
+      if(q.feed==='quota')return post('https://openapi.fastmoss.com/account/quota',{},'Bearer '+env.FASTMOSS_API_KEY);
+      if(q.feed==='products')return post('https://openapi.fastmoss.com'+radarPaths.products,{
+        keywords:keyword,filter:{region:'US',off_shelves:0},page:1,pagesize:10
+      },'Bearer '+env.FASTMOSS_API_KEY);
+      if(Object.hasOwn(radarPaths,q.feed)){
+        const search=q.feed==='videos',end=Math.floor(now/1000);
+        const filter=search?{region:'US',create_time_range:{min:end-30*86400,max:end}}:
+          {product_id:q.productId,...(q.feed==='product_videos'?{days:30}:{})};
+        return post('https://openapi.fastmoss.com'+radarPaths[q.feed],{
+          ...(search?{keywords:keyword,orderby:[{field:'create_time',order:'desc'}]}:{}),filter,page:1,pagesize:10
+        },'Bearer '+env.FASTMOSS_API_KEY);
+      }
       const fresh=q.feed==='new',endDate=dateWindow(now).endDate;
       return post('https://openapi.fastmoss.com/product/v1/rank/'+(fresh?'newListed':'topSelling'),{
         filter:{region:'US',date_info:{type:'day',value:endDate},...(q.categoryId?{category_id:q.categoryId}:{})},
@@ -235,6 +342,12 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
         part: 'snippet', type: 'video', q: keyword, maxResults: '8', order: 'relevance',
         regionCode: 'US', relevanceLanguage: 'en', safeSearch: 'strict'
       });
+      if (q.videoResearch) {
+        const days = q.discoverRecent ? 30 : 180;
+        params.set('publishedAfter', new Date(now - days * 86400000).toISOString());
+        if (q.discoverRecent) params.set('maxResults', '24');
+        params.set('videoDuration', 'short');
+      }
       return { url: 'https://youtube.googleapis.com/youtube/v3/search?' + params,
         method: 'GET', headers: { 'x-goog-api-key': env.YOUTUBE_API_KEY } };
     }
@@ -302,7 +415,14 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
         }
         requireData(take === part.value.byteLength);
       }
-      return { data: JSON.parse(buffer + decoder.decode()), capped: false };
+      buffer += decoder.decode();
+      if (provider === 'google_planner_web') {
+        requireData(buffer.startsWith(")]}'\n") || buffer.startsWith(")]}'\r\n"));
+        buffer = buffer.slice(4);
+      }
+      const preserveId=provider==='fastmoss_radar'?(key,value,context)=>
+        ['video_id','uid','product_id'].includes(key)&&typeof value==='number'&&/^\d+$/.test(context?.source??'')?context.source:value:undefined;
+      return { data: JSON.parse(buffer,preserveId), capped: false };
     } catch (err) {
       if (err?.name === 'AbortError') throw err;
       fail();
@@ -314,8 +434,20 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
   // Public taxonomy is a classification of product types, not a feed of
   // consumer demand or marketplace inventory. Only project the chosen slice.
   let taxonomyCache=null;
-  async function readTaxonomy(now) {
-    if (taxonomyCache && now>=taxonomyCache.read && now-taxonomyCache.read<15*60000) return taxonomyCache.report;
+  function taxonomyReport(scope,snapshot) {
+    const {root,types}=taxonomyScopes[scope],rows=[];
+    for(const [id,path] of snapshot.matches){
+      if(!Object.hasOwn(types,id))continue;
+      const [suffix,name,seed]=types[id];
+      requireData(path===root+suffix);
+      rows.push({id,name,seed,path});
+    }
+    requireData(rows.length>0);
+    return {provider:'google_taxonomy',kind:'category_only',locale:'en-US',market:'US',scope,version:snapshot.version,
+      runAt:new Date(snapshot.read).toISOString(),source:taxonomyURL,expectedCount:Object.keys(types).length,rows};
+  }
+  async function readTaxonomy(scope,now) {
+    if (taxonomyCache && now>=taxonomyCache.read && now-taxonomyCache.read<15*60000) return taxonomyReport(scope,taxonomyCache);
     const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),12000);
     try {
       const res=await fetch(taxonomyURL,{method:'GET',redirect:'error',credentials:'omit',signal:controller.signal,
@@ -344,14 +476,12 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
       const matches=new Map();
       for(const line of lines){
         const m=/^(\d+) - ([^\x00-\x1f]{1,240})$/.exec(line);
-        if(!m||!Object.hasOwn(homeTypes,m[1]))continue;
-        requireData(!matches.has(m[1])&&m[2]===homeRoot+homeTypes[m[1]][0]);
-        matches.set(m[1],{id:m[1],name:homeTypes[m[1]][1],seed:homeTypes[m[1]][2],path:m[2]});
+        if(!m||!taxonomyIds.has(m[1]))continue;
+        matches.set(m[1],matches.has(m[1])?null:m[2]);
       }
-      requireData(matches.size>0);
-      const report={provider:'google_taxonomy',kind:'category_only',locale:'en-US',market:'US',scope:'home_storage',
-        version,runAt:new Date(now).toISOString(),source:taxonomyURL,rows:[...matches.values()]};
-      taxonomyCache={read:now,report};
+      const snapshot={read:now,version,matches};
+      const report=taxonomyReport(scope,snapshot);
+      taxonomyCache=snapshot;
       return report;
     } catch(err){
       if(controller.signal.aborted||err?.name==='AbortError')fail('provider_timeout');
@@ -371,7 +501,7 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
     for(const t of a)if(b.has(t))common++;
     return common/(a.size+b.size-common)>=0.85;
   }
-  async function collectCommunitySample(db,now,queryTerm=null){
+  async function collectCommunitySample(db,now,queryTerm=null,scope=communityScopes.home_storage){
     const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),18000);
     let upstreamPause=false,failedCode='provider_unavailable';
     async function pause(seconds){
@@ -380,9 +510,10 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
         .bind(now+seconds*1000,socialPolicy.bucket).run();
       upstreamPause=true;
     }
-    async function readSource(site,range){
+    async function readSource({site,searchTitle},range){
       // Safe filter: ID, title, creation/activity, quota and backoff only.
-      const search=range?{title:queryTerm,sort:'creation',fromdate:String(range.from/1000),todate:String(range.to/1000-1)}:{q:'storage',sort:'activity'};
+      const search=range?{title:queryTerm,sort:'creation',fromdate:String(range.from/1000),todate:String(range.to/1000-1)}:
+        {...(searchTitle?{title:searchTitle}:{q:scope.topic}),sort:'activity'};
       const params=new URLSearchParams({site,...search,order:'desc',pagesize:'25',filter:'!-.GhD2Ejv)pR*PJtQT179usL'});
       const r=await fetch('https://api.stackexchange.com/2.3/search/advanced?'+params,{
         method:'GET',headers:{accept:'application/json'},signal:ac.signal,redirect:'error',credentials:'omit',cache:'no-store'});
@@ -409,11 +540,12 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
       const records=[],coverage=[];
       const today=Math.floor(now/sampleDay)*sampleDay;
       const ranges=queryTerm?[{id:'prior',from:today-180*sampleDay,to:today-90*sampleDay},{id:'recent',from:today-90*sampleDay,to:today}]:[null];
-      for(const range of ranges)for(const {site,name} of socialSources){
+      for(const range of ranges)for(const source of scope.sources){
+        const {site,name}=source;
         const scope=range?{window:range.id}:{};
         if(upstreamPause||ac.signal.aborted){coverage.push({site,name,...scope,status:'skipped',received:0,sampled:0,limitReached:false});continue;}
         let items;
-        try{items=await readSource(site,range);}
+        try{items=await readSource(source,range);}
         catch(e){
           failedCode=ac.signal.aborted?'provider_timeout':e instanceof ProviderError?e.message:'provider_unavailable';
           coverage.push({site,name,...scope,status:'unavailable',received:0,sampled:0,limitReached:false});continue;
@@ -446,7 +578,7 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
     const sparePart=!!shopping&&/^(?:(?:an?|the|new|another|some|replacement|spare|matching|mounting|just|only|\d+) )*(?:brackets?|screws?|bolts?|hinges?|fasteners?|end caps?|spare parts?|replacement parts?|parts?)\b/.test(objectPhrase);
     const repair=/\b(?:how (?:to|do i|can i) (?:fix|repair|reattach|re attach)|to (?:fix|repair|reattach|re attach) (?:my|the|our)|landlord (?:must|should|won t) (?:fix|repair|replace)|maintenance request)\b/.test(phrase);
     const tags=[];
-    if(/\b(?:i (?:have|tried|can t|cannot|struggle to|keep losing)|my (?:rental|bathroom|closet|kitchen|drawer|shelf|rack|towels?|containers?|fridge|cables?|shoes?|wardrobe|food containers?))\b/.test(phrase)
+    if(/\b(?:i (?:have|tried|can t|cannot|struggle to|keep losing)|my (?:rental|bathroom|closet|kitchen|drawer|shelf|rack|towels?|containers?|fridge|cables?|shoes?|wardrobe|food containers?|cat|dog|couch|sofa|clothes|fleece))\b/.test(phrase)
       &&/\b(?:tried|can t|cannot|struggle|losing|keeps?|won t|doesn t|never|too (?:small|narrow|shallow)|no (?:space|room)|wobbl\w*|fall\w*|too wet|still wet|does not|stuck)\b/.test(phrase))tags.push('experienceCue');
     if(sparePart)tags.push('sparePart');
     else if(shopping&&!repair)tags.push('purchaseCue');
@@ -458,8 +590,8 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
     .replace(/&(?:#0*39|#x0*27|apos|rsquo);|[’']/g,' ')
     .replace(/&(?:#(?:x[a-f0-9]+|[0-9]+)|[a-z]+);/g,' ')
     .replace(/[^a-z0-9]+/g,' ').trim();
-  async function discussionHistory(db,now,keyword){
-    const {records,coverage,ranges}=await collectCommunitySample(db,now,keyword);
+  async function discussionHistory(db,now,keyword,scope){
+    const {records,coverage,ranges}=await collectCommunitySample(db,now,keyword,communityScopes[scope]);
     const term=normalizeDiscussion(keyword),unique=[];
     const periodCounts={prior:{observed:0,firsthand:0,shopping:0,maintenance:0,unverified:0,excluded:0,duplicates:0},
       recent:{observed:0,firsthand:0,shopping:0,maintenance:0,unverified:0,excluded:0,duplicates:0}};
@@ -479,14 +611,15 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
       unique.push({site,id,created,window,phrase,tags});
     }
     const date=t=>new Date(t).toISOString().slice(0,10);
-    return {kind:'discussion_equal_windows',market:null,keyword,runAt:new Date(now).toISOString(),
+    return {kind:'discussion_equal_windows',market:null,keyword,scope,runAt:new Date(now).toISOString(),
       state:coverage.some(c=>c.status!=='ok')?'partial':coverage.some(c=>c.limitReached)?'capped':'available_pages',
       windows:ranges.map(range=>({id:range.id,start:date(range.from),end:date(range.to-sampleDay),
         ...periodCounts[range.id],coverage:coverage.filter(c=>c.window===range.id).map(({site,status,sampled,received,limitReached})=>({site,status,sampled,received,limitReached})),
         links:unique.filter(x=>x.window===range.id).reverse().slice(0,4).map(x=>({site:x.site,id:String(x.id),date:date(x.created*1000),tags:x.tags}))}))};
   }
   const evidenceEmpty=()=>({experienceCue:0,purchaseCue:0,sparePart:0,repair:0,unverified:0});
-  function analyzeCommunitySample({records,coverage},now){
+  function analyzeCommunitySample({records,coverage},now,scope){
+    const {themes,productForms,topic}=communityScopes[scope];
     const observations=[],excluded={unsafe:0,promotion:0,promotionReview:0,unmatched:0};
     for(const {site,id,created,title} of records){
       if(sensitive(title)||/[<>]/.test(title)){excluded.unsafe++;continue;}
@@ -540,11 +673,11 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
           Number(a.tags.some(x=>x==='experienceCue'||x==='purchaseCue'))||b.created-a.created).slice(0,3)
           .map(o=>({site:o.site,questionId:String(o.id),createdAt:new Date(o.created*1000).toISOString().slice(0,10),tags:o.tags}))}];
     }).sort((a,b)=>b.statedSignals-a.statedSignals||b.recent-a.recent||b.mentions-a.mentions||a.id.localeCompare(b.id)).slice(0,6);
-    return {provider:'lifehacks_community',kind:'discussion_sample',geography:'unknown',scope:'home_storage',topic:'storage',
+    return {provider:'lifehacks_community',kind:'discussion_sample',geography:'unknown',scope,topic,
       network:'Stack Exchange',order:'activity',runAt:new Date(now).toISOString(),sampled:records.length,coverage,duplicates,excluded,rows,shortlist,shortlistKind:'solution_hypotheses'};
   }
-  async function communityIssues(db,now){
-    return analyzeCommunitySample(await collectCommunitySample(db,now),now);
+  async function communityIssues(db,now,scope){
+    return analyzeCommunitySample(await collectCommunitySample(db,now,null,communityScopes[scope]),now,scope);
   }
   function statusError(status, provider, data) {
     const code = data?.error?.code;
@@ -645,6 +778,7 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
   const monthEnums=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
   const normTerm=s=>String(s??'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
   const integerField=x=>value(text(x)&&/^\d{1,13}$/.test(x)?Number(x):x,1e12,true);
+  const plannerWeb = createPlannerWeb({ requireData, payload, fail, statusError, sensitive });
   async function directPlanner(env,keyword,now,signal){
     // No account listing, campaign mutations, forecasts, or upload. No token goes to the browser.
     const common={signal,redirect:'error',credentials:'omit',cache:'no-store'};
@@ -736,8 +870,11 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
   }
   async function directGoogle(q,env,now){
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
-    try{return q.provider==='google_planner'?await directPlanner(env,q.keyword,now,controller.signal):
-       await trendingNow(q.keyword,now,controller.signal);}
+    try{
+      if(q.provider==='google_planner_web')return await plannerWeb.read(env.GOOGLE_PLANNER_WEB_SESSION,q.keyword,now,controller.signal);
+      if(q.provider==='google_planner')return await directPlanner(env,q.keyword,now,controller.signal);
+      return await trendingNow(q.keyword,now,controller.signal);
+    }
     catch(e){if(controller.signal.aborted||e?.name==='AbortError'||e?.name==='TimeoutError')fail('provider_timeout');if(e instanceof ProviderError)throw e;fail('provider_unavailable');}
     finally{clearTimeout(timer);}
   }
@@ -753,6 +890,13 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
       const response = await fetch(url, { ...options, redirect: 'error', credentials: 'omit',
         cache: 'no-store', signal: controller.signal });
       if (ebay && [401, 403].includes(response.status)) ebaySession = null;
+      if(q.provider==='fastmoss_radar'&&[429,503].includes(response.status)){
+        const hint=response.headers.get('retry-after'),received=Date.now();
+        const absolute=hint&&Date.parse(hint);
+        const retryAt=/^\d{1,6}$/.test(hint??'')?received+Number(hint)*1000:
+          Number.isFinite(absolute)&&new Date(absolute).toUTCString()===hint?absolute:0;
+        if(retryAt>received&&retryAt-received<=172800000)fail(response.status===429?'provider_quota':'provider_unavailable',retryAt);
+      }
       let parsed;
       try { parsed = await payload(response, q.provider); }
       catch (e) {
@@ -766,12 +910,60 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
         if (JSON.stringify(result).includes(accessToken)) fail();
         return result;
       }
-      return normalize(q, now, parsed.data, parsed.capped);
+      const result = normalize(q, now, parsed.data, parsed.capped);
+      if (q.videoResearch) {
+        const rows = [...new Map(result.rows.map(row => [row.videoId, row])).values()];
+        const previous = env.ONELAB_RADAR_VIDEO_IDS ?? [];
+        if (rows.length || previous.length) {
+          const stats = await youtubeVideoStats(rows, env.YOUTUBE_API_KEY, controller.signal, previous);
+          result.rows = stats.rows;
+          if (previous.length) result.rechecked = stats.rechecked;
+        }
+        result.videoResearch = true;
+        result.limits = [
+          q.discoverRecent ? 'Tối đa 24 video ngắn đăng trong 30 ngày, có thể xem ở Mỹ.' :
+            'Tối đa 8 video ngắn đăng trong 180 ngày, có thể xem ở Mỹ, giữ thứ tự liên quan của YouTube.',
+          'Lượt xem và bình luận là tổng công khai của video; không xác định được nguồn phân phối.'
+        ];
+      }
+      return result;
     } catch (err) {
       if (controller.signal.aborted || err?.name === 'AbortError' || err?.name === 'TimeoutError') fail('provider_timeout');
       if (err instanceof ProviderError) throw err;
       fail('provider_unavailable');
     } finally { clearTimeout(timer); }
+  }
+
+  async function youtubeVideoStats(rows, key, signal, previous) {
+    // Recheck previously observed IDs in the same bounded videos.list request.
+    const current = new Set(rows.map(row => row.videoId));
+    const ids = new Set(current);
+    for (const id of previous) {
+      if (ids.size >= 50) break;
+      if (typeof id === 'string' && /^[\w-]{11}$/.test(id)) ids.add(id);
+    }
+    const params = new URLSearchParams({part: 'statistics', id: [...ids].join(','),
+      fields: 'items(id,statistics(viewCount,commentCount))'});
+    const byVideo = new Map();
+    try {
+      const response = await fetch('https://youtube.googleapis.com/youtube/v3/videos?' + params, {
+        method: 'GET', headers: {'x-goog-api-key': key}, credentials: 'omit', redirect: 'error', cache: 'no-store', signal
+      });
+      const {data} = await payload(response, 'youtube');
+      if (response.ok && Array.isArray(data?.items) && data.items.length <= ids.size) {
+        for (const item of data.items) {
+          if (ids.has(item?.id)) byVideo.set(item.id, item.statistics);
+        }
+      }
+    } catch {
+      // A failed statistics request still leaves the public search results usable.
+    }
+    const count = input => typeof input === 'string' && /^\d{1,15}$/.test(input) ? Number(input) : null;
+    const metrics = id => ({views: count(byVideo.get(id)?.viewCount), comments: count(byVideo.get(id)?.commentCount)});
+    return {
+      rows: rows.map(row => ({...row, ...metrics(row.videoId)})),
+      rechecked: [...byVideo.keys()].filter(id => !current.has(id)).map(id => ({id, ...metrics(id)}))
+    };
   }
 
   function googleAds(data, capped, ideas) {
@@ -847,9 +1039,91 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
         'Thiếu số liệu được giữ là chưa rõ, không suy thành 0. Không dùng CPC để dự đoán đơn.'
       ] };
   }
+  function fastMossPublished(item, related, now) {
+    const earliest=Date.UTC(2016,0,1);
+    const timestamps=related?[item.video?.create_time,item.create_time]:[item.publish_time];
+    for(const timestamp of timestamps){
+      if(!Number.isSafeInteger(timestamp))continue;
+      const time=related&&timestamp>=earliest?timestamp:timestamp*1000;
+      if(time>=earliest&&time<=now)return new Date(time).toISOString();
+    }
+    const date=related&&item.create_date;
+    return typeof date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&Date.parse(date)>=earliest&&Date.parse(date)<=now&&
+      new Date(date).toISOString().slice(0,10)===date?date:null;
+  }
   function normalizeRadar(q, now, data) {
+    if(q.feed==='quota'){
+      if(data.code!==200&&data.code!==0)fail('provider_unavailable');
+      requireData(Array.isArray(data.data?.endpoints)&&data.data.endpoints.length<=500);
+      const remaining={};
+      for(const [feed,path] of Object.entries(radarPaths)){
+        const matches=data.data.endpoints.filter(row=>row?.endpoint===path);
+        const count=matches[0]?.remaining;
+        remaining[feed]=matches.length===1&&Number.isSafeInteger(count)&&count>=0?count:null;
+      }
+      return {feed:q.feed,remaining};
+    }
     if (data.code!==0) fail('provider_unavailable');
     requireData(object(data.data)&&Array.isArray(data.data.list)&&data.data.list.length<=10);
+    if(q.feed==='products'){
+      const rows=[],seen=new Set();
+      for(const item of data.data.list){
+        const id=item?.product_id;
+        if(item?.region!=='US'||item.off_shelves===1||!text(id)||!/^\d{5,32}$/.test(id)||seen.has(id)||
+           !text(item.title)||!item.title.trim()||sensitive(item.title))continue;
+        seen.add(id);
+        const shop=item.shop?.name;
+        rows.push({id,title:label(item.title,480),region:'US',url:tiktokShopProductLink(item.tiktok_url,id)||null,
+          ...(text(shop)&&shop.trim()&&!sensitive(shop)?{shop:label(shop,120)}:{})});
+      }
+      return {feed:q.feed,market:'US',rows,skipped:data.data.list.length-rows.length,
+        expiresAt:new Date(now+30*60000).toISOString()};
+    }
+    if(!['new','top'].includes(q.feed)){
+      const rows=[],seen=new Set(),creators=q.feed==='creators',related=q.feed==='product_videos';
+      for(const item of data.data.list){
+        requireData(object(item));
+        if((related||creators&&item.product_id!=null)&&item.product_id!==q.productId||!creators&&item.region&&item.region!=='US')continue;
+        const id=creators?item.uid:item.video_id;
+        if(!text(id)||!/^\d{5,32}$/.test(id)||seen.has(id))continue;
+        seen.add(id);
+        const region=/^[A-Z]{2}$/.test(item.region??'')?item.region:null;
+        if(creators){
+          rows.push({id,creator:label(item.nickname??item.unique_id,160),region});
+          continue;
+        }
+        const url=related?item.video?.tiktok_url:item.video_url;
+        const reference=text(url)?/^https:\/\/(?:www\.)?tiktok\.com\/@[\w.-]+\/video\/(\d+)\/?(?:[?#].*)?$/.exec(url):null;
+        const title=related?item.video?.video_desc:item.desc;
+        const published=fastMossPublished(item,related,now);
+        const products=new Map();
+        if(!related&&Array.isArray(item.product_info)){
+          for(const product of item.product_info){
+            if(product?.region!=='US'||!text(product.product_id)||!/^\d{5,32}$/.test(product.product_id))continue;
+            if(!products.has(product.product_id)&&products.size>=10)continue;
+            const link=reference?.[1]===id?tiktokShopProductLink(product.detail_url,product.product_id):'';
+            if(!products.get(product.product_id))products.set(product.product_id,link);
+          }
+        }
+        const productIds=[...products.keys()];
+        const productLinks=Object.fromEntries([...products].filter(([,link])=>link));
+        const creatorIds=new Set([item.uid,related?item.video?.uid:item.creator?.uid]
+          .filter(value=>text(value)&&/^\d{5,32}$/.test(value)));
+        rows.push({id,title:text(title)&&!sensitive(title)?title.trim().slice(0,280):'',
+          url:reference?.[1]===id?url.split(/[?#]/,1)[0]:null,needsReview:reference?.[1]!==id,
+          published,region,productIds,...(Object.keys(productLinks).length?{productLinks}:{}),
+          creatorId:creatorIds.size===1?[...creatorIds][0]:null,
+          ad:[0,1].includes(item.is_ad)?item.is_ad===1:null,comments:value(item.comment_count,1e12,true),views:value(item.play_count,1e12,true)});
+      }
+      const verifiedVideos=rows.filter(row=>row.url);
+      const creatorCoverage=creators?null:{
+        distinct:new Set(verifiedVideos.map(row=>row.creatorId).filter(Boolean)).size,
+        missing:verifiedVideos.filter(row=>!row.creatorId).length,
+        videoLinks:verifiedVideos.length
+      };
+      return {feed:q.feed,productId:q.productId??null,market:'US',rows,windowDays:creators?null:30,creatorCoverage,
+        skipped:data.data.list.length-rows.length,expiresAt:new Date(now+30*60000).toISOString()};
+    }
     const rows=[],seen=new Set(),isNew=q.feed==='new';
     for(const x of data.data.list) {
       requireData(object(x)&&text(x.product_id)&&/^\d{5,32}$/.test(x.product_id)&&x.region==='US');
@@ -881,13 +1155,14 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
     if (q.provider === 'keywordtool') return keywordTool(data, q);
     if (q.provider === 'youtube') {
       const items = data.items ?? (data.pageInfo?.totalResults === 0 ? [] : null);
-      requireData(Array.isArray(items) && items.length <= 8);
+      requireData(Array.isArray(items) && items.length <= (q.discoverRecent ? 24 : 8));
       const rows = items.map(item => {
         const videoId = item?.id?.videoId, snippet = item?.snippet;
         requireData(text(videoId) && /^[A-Za-z0-9_-]{11}$/.test(videoId) && object(snippet) &&
           text(snippet.publishedAt) && /^\d{4}-\d\d-\d\dT/.test(snippet.publishedAt) &&
           Number.isFinite(Date.parse(snippet.publishedAt)));
         return { videoId, url: 'https://www.youtube.com/watch?v=' + videoId,
+          ...(q.videoResearch && /^UC[\w-]{22}$/.test(snippet.channelId ?? '') ? {channelId: snippet.channelId} : {}),
           title: label(snippet.title, 300), channel: label(snippet.channelTitle, 200),
           publishedAt: new Date(snippet.publishedAt).toISOString() };
       });
@@ -919,7 +1194,14 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
     const path = url.pathname;
     if (path === '/api/research/capabilities') {
       if (request.method !== 'GET') return unsupported('GET');
-      return json(capabilities(request, env));
+      const flags=capabilities(request, env);
+      let row=null;
+      if(flags.google_planner_web){
+        try{row=await env.DB.prepare('SELECT utc_day, attempts, last_run_ms, upstream_retry_ms FROM google_planner_web_limits WHERE bucket=?')
+          .bind(providers.google_planner_web.bucket).first();}
+        catch{/* An unavailable timing hint does not change source availability. */}
+      }
+      return json(flags,200,plannerWaitHeaders(row));
     }
     const radar=path==='/api/research/radar', catalog=path==='/api/research/catalog', listings=path==='/api/research/category-listings', community=path==='/api/research/community-issues';
     const history=path==='/api/research/discussion-history';
@@ -929,19 +1211,39 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
     if (url.search) return error(400, 'invalid_query');
     const body = await readJson(request, 1024);
     if (body instanceof Response) return body;
-    const scan=(catalog||listings||community)&&object(body)&&Object.keys(body).length===1&&body.scope==='home_storage';
-    const phrase=history&&object(body)&&Object.keys(body).length===1&&typeof body.keyword==='string'?body.keyword.trim().toLowerCase().replace(/ +/g,' '):'';
-    const q = history?(/^[a-z][a-z0-9 -]{2,47}$/.test(phrase)&&phrase.split(' ').length<=7&&!sensitive(phrase)?{provider:'discussion_history',keyword:phrase}:null):catalog||listings||community?(scan?{provider:community?'lifehacks_community':catalog?'google_taxonomy':'ebay_browse',scan:true}:null):radar?parseRadar(body):parseQuery(body);
+    const scan=(catalog||listings||community)&&object(body)&&Object.keys(body).length===1&&typeof body.scope==='string'&&
+      (catalog?Object.hasOwn(taxonomyScopes,body.scope):community?Object.hasOwn(communityScopes,body.scope):body.scope==='home_storage');
+    let historyQuery=null;
+    if(history&&object(body)&&Object.keys(body).every(key=>key==='keyword'||key==='scope')&&typeof body.keyword==='string'){
+      const keyword=body.keyword.trim().toLowerCase().replace(/ +/g,' ');
+      const scope=Object.hasOwn(body,'scope')?body.scope:'home_storage';
+      if(typeof scope==='string'&&Object.hasOwn(communityScopes,scope)&&
+        /^[a-z][a-z0-9 -]{2,47}$/.test(keyword)&&keyword.split(' ').length<=7&&!sensitive(keyword))
+        historyQuery={provider:'discussion_history',keyword,scope};
+    }
+    const q = history?historyQuery:catalog||listings||community?(scan?{provider:community?'lifehacks_community':catalog?'google_taxonomy':'ebay_browse',scan:true,scope:body.scope}:null):radar?parseRadar(body):parseQuery(body);
     if (!q) return error(400, 'invalid_query');
     if (catalog||community ? !env?.DB : !capabilities(request, env)[q.provider]) return error(503, 'provider_not_configured');
-    const policy = community||history?socialPolicy:catalog?taxonomyPolicy:radar?radarPolicy:providers[q.provider];
+    const plannerHealth = q.provider === 'google_planner_web' && object(env.ONELAB_LOCAL_PLANNER_HEALTH) ? env.ONELAB_LOCAL_PLANNER_HEALTH : null;
+    if (plannerHealth?.status === 'rejected') return error(502, 'provider_auth_failed');
+    const policy = community||history?socialPolicy:catalog?taxonomyPolicy:radar?
+      (q.feed==='quota'?radarQuotaPolicy:radarPolicy):providers[q.provider];
     if (policy.paid && q.acknowledgePaid !== true) return error(422, 'paid_confirmation_required');
     const now = Date.now();
-    if (!await reserve(env.DB, policy, now)) return error(429, 'rate_limited');
+    const {reserved,limited} = await reserve(env.DB, policy, now, radar?q.feed:null);
+    if (limited) return limited;
     try {
-      if(catalog)return json(await readTaxonomy(now));
-      if(community)return json(await communityIssues(env.DB,now));
-      if(history)return json(await discussionHistory(env.DB,now,q.keyword));
+      if(catalog)return json(await readTaxonomy(q.scope,now));
+      if(community)return json(await communityIssues(env.DB,now,q.scope));
+      if(history)return json(await discussionHistory(env.DB,now,q.keyword,q.scope));
+      if(q.provider==='google_planner_web'){
+        const result=await directGoogle(q,env,now);
+        if(plannerHealth&&plannerHealth.status!=='rejected'){
+          plannerHealth.status='accepted';
+          plannerHealth.checkedAt=new Date().toISOString();
+        }
+        return json(result,200,plannerWaitHeaders(reserved));
+      }
       if(q.provider==='google_trending'||q.provider==='google_planner'){
         const result=await directGoogle(q,env,now);
         const proof=JSON.stringify(result);
@@ -963,7 +1265,34 @@ export function createResearch({ json, error, unsupported, readJson, token, emai
       return json(report);
     } catch (e) {
       const code = e instanceof ProviderError ? e.message : 'provider_unavailable';
-      return error(code === 'provider_timeout' ? 504 : code === 'provider_quota' ? 429 : 502, code);
+      if(plannerHealth&&code==='provider_auth_failed'){
+        plannerHealth.status='rejected';
+        plannerHealth.checkedAt=new Date().toISOString();
+      }
+      let waitHeaders={};
+      if(radar&&e instanceof ProviderError&&e.retryAt){
+        let stored;
+        try{
+          stored=await env.DB.prepare(`INSERT INTO fastmoss_retry_after (feed,retry_ms) VALUES (?,?)
+            ON CONFLICT(feed) DO UPDATE SET retry_ms=MAX(retry_ms,excluded.retry_ms)
+            RETURNING retry_ms`).bind(q.feed,e.retryAt).first();
+        }catch{/* Still show the upstream wait for this request. */}
+        const wait=fastMossWait(stored?.retry_ms??e.retryAt,Date.now());
+        if(wait)return wait;
+      }
+      if(q.provider==='google_planner_web'){
+        let row=reserved;
+        if(e instanceof ProviderError&&e.retryAt){
+          row={...reserved,upstream_retry_ms:e.retryAt};
+          try{
+            row=await env.DB.prepare(`UPDATE google_planner_web_limits SET upstream_retry_ms=MAX(upstream_retry_ms,?)
+              WHERE bucket=? RETURNING utc_day, attempts, last_run_ms, upstream_retry_ms`).bind(e.retryAt,policy.bucket).first()??row;
+          }catch{/* The response still carries Google's wait time. */}
+        }
+        waitHeaders=plannerWaitHeaders(row);
+        if(waitHeaders['x-onelab-planner-retry-limit']==='upstream')waitHeaders['Retry-After']=waitHeaders['x-onelab-planner-retry-after'];
+      }
+      return error(code === 'provider_timeout' ? 504 : code === 'provider_quota' ? 429 : 502, code,waitHeaders);
     }
   };
 }

@@ -1,0 +1,29 @@
+{
+  "manifest_version": 3,
+  "name": "Lưu bài vào OneLab",
+  "description": "Gửi bài social hoặc đọc danh sách TikTok công khai vào Discovery trên máy khi được cấp quyền.",
+  "version": "1.4.0",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "host_permissions": ["http://127.0.0.1/*"],
+  "optional_host_permissions": [
+    "https://shop.tiktok.com/*",
+    "https://www.tiktok.com/*"
+  ],
+  "action": {
+    "default_title": "Lưu bài vào OneLab"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "background": {
+    "service_worker": "capture.mjs",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://127.0.0.1/*"],
+      "js": ["bridge.js"]
+    }
+  ]
+}

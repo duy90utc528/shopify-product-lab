@@ -9,6 +9,12 @@
 | Tủ hồ sơ hai ngăn bánh xe | [CJ CJJT249024101AZ](https://cjdropshipping.com/product/2-drawer-mobile-file-cabinet-metal-under-desk-cabinet-with-lock-name-card-holder-for-office-home-legal-letter-size-assembly-required-p-1964238188349349890.html): $60 theo quan sát tuyến giao; $46 ghi cho tự đến lấy; nặng khoảng 17 kg. [Walmart Kooyon](https://www.walmart.com/ip/7043911150) có mốc so sánh khoảng $60 trong quan sát trước, chưa xác minh lại. | Tự lấy hàng không phải giá giao đến khách. Chưa mua mẫu; chênh giá quan sát rất thấp, còn rủi ro lắp ráp, giao và hoàn. |
 | Ca âm: kệ kéo bếp | [CJ CJYD245664001AZ](https://cjdropshipping.com/product/pull-out-double-layer-lath-drawer-kitchen-cabinet-spice-jar-pull-out-basket-retractable-storage-rack-p-2508150153331629500.html) giá hàng $9.70; quan sát tuyến trước đây ghi kho Trung Quốc, ship $41.96 đi Mỹ, tổng hiển thị $51.66. Tuyến chưa được kiểm lại tại checkout. | Mỹ là đích đến, không phải kho xuất. Không đưa vào bộ lọc kho Mỹ. Trang báo lỗi báo giá thì không thay ship thiếu bằng $0. |
 
+## Ca lưu giá chào bán trong hồ sơ
+
+Đối chiếu hai gói 12 hộp. Bản trang Simplify xem ngày 14/12/2026 hiển thị $26.99 và còn hàng. Bản trang SONGMICS dùng đối chiếu hiển thị $35.99 và hết hàng tại thời điểm thu thập. Hai mức giá là giá hiển thị trên trang. [Simplify tại Target](https://www.target.com/p/-/A-89910020), [SONGMICS tại Target](https://www.target.com/p/-/A-90992216).
+
+Khi nhập giá Simplify, hồ sơ hiển thị $2.25 mỗi hộp. Ca kiểm thử cố ý để trống giá SONGMICS để xác nhận dữ liệu thiếu vẫn giữ nguyên khi tải lại và xuất JSON. Giá chào bán chỉ dùng để đối chiếu, còn phép tính lãi dùng báo giá theo cấu hình và ZIP đã xác nhận.
+
 ## Điều kiện phần mềm phải bắt
 
 1. Tách **SKU/biến thể, số lượng một gói, nước kho xuất và nước nhận**; xác minh tồn ở đúng biến thể, không dùng tồn tổng của product hoặc tồn nhà máy để bảo đảm giao từ Mỹ.

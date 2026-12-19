@@ -10,28 +10,36 @@ const mime = {
   'index.html': 'text/html',
   'app.js': 'text/javascript',
   'core.js': 'text/javascript',
+  'workspace-instance.js': 'text/javascript',
   'styles.css': 'text/css',
   'pilot-us-2026-12.json': 'application/json',
   'research-trends.html': 'text/html',
   'research-trends.js': 'text/javascript',
   'keyword-lab.html': 'text/html',
   'keyword-lab.js': 'text/javascript',
+  'planner-response.js': 'text/javascript',
   'keyword-lab.css': 'text/css',
   'marketing-lab.html': 'text/html',
   'marketing-lab.js': 'text/javascript',
   'marketing-lab.css': 'text/css',
   'discovery.html': 'text/html',
   'discovery.js': 'text/javascript',
+  'discovery-pilot.js': 'text/javascript',
+  'discovery-session.js': 'text/javascript',
   'discovery.css': 'text/css',
   'discovery-engine.js': 'text/javascript',
   'discovery-sample.json': 'application/json',
   'radar.js': 'text/javascript',
   'catalog-radar.js': 'text/javascript',
   'community-radar.js': 'text/javascript',
+  'tiktok-shop-watch.js': 'text/javascript',
+  'product-radar.js': 'text/javascript',
   'demand-crosscheck.js': 'text/javascript',
   'planner-inbox.js': 'text/javascript',
   'opportunity.html': 'text/html', 'opportunity.css': 'text/css',
-  'opportunity-core.js': 'text/javascript', 'opportunity.js': 'text/javascript'
+  'opportunity-core.js': 'text/javascript', 'opportunity.js': 'text/javascript', 'supplier-request.js': 'text/javascript',
+  'organic-brief.html': 'text/html', 'organic-brief.css': 'text/css', 'organic-brief.js': 'text/javascript', 'organic-brief-page.js': 'text/javascript',
+  'autopilot-core.js': 'text/javascript', 'autopilot-ui.js': 'text/javascript'
 };
 function read(file) {
   const path = join(root, file);
@@ -56,16 +64,28 @@ export function compileWorker() {
     if (type === 'text/javascript') checkSource(source, 'commonjs');
     assets['/' + file] = [type, source];
   }
-  const research = read('server/research.mjs').replace(/^export function createResearch/m, 'function createResearch');
+  const plannerResponse = 'const PlannerResponse = (() => { const module = { exports: {} };\n'+assets['/planner-response.js'][1]+'\nreturn module.exports; })();';
+  const plannerWeb = read('server/planner-web.mjs')
+    .replace("import PlannerResponse from '../planner-response.js';", '')
+    .replace(/^export function createPlannerWeb/m, 'function createPlannerWeb');
+  const research = read('server/research.mjs')
+    .replace("import { createPlannerWeb } from './planner-web.mjs';", '')
+    .replace(/^export function createResearch/m, 'function createResearch');
   const opportunityLogic = read('server/opportunity.mjs').replace(/^export function createOpportunity/m, 'function createOpportunity');
   const opportunityCore = 'const Opportunity = (() => { const module = { exports: {} };\n'+assets['/opportunity-core.js'][1]+'\nreturn module.exports; })();';
-  const server = research + '\n' + opportunityLogic + '\n' + opportunityCore + '\n' + read('server/worker.mjs')
+  const discoverySession = 'const DiscoverySession = ((Core) => { const module = { exports: {} }; const require = () => Core;\n'+
+    assets['/discovery-session.js'][1]+'\nreturn module.exports; })(Opportunity);';
+  const discoveryEngine = 'const DiscoveryEngine = ((Session) => { const module = { exports: {} }; const require = () => Session;\n'+
+    assets['/discovery-engine.js'][1]+'\nreturn module.exports; })(DiscoverySession);';
+  const server = [plannerResponse,plannerWeb,research,opportunityLogic,opportunityCore,discoverySession,discoveryEngine].join('\n')+'\n'+read('server/worker.mjs')
     .replace("import { createResearch } from './research.mjs';", '')
     .replace("import { createOpportunity } from './opportunity.mjs';", '')
     .replace("import Opportunity from '../opportunity-core.js';", '')
+    .replace("import DiscoverySession from '../discovery-session.js';", '')
+    .replace("import DiscoveryEngine from '../discovery-engine.js';", '')
     .replace(/^export function createWorker/m, 'function createWorker');
   const core = assets['/core.js'][1];
-  const js = server + '\nconst Lab = (() => { const module = { exports: {} };\n' +
+  const js = server + '\nconst Lab = (() => { const module = { exports: {} }; const OpportunityCore = Opportunity;\n' +
     core + '\nreturn module.exports; })();\nexport default createWorker(Lab, ' + JSON.stringify(assets) + ');\n';
   checkSource(js, 'module');
   return js;

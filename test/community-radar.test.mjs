@@ -48,6 +48,30 @@ test('one community source with no matching titles returns no hypotheses, no fab
  const r=await x.call();
  assert.equal(r.status,200);assert.deepEqual(r.body.rows,[]);
 });
+test('pet hair scope leads from two public sites to distinct sofa and clothing ideas',async t=>{
+ const petPosts=[
+  post(51,'My cat hair keeps getting stuck on my sofa'),
+  post(52,'How do I stop hair loss in dogs?'),
+  post(53,'How to remove cat hair from clothes in the washing machine?')
+ ];
+ const lifehacksPosts=[
+  post(61,'My pet hair keeps sticking to fleece jackets'),
+  post(62,'How to store a container lid?')
+ ];
+ const x=setup(t,url=>Response.json({items:url.searchParams.get('site')==='pets'?petPosts:lifehacksPosts}));
+ assert.equal((await x.call({scope:'pets'})).status,400);
+ const r=await x.call({scope:'pet_hair_cleanup'});
+ assert.equal(r.status,200);
+ assert.deepEqual(x.requests.map(({url})=>{
+  const p=new URL(url).searchParams;
+  return [p.get('site'),p.get('title')];
+ }),[['pets','fur'],['lifehacks','hair']]);
+ assert.equal(r.body.geography,'unknown');
+ assert.equal(r.body.excluded.unmatched,2);
+ assert.deepEqual(r.body.shortlist.map(row=>[row.id,row.mentions,row.sources[0].questionId]),
+  [['fabric-fur-roller',1,'51'],['clothes-lint-brush',1,'61']]);
+ assert.equal((await x.call({scope:'home_storage'})).status,429);
+});
 test('reposts across sources count once, recency uses creation, and partial coverage is visible',async t=>{
  const recent=Math.floor(Date.parse('2026-11-30T00:00:00Z')/1000);
  const make=(id,title,creation_date=recent)=>({...post(id,title),creation_date,last_activity_date:recent+86400});
@@ -217,12 +241,38 @@ test('discussion history samples equal UTC creation windows, separates title cue
  assert.ok(calls.every(x=>x.hostname==='api.stackexchange.com'&&x.searchParams.get('sort')==='creation'&&x.searchParams.get('title')==='towel rack'));
  for(const u of calls)assert.equal(Number(u.searchParams.get('todate'))-Number(u.searchParams.get('fromdate'))+1,90*86400);
  assert.equal(d.market,null);assert.equal(d.state,'available_pages');
+ assert.equal(d.scope,'home_storage');
  assert.deepEqual(d.windows.map(x=>[x.start,x.end,x.observed,x.firsthand,x.shopping,x.maintenance,x.unverified,x.excluded,x.duplicates]),[
   ['2026-06-16','2026-09-13',2,1,0,0,1,0,0],
   ['2026-09-14','2026-12-12',2,0,1,1,0,1,1]
  ]);
  assert.doesNotMatch(JSON.stringify(d),/not returned|every day|affiliate link/);
  assert.equal((await req({keyword:'towel rack'})).status,429);
+});
+
+test('pet discussion history samples only Pets and Lifehacks in both windows',async t=>{
+ const DB=localD1(),worker=createWorker(null,{});t.after(()=>DB.close());
+ const calls=[];
+ t.mock.method(globalThis,'fetch',async url=>{
+  const params=new URL(url).searchParams;
+  calls.push([params.get('site'),params.get('title')]);
+  const date=Number(params.get('fromdate'))+100;
+  return Response.json({items:params.get('site')==='pets'?[{
+   question_id:90000+calls.length,title:'Cat hair on black cotton shirts',creation_date:date,last_activity_date:date
+  }]:[]});
+ });
+ const query=body=>worker.fetch(new Request(origin+'/api/research/discussion-history',{
+  method:'POST',headers:{origin,'content-type':'application/json','oai-authenticated-user-id':'owner'},body:JSON.stringify(body)
+ }),{DB});
+ assert.equal((await query({keyword:'cat hair',scope:'stackoverflow'})).status,400);
+ assert.equal(calls.length,0);
+ const response=await query({keyword:'cat hair',scope:'pet_hair_cleanup'});
+ assert.equal(response.status,200);
+ const result=await response.json();
+ assert.equal(result.scope,'pet_hair_cleanup');
+ assert.equal(result.market,null);
+ assert.deepEqual(calls,[['pets','cat hair'],['lifehacks','cat hair'],['pets','cat hair'],['lifehacks','cat hair']]);
+ assert.equal(result.windows[0].links[0].site,'pets');
 });
 
 test('time windows share the original Radar limit and preserve incomplete coverage',async t=>{

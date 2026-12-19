@@ -1,8 +1,13 @@
-/* OneLab · deterministic marketing planner. No access to store, APIs or workspace. */
+/* OneLab · deterministic marketing planner. Saved opportunity briefs are read on demand. */
 (function(root){
 'use strict';
 const intentNames={buy:'Mua hàng',compare:'So sánh',learn:'Tìm hiểu',navigate:'Điều hướng',unknown:'Chưa rõ'};
 const KEYS='onelab-keywords/v1', PLAN='onelab-marketing/v1';
+const Opportunity=typeof module!=='undefined'?require('./opportunity-core.js'):root.OpportunityCore;
+const Session=typeof module!=='undefined'?require('./discovery-session.js'):root.DiscoverySession;
+const Lab=typeof module!=='undefined'?require('./core.js'):root.Lab;
+const opportunityStates={research:'Cần nghiên cứu',sample:'Chưa đủ điều kiện thử bán',
+ organic:'Có thể thử organic nhỏ',stop:'Dừng hoặc sửa giả thuyết'};
 const slots=['hero','story','proof','offer','delivery','faq','cta'];
 const titles={en:['First impression','How it works','What we tested','What you get','Shipping & returns','Before you order','Next step'],vi:['Mở đầu','Cách sử dụng','Điều đã kiểm tra','Ưu đãi','Giao hàng & đổi trả','Trước khi đặt hàng','Hành động']};
 const fields={
@@ -54,6 +59,11 @@ function parseRows(data){
    const {lower,upper}=item.volumeRange;
    check(row.volume===undefined&&Number.isSafeInteger(lower)&&lower>=0&&Number.isSafeInteger(upper)&&upper>lower&&upper<=1e12,'Khoảng volume không hợp lệ ở dòng '+(i+1));
    row.volumeRange={lower,upper};
+  }
+  if(row.provider==='social_observation'&&item.socialDemo!=null){
+   const source=Session.demoReference(item.socialDemo.source),idea=text(item.socialDemo.idea,240);
+   check(source&&idea&&!idea.includes('@'),'Cảnh demo cần link bài công khai và ghi chú đã ẩn danh.');
+   row.socialDemo={source,idea};
   }
   return row;
  });
@@ -130,6 +140,11 @@ function build(row,brief,verified=false,lang='en'){
    fit:(type==='buy'?4:0)+(b.objection?2:0)+(b.answer?1:0)+(evidence?1:0),missing:gaps(['objection','answer','mechanism','offer','shipping','returns'])}
  ];
  for(const angle of plans){
+  if(row.socialDemo&&angle.id!=='a3'){
+   const instructions=angle.id==='a1'?'Tái hiện cảnh này bằng mẫu thật và giữ cả phần bị vướng.':
+    'Thực hiện cùng cảnh này trên mẫu thật và cách làm cũ trong cùng điều kiện.';
+   angle.shot+=' Cảnh từ ghi nhận social cần quay kiểm chứng. '+row.socialDemo.idea+' '+instructions;
+  }
   angle.missing=[...new Set([...gaps(['product','audience']),...angle.missing,...(!evidence?['Bằng chứng, giá và chính sách đã đối chiếu']:[])])];
   angle.reason=(angle.intent===type?'Khớp ý định tìm kiếm. ':'Chưa khớp trực tiếp ý định. ')+(angle.missing.length?'Cần bổ sung '+angle.missing.length+' mục.':'Đủ đầu vào để quay thử.');
   angle.voice=b.phrase&&b.origin?b.phrase:'';
@@ -162,6 +177,56 @@ function plan(data){
  });
  return {angle,angles,landing,row,lang,diagnosis:diagnose(row)};
 }
+function opportunityContext(value){
+ if(value==null)return null;
+ const {id,revision,state,updatedAt}=value;
+ const title=text(value.title,100);
+ check(Opportunity.validId(id)&&Number.isSafeInteger(revision)&&revision>0&&Object.hasOwn(opportunityStates,state)&&
+  title&&typeof updatedAt==='string'&&updatedAt.length<=30&&Number.isFinite(Date.parse(updatedAt)),'Nguồn hồ sơ cơ hội không hợp lệ.');
+ const test=value.test;
+ let measurement=null;
+ if(test!=null){
+  const {target,direction}=test,metric=text(test.metric,140),unit=text(test.unit,40),protocol=text(test.protocol,600);
+  check(metric&&unit&&protocol&&Number.isFinite(target)&&target>=0&&target<=1e6&&['atLeast','atMost'].includes(direction),
+   'Phép thử trong hồ sơ không hợp lệ.');
+  measurement={metric,unit,protocol,target,direction,result:null};
+  if(test.result!=null){
+   const {observed,date}=test.result;
+   check(Number.isFinite(observed)&&observed>=0&&observed<=1e6&&typeof date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(date)&&
+    Number.isFinite(Date.parse(date))&&new Date(date).toISOString().slice(0,10)===date,'Kết quả thử mẫu không hợp lệ.');
+   measurement.result={observed,date};
+  }
+ }
+ const planner=Opportunity.plannerEvidence(value.plannerEvidence??null,updatedAt.slice(0,10));
+ return {id,revision,state,updatedAt,title,test:measurement,...(planner?{plannerEvidence:planner}:{})};
+}
+function fromOpportunity(record,id,revision){
+ check(record&&record.id===id&&record.revision===revision,'Hồ sơ đã sang phiên bản khác. Mở lại hồ sơ để dùng bản mới.');
+ check(!record.archivedAt,'Khôi phục hồ sơ đã lưu trữ trước khi chuẩn bị nội dung.');
+ const d=record.data;
+ check(d?.market==='US','Hồ sơ cơ hội cần có phạm vi Mỹ.');
+ const {metric,unit,protocol,target,direction}=d;
+ const test=metric&&unit&&protocol&&Number.isFinite(target)?{metric,unit,protocol,target,direction,
+  result:Opportunity.measurementMatches(d,record.sampleBasis)?{observed:d.observed,date:d.resultDate}:null}:null;
+ const sourceOpportunity=opportunityContext({id,revision,state:record.assessment?.state,updatedAt:record.updatedAt,title:d.title,test,plannerEvidence:d.plannerEvidence});
+ const keyword=text(d.keyword,80);
+ const source=Opportunity.discoveryEvidence(d.discoveryEvidence??null,sourceOpportunity.updatedAt.slice(0,10));
+ const captured=(source?.rows??[]).map(r=>({keyword:r.keyword,provider:r.provider,market:source.market,platform:r.platform,runAt:r.readOn,
+  startDate:r.period?.[0],endDate:r.period?.[1],volume:r.volume,...(r.volumeRange?{volumeRange:r.volumeRange}:{}),
+  note:['Discovery · “'+source.topic+'” · US · '+(r.period?'kỳ '+r.period.join(' đến '):'chưa rõ kỳ đo')+'.',
+   r.provider==='planner_csv'?Opportunity.discoverySources[r.provider].label+'.':Opportunity.plannerOriginNote(r)].filter(Boolean).join(' ')}));
+ const planner=sourceOpportunity.plannerEvidence;
+ if(planner)captured.unshift({keyword:planner.keyword,provider:'google_planner_web',market:planner.market,platform:'google',
+  runAt:planner.readOn,volume:planner.monthlyVolume,...Opportunity.plannerPeriodDates(planner.period),
+  note:['Hồ sơ cơ hội · Keyword Planner · Tra “'+planner.query+'” · Hoa Kỳ · Google Search · tiếng Anh.',
+   Opportunity.plannerOriginNote(planner)].filter(Boolean).join(' ')});
+ const match=captured.findIndex(r=>Opportunity.sameKeyword(r.keyword,keyword));
+ if(match<0)captured.unshift({keyword:keyword||sourceOpportunity.title,provider:'Hồ sơ cơ hội',
+  market:'US',runAt:sourceOpportunity.updatedAt,note:keyword?'Từ khóa ghi trong hồ sơ. Chưa có chỉ số tìm kiếm.':'Dùng tên hồ sơ làm đầu vào cho bản nháp.'});
+ const rows=parseRows({schema:KEYS,rows:captured});
+ const brief=cleanBrief({product:d.title,audience:d.segment,pain:d.problem,alternative:d.alternative,mechanism:d.hypothesis});
+ return {rows,chosen:Math.max(0,match),brief,sourceOpportunity};
+}
 function readBundle(input){
  if(input?.schema===KEYS)return {rows:parseRows(input)};
  check(input?.schema===PLAN,'Chọn JSON từ công cụ tra từ khóa hoặc bản kế hoạch OneLab.');
@@ -169,11 +234,13 @@ function readBundle(input){
  check(Number.isInteger(input.chosen)&&rows[input.chosen]&&['en','vi'].includes(input.locale)&&['a1','a2','a3'].includes(input.angleId));
  const edits={};
  for(const k of slots)if(typeof input.edits?.[k]==='string')edits[k]=text(input.edits[k],4000);
- return {rows,chosen:input.chosen,brief:cleanBrief(input.brief),edits,angleId:input.angleId,locale:input.locale,approved:false,verified:false};
+ return {rows,chosen:input.chosen,brief:cleanBrief(input.brief),edits,angleId:input.angleId,locale:input.locale,approved:false,verified:false,
+  ...(input.sourceOpportunity==null?{}:{sourceOpportunity:opportunityContext(input.sourceOpportunity)})};
 }
 function bundle(s){
  const p=plan(s);
- return {schema:PLAN,rows:s.rows,chosen:s.chosen,locale:p.lang,angleId:p.angle.id,brief:cleanBrief(s.brief),edits:s.edits,internalDraft:true,reviewRequiredOnOpen:true,angles:p.angles,landing:p.landing};
+ return {schema:PLAN,rows:s.rows,chosen:s.chosen,locale:p.lang,angleId:p.angle.id,brief:cleanBrief(s.brief),edits:s.edits,internalDraft:true,reviewRequiredOnOpen:true,angles:p.angles,landing:p.landing,
+  ...(s.sourceOpportunity==null?{}:{sourceOpportunity:opportunityContext(s.sourceOpportunity)})};
 }
 const md=s=>esc(s).replace(/[\\*_#\[\]()!|>+\x60\x7e-]/g,'\\$&').replace(/\r?\n/g,'  \n');
 function markdown(p){
@@ -191,25 +258,22 @@ function shopifyDraft(state, input){
  check(p.landing.filter(x=>x.id!=='cta').every(x=>x.open),'Cần duyệt đủ 6 mục nội dung trước khi tạo nháp Shopify.');
  check(title&&!/^[=+@-]/.test(title)&&!/\r|\n/.test(title),'Tên sản phẩm không hợp lệ.');
  check(/^[A-Za-z0-9][A-Za-z0-9_-]{0,47}$/.test(sku),'SKU chỉ dùng chữ Anh, số, gạch ngang hoặc gạch dưới.');
- check(/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(handle),'URL handle chỉ dùng chữ thường, số và dấu gạch ngang.');
+ check(Lab.validShopifyHandle(handle),'URL handle chỉ dùng chữ thường, số và dấu gạch ngang.');
  check(/^(?:0|[1-9]\d{0,4})(?:\.\d{1,2})?$/.test(price)&&Number(price)>0,'Nhập giá USD lớn hơn 0, không có ký hiệu tiền.');
  check(input.confirmed===true,'Xác nhận shop dùng USD, handle mới và giá khớp ưu đãi đã duyệt.');
- const description=p.landing.filter(x=>x.id!=='cta').map(x=>x.id==='hero'?
-  '<p><strong>'+esc(x.value).replace(/\r?\n/g,'<br>')+'</strong></p>':
-  '<h2>'+esc(x.label)+'</h2><p>'+esc(x.value).replace(/\r?\n/g,'<br>')+'</p>').join('');
- const lines=[['Title','URL handle','Description','Option1 name','Option1 value','SKU','Price','Published on online store','Status'],
-  [title,handle,description,'Title','Default Title',sku,Number(price).toFixed(2),'false','draft']];
- const cell=v=>'"'+v.replace(/"/g,'""')+'"';
- return {handle,csv:lines.map(r=>r.map(cell).join(',')).join('\r\n')+'\r\n'};
+ const sections=p.landing.filter(x=>x.id!=='cta').map(x=>x.id==='hero'?{text:x.value,strong:true}:{text:x.value,heading:x.label});
+ return {handle,csv:Lab.shopifyDraftCsv({title,sku,handle,price:Number(price),sections})};
 }
 function experiments(p){
- const lines=[['creative','angle','keyword','provider','hook_draft','shot_notes','proof_required','cta_draft','kpi','status']];
+ const lines=[Lab.creativePlanCols];
  for(const a of p.angles)for(const [i,hook] of a.hooks.entries())for(const take of [1,2]){
   const id=a.id+'h'+(i+1)+'v'+take;
-  lines.push([id,a.name,p.row.keyword,p.row.provider,hook,a.shot+(take===1?' Quay liền cảnh.':' Quay cận thao tác, cùng điều kiện.'),a.proof,a.cta,a.kpi,'INTERNAL • VERIFY BEFORE USE']);
+  const demo=p.row.socialDemo;
+  const reference=demo&&a.id!=='a3'?'\n'+(Session.socialLink(demo.source)?'Bài social tham chiếu':'Nguồn demo tham chiếu')+' · '+demo.source:'';
+  const shot=a.shot+(take===1?' Quay liền cảnh.':' Quay cận thao tác, cùng điều kiện.')+reference;
+  lines.push([id,a.name,p.row.keyword,p.row.provider,hook,shot,a.proof,a.cta,a.kpi,Lab.creativeDraftStatus]);
  }
- const cell=v=>{let s=String(v);if(/^\s*[=+@-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
- return '\uFEFF'+lines.map(r=>r.map(cell).join(',')).join('\r\n');
+ return Lab.csv(lines);
 }
 function handoff(hash,storage,accept,empty){
  if(hash!=='#keyword-handoff'||!empty)return false;
@@ -222,7 +286,7 @@ function handoff(hash,storage,accept,empty){
  storage.removeItem(key);
  return true;
 }
-const api={handoff,diagnose,parseRows,readBundle,bundle,detect,sortRows,build,plan,markdown,html,experiments,shopifyDraft};
+const api={handoff,diagnose,parseRows,fromOpportunity,readBundle,bundle,detect,sortRows,build,plan,markdown,html,experiments,shopifyDraft};
 if(typeof module!=='undefined'){module.exports=api;return}
 root.MarketingLab=api;
 
@@ -259,20 +323,40 @@ function showRows(){
  <div class="signal"><b>${intentNames[type]}</b>${signals(r)}</div>
  ${button(s.chosen===i?'Đã chọn':'Chọn','pick',i,s.chosen===i?'primary':'soft')}</div>`).join('')+(visible.length<matches.length?'<p>Đang hiện 100 dòng đầu. Nhập từ khóa để thu hẹp.</p>':''):'<p class="empty">Chưa có truy vấn phù hợp. Nhập danh sách hoặc thêm tay.</p>';
 }
+function socialDemoContext(row){
+ if(!row.socialDemo)return '';
+ return `<section class="card"><h3>Cảnh cần quay kiểm chứng</h3><p>${esc(row.socialDemo.idea)}</p>
+  <a href="${esc(row.socialDemo.source)}" target="_blank" rel="noopener noreferrer">Mở bài tham chiếu do người bán ghi</a></section>`;
+}
 function sameQueryEvidence(row){
  const matches=s.rows.filter(r=>r!==row&&r.keyword.toLowerCase()===row.keyword.toLowerCase()).slice(0,12);
  if(!matches.length)return '';
  return '<section class="card"><h3>Cùng cụm, báo cáo riêng</h3><p>Đối chiếu phạm vi trước khi diễn giải. Không cộng volume, click hay impression.</p><ul>'+matches.map(r=>'<li><b>'+esc(r.provider)+'</b> · '+esc(r.market==='US'?'US':'Thị trường chưa rõ')+(r.platform?' · '+esc(r.platform):'')+' · '+(r.startDate&&r.endDate?esc(r.startDate)+' đến '+esc(r.endDate):'Kỳ chưa rõ')+'<div class="signal">'+signals(r)+'</div></li>').join('')+'</ul></section>';
 }
+function showOpportunity(){
+ const panel=$('opportunity-context'),source=s.sourceOpportunity;
+ panel.hidden=!source;
+ if(!source){panel.replaceChildren();return;}
+ const {id,revision,title,state,test,plannerEvidence:planner}=source;
+ const threshold=test?(test.direction==='atLeast'?'Ít nhất ':'Tối đa ')+fmt(test.target)+' '+test.unit:'';
+ panel.innerHTML=`<div class="row head"><h2>${esc(title)} · bản ${revision}</h2><a href="./opportunity.html#case=${id}">Mở hồ sơ gốc</a></div>
+  <p>Trạng thái khi lấy dữ kiện · ${opportunityStates[state]}</p>${test?`<details><summary>Phép thử trong hồ sơ</summary>
+  <p>${esc(test.metric)} · ${esc(threshold)}</p><p>${esc(test.protocol)}</p>
+  ${test.result?`<p>Ghi nhận từ mẫu cùng cấu hình · ${fmt(test.result.observed)} ${esc(test.unit)} · ${esc(test.result.date)}</p>`:''}</details>`:''}
+  ${planner?.monthly?.length?`<details><summary>Lượt tìm theo tháng · ${esc(planner.keyword)}</summary>
+  <p>Keyword Planner · Hoa Kỳ · Đọc ngày ${esc(planner.readOn)}</p>
+  <ul>${planner.monthly.map(point=>`<li>${esc(point.month)} · ${fmt(point.volume)}</li>`).join('')}</ul></details>`:''}`;
+}
 function draw(){
  $('steps').innerHTML=labels.map((title,i)=>`<button type="button" data-command="step" data-id="${i}" ${i===step?'aria-current="step"':''} ${i&&!current()?'disabled':''}><span>0${i+1}</span>${title}</button>`).join('');
  for(let i=0;i<4;i++)$('step'+i).hidden=i!==step;
  $('save').disabled=!current();
+ showOpportunity();
  const row=current();
  if(!step)showRows();
  else{
   const d=diagnose(row);
-  $('source'+step).innerHTML=`<div class="sourceRow"><div><h2>${esc(row.keyword)}</h2><p>${esc(row.provider)} · ${esc(intentNames[classify(row)])} · ${esc(row.runAt||'Chưa rõ thời điểm')}</p><div class="signal">${signals(row)}</div><p>${esc(row.note)}</p><p class="searchAction">${d.ctr!==null?'<b>CTR website: '+fmt(d.ctr*100)+'% · </b>':''}${esc(d.action)}</p></div>${button('Đổi truy vấn','step',0)}</div>${sameQueryEvidence(row)}`;
+  $('source'+step).innerHTML=`<div class="sourceRow"><div><h2>${esc(row.keyword)}</h2><p>${esc(row.provider)} · ${esc(intentNames[classify(row)])} · ${esc(row.runAt||'Chưa rõ thời điểm')}</p><div class="signal">${signals(row)}</div><p>${esc(row.note)}</p><p class="searchAction">${d.ctr!==null?'<b>CTR website: '+fmt(d.ctr*100)+'% · </b>':''}${esc(d.action)}</p></div>${button('Đổi truy vấn','step',0)}</div>${socialDemoContext(row)}${sameQueryEvidence(row)}`;
   if(step===1)showBrief();
   if(step===2)showAngles();
   if(step===3)showLanding();
@@ -290,7 +374,7 @@ function choose(i){
  s.chosen=i;s.angleId='';s.verified=false;draw();
  status('Đã chọn “'+current().keyword+'”. Kiểm tra lại sản phẩm và nguồn bằng chứng cho truy vấn này.');
 }
-function importData(data){
+function importData(data,preferSocial=false){
  const parsed=readBundle(data);
  if(parsed.chosen!==undefined){
   if(s.rows.length&&!confirm('Thay kế hoạch trong tab bằng tệp này? Xác nhận kiểm chứng sẽ đặt lại.'))return;
@@ -298,8 +382,9 @@ function importData(data){
  }
  check(s.rows.length+parsed.rows.length<=5000,'Giới hạn 5.000 từ khóa trong một kế hoạch.');
  s.rows.push(...parsed.rows);dirty=true;
- if(!current())s.chosen=sortRows(s.rows)[0].i;
- $('filter').value='';go(0);
+ const social=preferSocial?s.rows.findIndex(row=>row.socialDemo):-1;
+ if(!current())s.chosen=social>=0?social:sortRows(s.rows)[0].i;
+ $('filter').value='';go(social>=0?1:0);
  status('Đã thêm '+parsed.rows.length+' dòng. Không cộng trùng lượt tìm khác nguồn. Xem lại truy vấn đang chọn.');
 }
 function showBrief(){
@@ -403,6 +488,19 @@ $('shopifyDraft').onsubmit=guarded(e=>{
  status('Đã tạo CSV nháp cho Shopify. Tệp chưa được nhập, sản phẩm chưa được đăng.');
 });
 $('experiment').onclick=guarded(()=>download('organic-tests.csv','text/csv',experiments(plan(s))));
+$('send-experiment').onclick=guarded(()=>{
+ const content=experiments(plan(s));Lab.parseCreativePlan(content);
+ const source=s.sourceOpportunity&&{id:s.sourceOpportunity.id,revision:s.sourceOpportunity.revision};
+ sessionStorage.setItem(Lab.creativeHandoffKey,source?JSON.stringify({csv:content,source}):content);
+ try{
+  // The new, same-origin tab gets its own copy of session storage at creation.
+  const workspace=window.open('','_blank');
+  check(workspace,'Trình duyệt chặn tab mới. Dùng nút Tải kế hoạch 12 clip để chuyển bằng CSV.');
+  workspace.opener=null;
+  workspace.location.replace(new URL('./#content-plan',location.href).href);
+ }finally{sessionStorage.removeItem(Lab.creativeHandoffKey);}
+ status('Đã mở bàn điều hành trong tab mới. Chọn SKU và xem trước kế hoạch.');
+});
 document.addEventListener('click',guarded(e=>{
  const key=e.target.closest('[data-command]');if(!key)return;
  const {command:c,id}=key.dataset;
@@ -416,12 +514,31 @@ document.addEventListener('click',guarded(e=>{
  if(c==='html')download('draft.html','text/html',html(plan(s)));
 }));
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+async function openOpportunity(id,revision){
+ if(!Opportunity.validId(id)||!Number.isSafeInteger(revision)||revision<1){status('Liên kết hồ sơ chưa hợp lệ.',true);return;}
+ status('Đang đọc bản '+revision+' của hồ sơ cơ hội…');
+ try{
+  const response=await fetch('./api/opportunities/'+id,{credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(12000)});
+  if(!response.ok)throw Error(response.status===404?'Không tìm thấy hồ sơ trong tài khoản này.':'Chưa đọc được hồ sơ đã lưu.');
+  const prepared=fromOpportunity(await response.json(),id,revision);
+  if(dirty||s.rows.length){status('Bạn đã mở một kế hoạch khác trong tab.');return;}
+  s={...blank(),...prepared};dirty=true;
+  history.replaceState(null,'',location.pathname+location.search);
+  go(1);status('Đã điền bối cảnh từ hồ sơ. Kiểm tra mẫu, giá và chính sách trước khi duyệt nội dung.');
+ }catch(e){
+  status(e.name==='TimeoutError'?'Quá thời gian đọc hồ sơ.':e.message,true);
+  const back=$('opportunity-reopen');back.href='./opportunity.html#case='+id;back.hidden=false;
+ }
+}
 draw();
+const opportunityLink=new URLSearchParams(location.hash.slice(1));
+if(opportunityLink.has('opportunity'))void openOpportunity(opportunityLink.get('opportunity'),Number(opportunityLink.get('revision')));
 if(location.hash==='#keyword-handoff'){
  try{
-  if(handoff(location.hash,sessionStorage,importData,!dirty&&!s.rows.length)){
+  if(handoff(location.hash,sessionStorage,payload=>importData(payload,true),!dirty&&!s.rows.length)){
    history.replaceState(null,'',location.pathname+location.search);
-   status('Đã chuyển '+s.rows.length+' từ khóa từ Keyword Lab. Kiểm tra nguồn và truy vấn được ưu tiên trước khi tiếp tục.');
+   status(current()?.socialDemo?'Đã chuyển cảnh demo để lập bản nháp quay với mẫu thật.':
+    'Đã chuyển '+s.rows.length+' dòng. Kiểm tra nguồn và truy vấn được ưu tiên trước khi tiếp tục.');
   }
  }catch{
   status(s.rows.length?'Đã đọc từ khóa nhưng không thể dọn dữ liệu chuyển tạm.':'Không đọc được nhóm từ khóa. Xuất JSON từ Keyword Lab và chọn tệp tại đây.',true);
