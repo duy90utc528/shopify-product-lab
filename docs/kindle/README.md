@@ -4,6 +4,8 @@ Mục tiêu là tìm đúng người **đang chọn cuốn sách tiếp theo** r
 
 ## Muse bắt đầu tại đây
 
+Xem [cách đối chiếu backlink, tìm đường đến sách và thử qua nhóm đọc](DUONG-DEN-SACH.md). Phần này chạy được khi chưa có KDPTop.
+
 Để phân tích sách đang cạnh tranh, đọc [hướng dẫn đối thủ](DOI-THU.md) và mở [kindle-market.html](../../kindle-market.html). Dùng **Tạo hồ sơ thử** rồi mở tệp ở trang Kindle để chuyển đầu mối sang đợt kiểm tra nhu cầu.
 
 Dùng Node.js từ 22.13.0. Chạy trong thư mục mới để dùng đúng nhánh Kindle. Không cần cài gói, đăng nhập Amazon hoặc chạy Autopilot Shopify.
@@ -11,7 +13,7 @@ Dùng Node.js từ 22.13.0. Chạy trong thư mục mới để dùng đúng nh�
 ```sh
 git clone --depth 1 --branch kindle-muse https://github.com/duy90utc528/shopify-product-lab.git onelab-kindle
 cd onelab-kindle
-node --test test/kindle.test.mjs test/kindle-market.test.mjs
+node --test test/kindle.test.mjs test/kindle-market.test.mjs test/kindle-paths.test.mjs
 node scripts/onelab-cli.mjs kindle --examples
 node -p "require('./kindle-core.js').discoveryPrompt()"
 ```

@@ -60,7 +60,52 @@ const traces = [
   ['B078WRXYM7', 'review', 'YouTube · LangJourney', 'https://www.youtube.com/watch?v=l7tUXdZO1gY', 'Giới thiệu bên trong sách kèm đường dẫn rút gọn được mô tả là Amazon. Chưa kiểm tra trang đích.', '2024-03-07'],
   ['B07PFL8DJJ', 'promo', 'YouTube · Zoom Room', 'https://www.youtube.com/watch?v=xE99WLN4NlA', 'Kênh cùng thương hiệu nêu lợi ích và trỏ tới ASIN 1641523433 của bản in. Chưa thấy link trực tiếp tới Kindle.', '2019-03-23']
 ].map(([asin,type,channel,url,note,published]) => ({ asin, type, channel, url, note, published, checked }));
-const sample = { listings, traces };
+// Public observations. The source page contained the link. No traffic or order data.
+const spell = 'B0CK72J9SS', spanish = 'B078WRXYM7';
+const kindle = id => 'https://www.amazon.com/dp/' + id;
+const fiction = 'https://freshfiction.com/book.php?id=129963';
+const paths = [
+  [spanish,'club','Meetup · Los Angeles','https://www.meetup.com/polyglots-and-language-lovers-of-los-angeles/events/prnxxtyjcmbcc/',kindle(spanish),
+    'Tìm người cùng luyện đọc và dịch tiếng Tây Ban Nha.','Trang sự kiện 21/09/2026 nêu tên sách dùng trong buổi đọc và gắn link mua ngay bên cạnh. Người tham dự cũng có thể chỉ nghe.'],
+  [spanish,'club','Meetup · Boston','https://www.meetup.com/language-lovers-boston/events/316068681/',kindle(spanish),
+    'Tìm buổi thực hành kỹ năng đọc.','Sự kiện 14/09/2026 có cùng người điều phối và nội dung tương tự nhóm Los Angeles. Hai trang không đồng nghĩa hai đối tác độc lập.'],
+  [spanish,'sample','Lingo Mastery',traces[5].url,'https://geni.us/VPSa0',
+    'Muốn xem sách có vừa trình độ A2 không.','Trang giải thích cấu trúc bài học và có nút mua trên Amazon. Chưa kiểm tra đích cuối.'],
+  [spanish,'sample',traces[6].channel,traces[6].url,'https://amzn.to/2LUv4jB',
+    'Muốn nghe thử trước khi mua.','Mô tả video mời chọn Kindle hoặc bản in.','description'],
+  [spanish,'review',traces[7].channel,traces[7].url,'https://amzn.to/404NlRr',
+    'Muốn xem bên trong sách.','Mô tả video giới thiệu sách có link Amazon rút gọn.','description'],
+  [spell,'review','Curling Up by the Fire','https://curlingupbythefire.blogspot.com/2024/07/review-spellshop-by-sarah-beth-durst.html',kindle(spell),
+    'Tìm truyện dịu nhẹ sau những cuốn nặng nề.','Blog ghi nhận bản đọc do NXB cung cấp, chia sẻ trải nghiệm và gắn link Kindle vào tên sách. Chưa rõ điều kiện hợp tác.','href','2024-07-20'],
+  [spell,'list','Fresh Fiction · Fresh Pick','https://freshfiction.com/pick.php?id=7194',kindle(spell),
+    'Tìm gợi ý sách chọn lọc theo ngày.','Trang tuyển chọn đặt lối đọc thử cạnh các lựa chọn mua, trong đó có Kindle.','href','2024-07-18'],
+  [spell,'review','Fresh Fiction · Review','https://freshfiction.com/review.php?id=87366',kindle(spell),
+    'Muốn đánh giá độ phù hợp trước khi đọc.','Bài nhận xét nêu cảm giác khi đọc và có các nút mua theo định dạng.','href','2024-07-07'],
+  [spell,'sample','Macmillan',publisher,kindle(spell),
+    'Muốn đọc chương mở đầu trước khi chọn cửa hàng.','Trang NXB cho đọc thử, nghe thử và chọn nhiều nơi mua, gồm Kindle.'],
+  [spell,'series','Fresh Fiction · Hồ sơ sách',fiction,kindle(spell),
+    'Tìm bản điện tử của một tựa đã biết.','Hồ sơ này là đích chung từ danh mục tác giả và bộ sách. Nút Kindle dẫn đến ASIN Mỹ.'],
+  [spell,'series','Fresh Fiction · Tác giả','https://freshfiction.com/author.php?id=18944',fiction,
+    'Tìm thêm sách của tác giả đã biết.','Mục phát hành tháng 7/2024 dẫn đến trang sách rồi mới có nút Kindle.'],
+  [spell,'series','Fresh Fiction · Bộ sách','https://freshfiction.com/series.php?id=8322',fiction,
+    'Muốn bắt đầu từ cuốn đầu tiên.','Mục số 1 trong bộ dẫn đến hồ sơ sách, cùng đích với trang tác giả.'],
+  [spell,'deal','Reddit · r/CozyFantasy',traces[1].url,null,
+    'Đang chờ mượn ở thư viện hoặc chờ giá thấp.','Một người nói đã hủy lượt chờ mượn sau khi thấy tin giá 1,99 USD. Người khác tự kể đã mua. Chưa biết họ dùng link nào.','reader'],
+  [spell,'review',traces[2].channel,traces[2].url,'https://www.amazon.com/shop/megansreadingrevelations',
+    'Tìm ý kiến của người giới thiệu.','Mô tả video công khai hoa hồng và dẫn đến gian hàng chung.','description'],
+  ['B0B3755RV9','review','Curling Up by the Fire','https://curlingupbythefire.blogspot.com/2023/05/review-legends-lattes-by-travis-baldree.html',kindle('1250886082'),
+    'Đọc nhận xét về sách trước khi mua.','Bài có ghi ASIN Kindle nhưng đường dẫn tiêu đề lại trỏ đến bản in.','href','2023-05-10'],
+  ['B0B3755RV9','sample','Macmillan','https://us.macmillan.com/books/9781250886095/legendslattes/',kindle('B0B3755RV9'),
+    'Muốn kiểm tra văn phong trước khi chọn phiên bản.','Trang ebook cho đọc thử, nhắc đến BookTok và có nút Kindle. Chưa xác định video nào từng dẫn tới giao dịch.'],
+  ['B0091LQJS6','resource','Hachette · Ebook','https://www.hachettebookgroup.com/titles/larry-kay/training-the-best-dog-ever/9780761175025/',kindle('B0091LQJS6'),
+    'Tìm lộ trình huấn luyện chó có thời hạn cụ thể.','Trang giới thiệu chương trình 5 tuần. Khi chọn ebook, nút Amazon Mỹ dẫn đúng ASIN Kindle.'],
+  ['B0091LQJS6','resource','Hachette · Chọn định dạng','https://www.hachettebookgroup.com/titles/larry-kay/training-the-best-dog-ever/9780761168850/','https://www.hachettebookgroup.com/titles/larry-kay/training-the-best-dog-ever/9780761175025/',
+    'Muốn đổi từ bản giấy sang bản điện tử.','Trên trang bản giấy, chọn ebook dẫn sang trang định dạng khác. Nút Amazon ở từng trang có đích khác nhau.'],
+  ['B07PFL8DJJ','resource',traces[8].channel,traces[8].url,kindle('1641523433'),
+    'Tìm tài liệu cho người mới nuôi chó.','Video trên kênh cùng thương hiệu gắn link bản in trong mô tả.','description']
+].map(([asin,method,channel,source,target,need,note,proof='href',published]) =>
+  ({ asin,method,channel,source,target,need,note,proof,published,checked }));
+const sample = { listings, traces, paths };
 if (typeof module !== 'undefined') module.exports = sample;
 else globalThis.KindleMarketSample = sample;
 })();

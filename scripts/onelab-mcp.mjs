@@ -18,7 +18,7 @@ export const MCP_TOOLS = [
     annotations:{ title:'Analyze Kindle competitors', readOnlyHint:true, destructiveHint:false, idempotentHint:true, openWorldHint:false },
     inputSchema:{ type:'object', additionalProperties:false, properties:{
       examples:{type:'boolean'}, data:{type:'object'}, add:{type:'object'}, niche:{type:'string'},
-      focus:{type:'string'}, format:{type:'string',enum:['summary','markdown','data','json','trial']}
+      focus:{type:'string'}, format:{type:'string',description:'Use paths to map referring URLs, intermediate links, reader accounts and discovery mechanisms. Pass source observations in data.paths or add.paths.',enum:['summary','markdown','data','json','trial','paths']}
     } }
   },
   {

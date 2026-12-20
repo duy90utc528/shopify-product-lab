@@ -1,6 +1,7 @@
 // US Kindle only. Same deterministic calculations in the page, CLI and MCP.
 (function () {
 'use strict';
+const Paths = typeof module !== 'undefined' ? require('./kindle-paths.js') : globalThis.KindlePaths;
 const types = { store:'Điểm bán', sample:'Đọc / nghe thử', review:'Giới thiệu', promo:'Quảng bá',
   complaint:'Phản hồi 1–3 sao', lead:'Đầu mối chưa kiểm tra', invitation:'Nhận đề xuất miễn phí' };
 const kinds = { archive:'Dữ liệu lưu trữ', publisher:'Nhà xuất bản', manual:'Ghi nhận thủ công',
@@ -147,12 +148,14 @@ function trial(row) {
 }
 function merge(inputs,today = iso(new Date()),niche) {
   const listings = new Map(), traces = new Map(), plans = new Map(), labels = new Map();
+  const paths = [];
   let limited = false;
   for (const input of inputs) {
     const raw = input?.data?.listings ? input.data : input;
     ensure(raw && typeof raw === 'object','Cần hồ sơ JSON.');
     checkEdition(raw);
-    const set = raw.listings || raw.traces || raw.plans ? raw : fromProvider(raw,niche);
+    const set = raw.listings || raw.traces || raw.plans || raw.paths ? raw : fromProvider(raw,niche);
+    for (const e of rows(set.paths ?? [],r => Paths.normalize(r,today,{asinOf,str,day,link}),today)) paths.push(e);
     for (const row of rows(set.listings ?? [],listing,today)) {
       if (!labels.has(row.asin)) labels.set(row.asin,row.niche);
       row.niche = labels.get(row.asin);
@@ -172,7 +175,10 @@ function merge(inputs,today = iso(new Date()),niche) {
   for (const e of traces.values()) ensure(labels.has(e.asin),'Thiếu listing cho ' + e.asin);
   const verified = new Set([...traces.values()].filter(e => e.type !== 'lead').map(e => e.asin + e.url));
   const evidence = [...traces.values()].filter(e => e.type !== 'lead' || !verified.has(e.asin + e.url));
-  return { listings:[...listings.values()], traces:evidence, plans:[...plans.values()], limited };
+  const uniquePaths = Paths.mergeEdges(paths);
+  ensure(uniquePaths.length <= 20000,'Tối đa 20.000 liên kết.');
+  for (const e of uniquePaths) ensure(labels.has(e.asin),'Cần gộp với hồ sơ sách ' + e.asin);
+  return { listings:[...listings.values()], traces:evidence, paths:uniquePaths, plans:[...plans.values()], limited };
 }
 
 function group(items,key) {
@@ -218,7 +224,7 @@ function history(rows,scope,today) {
     gains.every(n => n >= 0) ? 'Lên hạng' : gains.every(n => n <= 0) ? 'Xuống hạng' : 'Dao động';
   return { latest, fresh:!!latest && days(today,latest.date) <= 7, trend, changes, conflicts, count:points.size };
 }
-function dossier(rows,traces,today) {
+function dossier(rows,traces,today,paths) {
   rows.sort((a,b) => b.date.localeCompare(a.date));
   const { asin,niche } = rows[0];
   const title = rows.find(r => r.title !== asin)?.title || asin;
@@ -240,14 +246,15 @@ function dossier(rows,traces,today) {
   if (paid.conflicts.length || free.conflicts.length) flags.push('Loại ngày có BSR mâu thuẫn.');
   if (Object.values(paid.changes).some(c => c?.priceCut && c.gain > 0))
     flags.push('Giá thấp hơn và hạng tốt hơn cùng kỳ. Chưa rõ nguyên nhân.');
-  if (!tactics.length) flags.push('Chưa xác minh đường dẫn quảng bá.');
+  const discovery = Paths.analyze(asin,title,paths);
+  if (!discovery.direct) flags.push('Chưa thấy link ngoài trỏ đúng ASIN trong hồ sơ.');
   const links = [
     ['Amazon US','https://www.amazon.com/dp/' + asin],
     ...['YouTube','TikTok','Reddit','Goodreads','Facebook','Instagram','newsletter','podcast','BookBub'].map(site => [
       site, 'https://www.google.com/search?q=' + encodeURIComponent('"' + title.split(':')[0] + '" ' + (author || '') + ' ' + site)
     ])
   ];
-  return { asin,niche,title,author,lastSeen:rows[0].date,listing,paid,free,current,flags,traces,tactics,links,categories };
+  return { asin,niche,title,author,lastSeen:rows[0].date,listing,paid,free,current,flags,traces,tactics,links,categories,discovery };
 }
 function segment(name,books,plan,today) {
   const current = books.filter(b => b.current);
@@ -262,6 +269,9 @@ function segment(name,books,plan,today) {
       ku:rows.filter(r => r.ku).length,knownKu:rows.filter(r => r.ku != null).length }));
   const prices = current.map(b => b.paid.latest.price).filter(n => n > 0);
   const traces = books.flatMap(b => b.traces);
+  const direct = books.flatMap(b => b.discovery.paths.filter(e => e.status === 'direct'));
+  const referringSites = [...group(direct,e => new URL(e.source).hostname.replace(/^www\./,''))]
+    .map(([host,items]) => ({host,pages:new Set(items.map(e => e.source)).size,books:new Set(items.map(e => e.asin)).size}));
   const themes = group(traces.filter(t => t.type === 'complaint'),t => t.theme);
   const gaps = [...themes].map(([theme,items]) => ({ theme,
     sources:new Set(items.map(t => t.url)).size, titles:new Set(items.map(t => t.asin)).size }))
@@ -279,7 +289,7 @@ function segment(name,books,plan,today) {
   if (!placements.length) missing.push('Xác minh nơi nhận đề xuất miễn phí, quyền gắn link và điều kiện AI.');
   if (!plan) missing.push('Nêu khác biệt, cách sản xuất, chi phí cố định và lãi mỗi bản.');
   else if (plan.net <= 0) missing.push('Xem lại chi phí vì lãi mỗi bản chưa dương.');
-  return { niche:name, books:books.length, current:current.length, weekly:repeated.length, patterns, archive,
+  return { niche:name, books:books.length, current:current.length, weekly:repeated.length, patterns, archive,referringSites,
     medianPaidBsr:median(current.map(b => b.paid.latest.bsr)), medianPrice:median(prices), prices:prices.length,
     challengers, paired:paired.length, gaps, placements:placements.length,
     channels:[...new Set(traces.filter(t => !['lead','complaint','invitation'].includes(t.type)).map(t => t.channel))],
@@ -290,7 +300,8 @@ function analyze(input,today = iso(new Date())) {
   day(today);
   const data = merge([input],today);
   const evidence = group(data.traces,e => e.asin);
-  const books = [...group(data.listings,r => r.asin)].map(([asin,rows]) => dossier(rows,evidence.get(asin) || [],today));
+  const paths = group(data.paths,e => e.asin);
+  const books = [...group(data.listings,r => r.asin)].map(([asin,rows]) => dossier(rows,evidence.get(asin) || [],today,paths.get(asin) || []));
   const segments = [...group(books,b => b.niche)].map(([name,group]) =>
     segment(name,group,data.plans.find(p => p.niche === name),today));
   return { ok:true, today, books, segments, data,
@@ -313,6 +324,7 @@ function brief(report,filter={}) {
     if (s.plan) lines.push('Giả thuyết của người dùng · ' + JSON.stringify(s.plan) + ' · Hòa vốn (bản) ' + (s.breakEven ?? '—'));
     for (const b of books.filter(b => b.niche === s.niche)) {
       lines.push('', '### ' + b.title + ' · ' + (b.author || '—'), b.links[0][1]);
+      lines.push(...Paths.brief(b.discovery));
       lines.push(...b.categories.map(categoryLine));
       for (const r of report.data.listings.filter(r => r.asin === b.asin && r.kind !== 'history').sort((a,b) => b.date.localeCompare(a.date)).slice(0,3)) {
         lines.push('- ' + kinds[r.kind] + ' ' + r.date + ' · ' + r.source,
@@ -328,6 +340,8 @@ function brief(report,filter={}) {
     }
   }
   lines.push('', '## Việc giao Muse',
+    'Đối chiếu link gốc từng trang. Phân biệt người tự tìm kiếm trên Amazon, quảng cáo, đề xuất nội bộ, nguồn giới thiệu bên ngoài và lời kể. Một link chỉ chứng minh có đường dẫn, chưa biết có người đi theo hay mua.',
+    'Với mỗi kênh, nêu nhu cầu trước khi đọc, cách phát hiện, lý do tin, lời mời hành động và đích mua. Đánh dấu bước chưa biết. Chọn một cách thử miễn phí, một đầu mối phù hợp và chỉ số cần đo.',
     'Phân biệt giá NXB (listPrice), giá Kindle (price), hạng tham khảo thiếu ngày đo (referenceBsr), hạng danh mục (rank), BSR và ước tính 30 ngày của KDPTop (estimatedUnits30).',
     'Tìm lời hứa ở tiêu đề, bìa và mô tả. Kiểm tra độc giả mục tiêu, nội dung đọc thử, điểm yếu lặp lại, rào cản cạnh tranh và khả năng phát triển thành bộ.',
     'Lần theo từng URL đến cửa hàng và đúng ấn bản. Phân biệt kênh tác giả, đối tác, link có hoa hồng và chia sẻ độc lập. Không suy ra hiệu quả từ sự hiện diện.',
@@ -355,6 +369,13 @@ function trialBook(report,niche,templates) {
   const hasSample = report.data.listings.some(r => r.niche === niche && r.kind === 'archive' && r.source.includes('kaggle.com/datasets/asaniczka/'));
   const template = hasSample && templates?.books?.[index];
   const idea = template ? JSON.parse(JSON.stringify(template)) : { topic:niche.slice(0,100),signals:[],routes:[] };
+  for (const e of books.flatMap(b => b.discovery.paths)) {
+    if (e.status !== 'direct' || !['club','review','list','resource','social'].includes(e.method) ||
+        e.source.length > 500 || idea.routes.length >= 30 || idea.routes.some(r => r.url === e.source)) continue;
+    idea.routes.push({name:e.channel.slice(0,120),channel:e.method === 'club' ? 'community' : 'partner',
+      access:'research',url:e.source,note:('Cần xác minh phí, quy định AI và quyền đặt link. ' +
+        e.checked + ' · ' + Paths.mechanisms[e.method] + ' · ' + (e.note || '')).slice(0,420)});
+  }
   for (const t of books.flatMap(b => b.traces)) {
     if (t.url.length > 500) continue;
     const note = (t.checked + ' · ' + t.note).slice(0,420);
@@ -409,6 +430,8 @@ function parseFile(text,isCSV,parseCSV) {
   text = text.replace(/^\uFEFF/,'');
   if (!isCSV) return JSON.parse(text);
   const [cols,...records] = parseCSV(text);
+  const backlinks = cols && Paths.fromCSV(cols,records);
+  if (backlinks) return backlinks;
   const required = ['asin','title','niche','date','source'];
   ensure(cols && required.every(k => cols.includes(k)) && new Set(cols).size === cols.length &&
     records.length, 'CSV cần dữ liệu và các cột ' + required.join(', '));

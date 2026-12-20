@@ -1,6 +1,7 @@
 (function () {
 'use strict';
 const M = globalThis.KindleMarket;
+const P = globalThis.KindlePaths;
 const $ = id => document.getElementById(id);
 const el = (tag,text,cls) => {
   const node = document.createElement(tag);
@@ -27,7 +28,7 @@ const rank = n => n == null ? '—' : '#' + n.toLocaleString('en-US');
 const meta = text => el('p',text,'meta');
 const section = (cls='record') => el('div',null,cls);
 const short = title => title.length > 72 ? title.slice(0,70) + '…' : title;
-let report, niche, selected, tab = 'source', append, dirty = false, timer;
+let report, niche, selected, tab = 'paths', append, dirty = false, timer;
 const active = () => report.segments.find(s => s.niche === niche);
 const book = () => report.books.find(b => b.asin === selected);
 function notice(message) {
@@ -55,14 +56,15 @@ function load(input,changed=false) {
 }
 function draw() {
   const historical = report.data.listings.filter(r => r.kind === 'archive').length;
-  $('context').textContent = report.books.length + ' sách · ' + report.data.traces.length + ' dấu vết · ' +
+  const direct = new Set(report.books.flatMap(b => b.discovery.paths.filter(e => e.status === 'direct').map(e => e.source)));
+  $('context').textContent = report.books.length + ' sách · ' + direct.size + ' trang ngoài trỏ đúng ASIN · ' +
     report.books.filter(b => b.current).length + ' sách có BSR trả phí gần đây' +
     (historical ? ' · ' + historical + ' bản ghi lưu trữ, không dùng để xếp hạng hiện tại.' : '');
   $('limits').textContent = report.warning;
   $('segments').replaceChildren();
   for (const s of report.segments) {
     const node = button(s.niche,() => { niche = s.niche; selected = null; $('query').value = ''; draw(); },niche === s.niche);
-    node.append(el('small',s.books + ' sách · ' + s.current + ' BSR gần đây · ' + s.channels.length + ' kênh'));
+    node.append(el('small',s.books + ' sách · ' + s.current + ' BSR gần đây · ' + s.referringSites.length + ' tên miền dẫn mua'));
     $('segments').append(node);
   }
   const s = active();
@@ -73,6 +75,8 @@ function draw() {
   const more = el('details');
   more.append(el('summary','Cạnh tranh, điểm yếu và việc cần kiểm tra'));
   more.append(...M.observations(s).map(text => el('p',text)));
+  if (s.referringSites.length) more.append(el('p','Nguồn trỏ đúng ASIN · ' + s.referringSites.map(r =>
+    r.host + ' (' + r.pages + ' trang, ' + r.books + ' sách)').join(' · ')));
   more.append(...s.missing.slice(1).map(m => el('p',m)));
   more.append(el('p',s.challengers.length ? 'Hạng tốt và ít đánh giá hơn trung vị nhóm · ' + s.challengers.join(', ') :
     'Chưa thấy sách vừa có hạng tốt vừa ít đánh giá hơn trung vị (' + s.paired + ' sách đủ hai chỉ số).'));
@@ -86,8 +90,9 @@ function drawList() {
   const q = $('query').value.toLowerCase().trim();
   const list = report.books.filter(b => b.niche === niche && [b.title,b.author,b.asin].join(' ').toLowerCase().includes(q));
   const metric = b => $('sort').value === 'bsr' ? b.current ? -b.paid.latest.bsr : -Infinity :
+    $('sort').value === 'direct' ? b.discovery.direct :
     $('sort').value === 'date' ? Date.parse(b.lastSeen) :
-    b.traces.filter(t => t.type !== 'lead').length;
+    b.traces.filter(t => t.type !== 'lead').length + b.discovery.direct;
   list.sort((a,b) => metric(b)-metric(a));
   if (!list.some(b => b.asin === selected)) selected = list[0]?.asin;
   $('total').textContent = list.length + ' sách cùng ngách';
@@ -98,7 +103,7 @@ function drawList() {
       drawList();
       if (matchMedia('(max-width:800px)').matches) $('dossier').scrollIntoView();
     },selected === b.asin);
-    node.append(el('small',(b.author || b.asin) + ' · ' + (b.current ? rank(b.paid.latest.bsr) : 'BSR —') + ' · ' + b.traces.length + ' dấu vết'));
+    node.append(el('small',(b.author || b.asin) + ' · ' + (b.current ? rank(b.paid.latest.bsr) : 'BSR —') + ' · ' + b.discovery.direct + ' backlink'));
     $('ranking').append(node);
   }
   $('dossier').hidden = !selected;
@@ -131,7 +136,8 @@ function drawBook() {
   document.querySelectorAll('[data-tab]').forEach(node => node.setAttribute('aria-pressed',String(node.dataset.tab === tab)));
   const panel = $('panel');
   panel.replaceChildren();
-  if (tab === 'history') showHistory(panel,b);
+  if (tab === 'paths') showPaths(panel,b);
+  else if (tab === 'history') showHistory(panel,b);
   else if (tab === 'source') showTraces(panel,b);
   else {
     const text = el('textarea');
@@ -140,6 +146,71 @@ function drawBook() {
     text.setAttribute('aria-label','Yêu cầu nghiên cứu cho Muse');
     text.value = M.brief(report,{asin:b.asin});
     panel.append(button('Lưu yêu cầu cho sách này',() => download('onelab-' + b.asin + '.md',text.value)),text);
+  }
+}
+function showPaths(panel,b) {
+  const p = b.discovery;
+  const stats = section('path-stats');
+  for (const [n,label] of [[p.direct,'Trang trỏ đúng ASIN'],[p.hosts.length,'Tên miền'],[p.via,'Qua trung gian'],[p.reader,'Nguồn có lời kể']]) {
+    const cell = section('path-count');
+    cell.append(el('strong',n),el('span',label));
+    stats.append(cell);
+  }
+  panel.append(stats,meta('Đếm trang nguồn khác nhau trong hồ sơ. Chưa biết lượt truy cập, tỷ lệ mua hay số đối tác độc lập.'));
+  const tools = section('actions');
+  tools.append(button('+ Đối chiếu backlink',() => openForm('path',b)),button('+ Ghi lời kể',() => openForm('path',b,{proof:'reader'})));
+  panel.append(tools);
+  const research = el('details');
+  research.open = !p.direct;
+  research.append(el('summary','Tìm trang dẫn mua và lời kể của người đọc'));
+  const queries = section('actions');
+  for (const [label,q] of p.queries) queries.append(link(label,'https://www.google.com/search?q=' + encodeURIComponent(q)));
+  research.append(queries,meta('Mở kết quả rồi kiểm tra link. Có thể gộp CSV source, target, checked hoặc nhập từng nguồn. Kết quả tìm kiếm chưa được tính là backlink.'));
+  panel.append(research);
+  if (p.tests.length) {
+    const play = section('play');
+    play.append(el('strong','Cách thử miễn phí'));
+    for (const t of p.tests) {
+      const detail = el('details');
+      detail.open = t === p.tests[0];
+      detail.append(el('summary',P.mechanisms[t.method]),el('p',t.action));
+      play.append(detail);
+    }
+    play.append(meta('Mỗi vị trí dùng một đường dẫn riêng. Đo yêu cầu sau khi thấy giá hoặc đơn Attribution nếu được hỗ trợ.'));
+    panel.append(play);
+  }
+  const groups = [
+    ['Từ bên ngoài đến đúng bản Kindle',['direct','via']],
+    ['Độc giả kể đã tìm thấy hoặc mua sách',['reader']],
+    ['Tìm kiếm và đề xuất bên trong Amazon',['internal']],
+    ['Khác ấn bản hoặc cần kiểm tra thêm',['short','store','different','unknown','mention','report']]
+  ];
+  for (const [heading,statuses] of groups) {
+    const items = p.paths.filter(e => statuses.includes(e.status));
+    if (!items.length && statuses[0] !== 'internal') continue;
+    panel.append(el('h3',heading));
+    if (!items.length) panel.append(meta('Chưa có quan sát về truy vấn, vị trí tài trợ hoặc gợi ý sách. Không suy ra các kênh này từ BSR.'));
+    for (const e of items) {
+      const block = section('path-card');
+      const head = section('topline');
+      head.append(el('strong',P.mechanisms[e.method]),el('span',P.statuses[e.status],'tag'));
+      block.append(head);
+      if (e.need) block.append(el('p',(e.proof === 'reader' ? 'Người đọc chia sẻ · ' : 'Nhu cầu giả định · ') + e.need));
+      const route = section('route');
+      route.append(link(e.channel,e.source));
+      for (const url of e.via || (e.target ? [e.target] : [])) {
+        const u = new URL(url);
+        const label = u.hostname === 'www.amazon.com' && u.pathname.startsWith('/dp/') ? u.pathname.slice(4) : u.hostname;
+        const next = link(label + ' ↗',url);
+        next.title = url;
+        route.append(el('span','→'),next);
+      }
+      block.append(route);
+      if (e.note) block.append(el('p',e.note));
+      block.append(meta(P.proofs[e.proof] + ' · Kiểm tra ' + e.checked + (e.published ? ' · Đăng ' + e.published : '')));
+      if (e.status === 'report') block.append(button('Đối chiếu nguồn',() => openForm('path',b,{...e,proof:'href'})));
+      panel.append(block);
+    }
   }
 }
 function showTraces(panel,b) {
@@ -191,8 +262,9 @@ function showHistory(panel,b) {
   }
 }
 
-function openForm(type,b) {
-  const data = type === 'plan' ? active().plan || { niche } : type === 'trace' ? { asin:b.asin,checked:report.today } :
+function openForm(type,b,seed={}) {
+  const data = type === 'path' ? { method:'other',proof:'href',...seed,checked:report.today } :
+    type === 'plan' ? active().plan || { niche } : type === 'trace' ? { asin:b.asin,checked:report.today } :
     { asin:b?.asin,title:b?.title,author:b?.author,niche,date:report.today,source:b?.links[0][1] };
   const fields = $('fields');
   fields.replaceChildren();
@@ -216,7 +288,53 @@ function openForm(type,b) {
     fields.append(labelNode);
     return input;
   }
-  if (type === 'listing') {
+  if (type === 'path') {
+    $('heading').textContent = 'Đường đến sách · ' + b.asin;
+    fields.append(el('p','Ghi một bước quan sát được. Để nối các bước, dùng URL đích làm nguồn ở lần ghi tiếp theo. Chỉ xác nhận sau khi đã mở trang nguồn.','wide'));
+    field('method','Cách tiếp cận',P.mechanisms,true);
+    const proof = field('proof','Bằng chứng',P.proofs,true);
+    field('source','URL bài viết, video hoặc trang tìm kiếm','url',true,true);
+    const dest = field('target','URL đích sao chép từ liên kết','url',true,true);
+    const collect = el('details',null,'wide');
+    const paste = el('textarea');
+    paste.placeholder = 'Dán phần chứa liên kết hoặc đoạn HTML từ trang nguồn';
+    paste.setAttribute('aria-label','Đoạn chứa backlink');
+    paste.rows = 3;
+    const found = section('actions');
+    const inspect = (html,text) => {
+      found.replaceChildren();
+      if (html.length + text.length > 2000000) { found.append(meta('Chọn đoạn ngắn hơn 2 MB.')); return; }
+      const template = document.createElement('template');
+      // Keep clipboard markup inert. Only individual HTTPS hrefs can be selected.
+      template.innerHTML = html;
+      const links = new Set(P.destinations(text));
+      for (const anchor of template.content.querySelectorAll('a[href]')) {
+        try { links.add(P.canonical(anchor.getAttribute('href'))); } catch { continue; }
+        if (links.size >= 50) break;
+      }
+      if (!links.size) found.append(meta('Không thấy URL HTTPS. Sao chép địa chỉ liên kết vào ô đích.'));
+      for (const url of links) found.append(button(url,() => { dest.value = url; collect.open = false; }));
+    };
+    paste.onpaste = event => {
+      event.preventDefault();
+      const text = event.clipboardData.getData('text/plain');
+      const html = event.clipboardData.getData('text/html');
+      inspect(html || text,html ? text : text.includes('<') ? '' : text);
+    };
+    collect.append(el('summary','Tách URL từ nội dung sao chép'),paste,found);
+    fields.append(collect);
+    field('channel','Tên kênh');
+    field('checked','Ngày kiểm tra','date',true);
+    field('need','Nhu cầu của độc giả hoặc giả thuyết','text',false,true);
+    const note = field('note','Nội dung, lời mời hành động và điểm chưa biết','note',false,true);
+    proof.onchange = () => {
+      const noLink = ['reader','mention'].includes(proof.value);
+      dest.disabled = dest.parentNode.hidden = collect.hidden = noLink;
+      dest.required = !noLink;
+      note.required = noLink;
+    };
+    proof.onchange();
+  } else if (type === 'listing') {
     $('heading').textContent = 'Ghi một mốc Kindle Mỹ';
     fields.append(el('p','Dùng số liệu của đúng ngày, bản Kindle và bảng xếp hạng. Để trống điều chưa biết.','wide'));
     const paste = el('details',null,'wide');
@@ -300,7 +418,8 @@ function openForm(type,b) {
         Number(input.value) : input.name === 'ku' ? input.value === 'true' : input.value.trim();
     }
     try {
-      const extra = type === 'trace' ? {traces:[{...row,asin:b.asin}]} : type === 'plan' ? {plans:[{...row,niche}]} : {listings:[row]};
+      const extra = type === 'path' ? {paths:[{...row,asin:b.asin}]} :
+        type === 'trace' ? {traces:[{...row,asin:b.asin}]} : type === 'plan' ? {plans:[{...row,niche}]} : {listings:[row]};
       const next = M.merge([report.data,extra]);
       if (type === 'listing') {
         selected = M.asinOf(row.asin);

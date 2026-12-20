@@ -10,6 +10,7 @@
 <script defer src="./core.js"></script>
 <script defer src="./kindle-pilot.js"></script>
 <script defer src="./kindle-core.js"></script>
+<script defer src="./kindle-paths.js"></script>
 <script defer src="./kindle-market.js"></script>
 <script defer src="./kindle-market-sample.js"></script>
 <script defer src="./kindle-market-page.js"></script>
@@ -47,12 +48,12 @@
     <aside>
       <div class="topline"><h2 id="total">Sách cùng ngách</h2></div>
       <input type="search" id="query" aria-label="Tìm sách" placeholder="Tên sách, tác giả, ASIN…">
-      <select id="sort" aria-label="Sắp xếp"><option value="sources">Nhiều bằng chứng trước</option><option value="bsr">BSR trả phí gần đây</option><option value="date">Mới ghi nhận</option></select>
+      <select id="sort" aria-label="Sắp xếp"><option value="sources">Nhiều bằng chứng trước</option><option value="direct">Nhiều backlink đúng ASIN</option><option value="bsr">BSR trả phí gần đây</option><option value="date">Mới ghi nhận</option></select>
       <div id="ranking"></div>
     </aside>
     <article id="dossier">
       <div id="book"></div>
-      <nav aria-label="Phân tích sách"><button data-tab="source">Kênh & cách bán</button><button data-tab="history">Listing & lịch sử</button><button data-tab="muse">Giao Muse</button></nav>
+      <nav aria-label="Phân tích sách"><button data-tab="paths">Đường đến sách</button><button data-tab="source">Kênh & phản hồi</button><button data-tab="history">Listing & lịch sử</button><button data-tab="muse">Giao Muse</button></nav>
       <div id="panel"></div>
     </article>
   </div>

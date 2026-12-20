@@ -12,6 +12,7 @@ const mime = {
   'kindle-pilot.js': 'text/javascript', 'kindle-page.js': 'text/javascript',
   'kindle-market.html': 'text/html', 'kindle-market.css': 'text/css', 'kindle-market.js': 'text/javascript',
   'kindle-market-sample.js': 'text/javascript', 'kindle-market-page.js': 'text/javascript',
+  'kindle-paths.js': 'text/javascript',
   'app.js': 'text/javascript',
   'core.js': 'text/javascript',
   'workspace-instance.js': 'text/javascript',

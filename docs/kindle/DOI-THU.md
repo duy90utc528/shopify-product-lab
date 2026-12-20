@@ -1,5 +1,7 @@
 # Phân tích đối thủ Kindle Mỹ cùng Muse
 
+Để tìm cách độc giả phát hiện và chọn sách, xem [bản đồ backlink và thử nghiệm nhóm đọc](DUONG-DEN-SACH.md). Bộ mẫu có thêm 19 ghi nhận về đường dẫn và lời kể, tách riêng khỏi các ghi chú kênh.
+
 ## Gửi nhiệm vụ này cho Muse
 
 > Dùng nhánh `kindle-muse`. Đọc tài liệu này và chạy ba lệnh dưới đây. Nghiên cứu sách đang bán cho độc giả Mỹ và đường đi từ người giới thiệu đến đúng ấn bản. Ưu tiên kênh miễn phí hoặc hợp tác không trả phí. Trả lời bằng tiếng Việt. Ghi nguồn, thời điểm và phần chưa xác minh. Tách kết quả của ngách mẫu khỏi dữ liệu mới. Nếu chưa có BSR trả phí gần đây, để kết luận bán chạy ở trạng thái chưa biết. Không tự liên hệ, đăng bài, xuất bản hoặc chi tiền. Giữ dữ liệu nghiên cứu riêng tư.
@@ -16,7 +18,7 @@ Nếu đã có bản sao đúng nhánh, cập nhật bằng `git pull --ff-only`
 
 ## Dùng ngay khi chưa có khóa API
 
-1. Chọn ngách và cuốn để xem **Kênh & cách bán**, **Listing & lịch sử** và **Giao Muse**. Các liên kết tìm thêm chỉ là truy vấn. Chưa có bằng chứng ở kênh đó cho tới khi xác minh.
+1. Chọn ngách và cuốn để xem **Đường đến sách**, **Kênh & phản hồi**, **Listing & lịch sử** và **Giao Muse**. Các liên kết tìm thêm chỉ là truy vấn. Chưa có bằng chứng ở kênh đó cho tới khi xác minh.
 2. Chọn **+ Thêm mốc** trên sách cũ hoặc **+ Ghi listing** để mở ngách mới. Dán phần thông tin công khai được phép sử dụng của một ấn bản Kindle Mỹ vào **Dán thông tin sách để điền nhanh**. Công cụ chỉ điền ô trống từ các nhãn tiếng Anh nhận ra. Đối chiếu ASIN, ngày quan sát, giá, hạng và loại bảng. Nếu không xác minh được trả phí hay miễn phí, bỏ trống BSR. Chỉ lưu thông tin thực tế và ghi chú do mình viết.
 3. Ghi kênh bằng URL cụ thể. Ví dụ, [Lingo Mastery](https://www.lingomastery.com/spanish-short-stories-for-beginners/) mô tả cấp độ, câu hỏi và lựa chọn định dạng. [Video nghe thử](https://www.youtube.com/watch?v=5q4KXshCcP0) nhắc Kindle và dùng liên kết rút gọn. [Video của Zoom Room](https://www.youtube.com/watch?v=xE99WLN4NlA) liên kết tới ASIN bản in khác với Kindle. [Macmillan](https://us.macmillan.com/books/9781250324610/thespellshop/) có trích đoạn và nhiều cửa hàng. Một [bài chia sẻ giảm giá](https://www.reddit.com/r/CozyFantasy/comments/1l6e7wp/the_spellshop_on_sale/) chỉ cho thấy mức giá được kể tại thời điểm đó.
 4. Ghi phản hồi 1–3 sao theo đúng URL, số sao và chủ đề nhất quán. Không gán sao cho bình luận diễn đàn. Cùng một URL được tính một nguồn trong một chủ đề. Kiểm tra thủ công việc trùng nội dung, người viết và các phiên bản.

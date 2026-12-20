@@ -33,6 +33,18 @@ th { font-weight:600; background:var(--soft) }
 #fields .wide { grid-column:1/-1 }
 #fields p { font-size:14px; color:var(--muted); margin:10px 0 }
 #fields :is(input,textarea,select) { width:100% }
+.path-stats { display:grid; grid-template-columns:repeat(4,1fr); gap:8px }
+.path-count { background:var(--soft); padding:10px 12px; font-size:13px; border-radius:9px }
+.path-count strong { display:block; font-size:23px; font-weight:600; color:var(--green) }
+.path-card { border-top:1px solid var(--line); padding:10px 0 16px }
+#panel .path-card .topline { margin:5px 0 8px }
+#panel .path-card p, #panel .play p { margin:7px 0 }
+.route { display:flex; gap:5px 10px; align-items:center; flex-wrap:wrap; font-size:14px; font-weight:600; padding:10px 12px; background:#f6f5ee; border-radius:7px }
+.play { border-left:3px solid var(--green); padding:10px 16px; background:#f5f7f1 }
+.play details { margin:6px 0 }
+#fields details { min-width:0 }
+#fields details button { overflow-wrap:anywhere; text-align:left; max-width:100% }
+@media(max-width:550px){ .path-stats { grid-template-columns:1fr 1fr } }
 @media(max-width:800px){
   #segments { gap:6px; margin-top:16px }
   #segments button { padding:10px 14px; font-size:15px }

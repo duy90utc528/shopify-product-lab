@@ -4,6 +4,8 @@ OneLab is a **zero-dependency** US Shopify organic product research workbench (`
 
 ## Kindle books · US organic distribution
 
+For buyer discovery, see [the backlink workflow](docs/kindle/DUONG-DEN-SACH.md). Call `analyze_kindle_competitors` with `{"examples":true,"format":"paths","focus":"B078WRXYM7"}` for a reading-group example. Inspect the referring page, record the exact destination and check editions. Keep internal Amazon placements, external links and reader anecdotes separate. Never infer orders or partnership permission from a backlink.
+
 Start a competitor study with [the Kindle market guide](docs/kindle/DOI-THU.md) and `node scripts/onelab-cli.mjs kindle-market --examples --format summary`. The 37-book demonstration has no recent sales ranks. Keep historical metadata, paid/free Kindle BSR, category placement, provider estimates and verified KDP units separate. Record how public links lead to a specific edition. Never send raw private reports or API keys to GitHub.
 
 For a book request, use [the Kindle workflow](docs/kindle/README.md). Skip the Shopify autopilot, stock, supplier and paid advertising steps. Start with reader requests across genres and free partner placements. Read the actual rules on fees, links and generative AI. Mark unverified leads as research. Never infer orders from views, rankings or clicks. Never contact, post, spend or publish automatically.
