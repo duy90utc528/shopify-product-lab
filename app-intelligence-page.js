@@ -72,6 +72,13 @@
     const { stats, ranked } = report;
     current = ranked.find((s) => s.id === selected) || ranked[0];
     selected = current.id;
+    if ($('studio')) {
+      $('studio').href = './app-studio.html#'+selected;
+      $('toStudio').onclick = () => {
+        save('onelab-studio-'+selected+'.json', JSON.stringify(globalThis.AppStudio.create(state,selected),null,2),'application/json');
+        $('notice').textContent='Phiên có dữ liệu riêng. Trong Xưởng ứng dụng, chọn Mở hồ sơ / phiên rồi chọn JSON vừa tải.';
+      };
+    }
     $('notice').textContent =
       (dirty ? 'Chưa lưu · ' : label + ' · ') +
       report.asOf +

@@ -17,6 +17,7 @@ const origin = 'https://private.example';
 const compiled = compileWorker();
 const worker = (await import('data:text/javascript;base64,' + Buffer.from(compiled).toString('base64'))).default;
 const files = ['index.html', 'app.js', 'styles.css', 'core.js', 'workspace-instance.js', 'pilot-us-2026-12.json',
+  'app-studio.html','app-studio.css','app-studio.js','app-studio-zip.js','app-studio-page.js','app-studio-sources.js',
   'app-intelligence.html','app-intelligence.css','app-intelligence.js','app-survey.js','app-intelligence-page.js','app-pilot.js',
   'kindle.html', 'kindle.css', 'kindle-core.js', 'kindle-pilot.js', 'kindle-page.js',
   'kindle-market.html', 'kindle-market.css', 'kindle-market.js', 'kindle-market-sample.js', 'kindle-market-page.js',

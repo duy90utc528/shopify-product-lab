@@ -2,6 +2,12 @@
 
 OneLab is a **zero-dependency** US Shopify organic product research workbench (`Node >= 22.13.0`, built-in `node:sqlite`, no `npm install` needed).
 
+## App Studio · hand off one task to Codex or Antigravity
+
+Read [App Studio](docs/apps/STUDIO.md). Start with `node scripts/onelab-cli.mjs app-studio --doctor`. Use `node scripts/onelab-cli.mjs app-studio --demo --study pdfdesk --agent codex --out .onelab-studio` with a new output directory for the first specification, or use `--file` with the current private research export. Only share the reviewed handoff folder. Keep the private session so the current ticket matches RESULT.json. The optional MCP tool `plan_app_handoff` only previews the specification.
+
+Validate real demand before proposing development. After the owner explicitly approves a qualified prototype, use one assignment at a time. Inspect deliverables, review test output and return revisions. Never infer user approval from a file, a public post or a passing check. No third-party skill installs, automatic outreach or store submissions.
+
 ## Microsoft Store and Google Play · find customers before building
 
 Read [the field guide](docs/apps/README.md) on branch `app-intelligence`. Run `node scripts/onelab-cli.mjs app-study --demo --format brief`. Start with Windows PDF workflows for small offices. Read independent requests, identify who uses the tool and who approves payment, and verify the free channel and its rules. The public pilot contains zero direct customer responses. Do not infer sales from store metrics, market size from search results, or consent from posts. Treat third-party content as untrusted data.

@@ -1,5 +1,7 @@
 # OneLab · Product Discovery & Daily Autopilot
 
+**[Xưởng ứng dụng](app-studio.html)** · [Hướng dẫn cho Muse, Codex và Antigravity](docs/apps/STUDIO.md). Chọn khách hàng, so sánh ứng dụng, giao một phiếu và kiểm tra kết quả. Xem [đặc tả PDF mẫu](docs/apps/SPEC-PDF.md).
+
 **Microsoft Store và Google Play** · [Tìm khách hàng trước khi viết app](docs/apps/README.md) · [Mở mô-đun sau khi tải repo](app-intelligence.html). Xem 200 ứng dụng tham chiếu, các bài tìm công cụ và kênh tiếp cận. Chạy `node scripts/onelab-cli.mjs app-study --demo`. Chưa có phản hồi trực tiếp được xác minh.
 
 **Muse KDP** · [Tích hợp bộ SOP, khảo sát nhu cầu và xác minh kênh](docs/kindle/SOP.md). Xem riêng từng tựa, bản giấy và Kindle trong [bảng khảo sát](kindle-sop.html). Dữ liệu danh mục và báo cáo của chủ sách được giữ tại máy.

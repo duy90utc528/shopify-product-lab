@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>OneLab · Xưởng ứng dụng</title>
+<link rel="stylesheet" href="./app-studio.css">
+</head>
+<body>
+<header>
+ <div class="wrap row between">
+  <nav><a href="./app-intelligence.html">OneLab</a><span> / </span> Xưởng ứng dụng</nav>
+  <div class="row">
+    <button id="open">Mở hồ sơ / phiên</button>
+    <button id="save">Lưu phiên ↓</button>
+    <button id="export" class="solid">Tải gói giao việc ↓</button>
+  </div>
+ </div>
+</header>
+<main class="wrap">
+ <div class="row between hero">
+  <div><div class="kicker">MUSE &nbsp; / &nbsp; MICROSOFT STORE &nbsp; + &nbsp; GOOGLE PLAY</div>
+  <h1>Xưởng ứng dụng</h1></div>
+  <label class="selector">Nhóm khách hàng và nhu cầu<select id="project"></select></label>
+ </div>
+ <div id="status" role="status"></div>
+ <ol id="timeline" aria-label="Tiến độ"></ol>
+ <div class="layout">
+  <section>
+   <div class="row tabs" id="tabs" aria-label="Chức năng">
+    <button data-tab="work">Giao việc</button>
+    <button data-tab="scope">Phạm vi &amp; đối thủ</button>
+    <button data-tab="review">Nghiệm thu</button>
+    <button data-tab="repos">Công cụ &amp; repo</button>
+   </div>
+   <div id="panel"></div>
+  </section>
+  <aside>
+   <div id="demand"></div>
+   <div class="rule"></div>
+   <div id="history"></div>
+  </aside>
+ </div>
+ <footer>Phiên làm việc chỉ ở trong bộ nhớ. Lưu JSON riêng trước khi đóng. Chỉ chuyển gói ZIP đã kiểm tra cho người nhận. OneLab không tự gửi dữ liệu, gọi tác nhân, cài SDK hoặc phát hành.</footer>
+</main>
+<input id="load" type="file" accept=".json" hidden>
+<input id="sync" type="file" accept=".json" hidden>
+<input id="result" type="file" accept=".json" hidden>
+<input id="qa" type="file" accept=".json" hidden>
+<dialog id="modal"><div class="row between"><h2 id="modalTitle"></h2><button id="close" aria-label="Đóng">✕</button></div><div id="modalBody"></div></dialog>
+<script src="./app-intelligence.js"></script>
+<script src="./app-pilot.js"></script>
+<script src="./app-studio-sources.js"></script>
+<script src="./app-studio.js"></script>
+<script src="./app-studio-zip.js"></script>
+<script src="./app-studio-page.js"></script>
+</body>
+</html>

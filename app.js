@@ -1497,7 +1497,7 @@ function board(){
   `<button type="button" class="text" data-action="refreshBoardCases" id="board-sample-reload" ${boardCases.busy?'disabled':''}>Làm mới quyết định</button>`,
   'board-sample'):'';
  return lead('Bàn điều hành','Xem việc cần xử lý trên các SKU và mở tiếp hồ sơ đang nghiên cứu.',
-  '<a class="board-link soft" href="./app-intelligence.html">Nhu cầu ứng dụng</a><a class="board-link soft" href="./discovery.html">Discovery</a><a class="board-link soft" href="./keyword-lab.html">Keyword Lab</a>')+
+  '<a class="board-link soft" href="./app-intelligence.html">Nhu cầu ứng dụng</a><a class="board-link soft" href="./app-studio.html">Xưởng ứng dụng</a><a class="board-link soft" href="./discovery.html">Discovery</a><a class="board-link soft" href="./keyword-lab.html">Keyword Lab</a>')+
   sample+`<div class="split">${operations}${dossiers}</div>`;
 }
 function researchTable(p){

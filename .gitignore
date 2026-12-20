@@ -12,6 +12,10 @@ product-lab-backup*.json
 onelab-*.json
 .onelab-kindle/
 .onelab-apps/
+.onelab-studio/
+onelab-studio*.html
+onelab-*.zip
+session.private.json
 onelab-apps*.html
 survey-*.html
 survey-*.txt

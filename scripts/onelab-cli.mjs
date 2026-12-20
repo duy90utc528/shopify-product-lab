@@ -9,6 +9,7 @@ import Kindle from '../kindle-core.js';
 import Market from '../kindle-market.js';
 import pilot from '../kindle-pilot.js';
 import { marketCommand, findCreators } from './kindle-market.mjs';
+import { studioCommand } from './app-studio.mjs';
 import { appCommand } from './app-study.mjs';
 
 function parseFlags(args) {
@@ -45,6 +46,10 @@ export async function runCli(argv = process.argv.slice(2), { open = openLocalAut
         'OneLab Autopilot CLI (zero-dependency Node >= 22.13)',
         '',
         'Commands:',
+        '  app-studio --doctor | --repos',
+        '  app-studio (--demo | --file JSON | --session JSON) [--study ID] [--agent codex|antigravity]',
+        '             [--sync JSON | --result RESULT.json --decision accept|revise|back [--qa QA.json]]',
+        '             [--out NEW_DIRECTORY | --html NEW.html]   Create a private session and a handoff for one task',
         '  app-study (--demo | --file RESEARCH.json | --run DIRECTORY) [--days 7|30|90]',
         '            [--format summary|brief|json|html|survey] [--response RESPONSE.json] [--out NEW_FILE]',
         '            [--study ID --route ID]            Export a standalone survey for an eligible channel',
@@ -77,6 +82,7 @@ export async function runCli(argv = process.argv.slice(2), { open = openLocalAut
     };
   }
 
+  if (command === 'app-studio') return studioCommand(flags);
   if (command === 'app-study') return appCommand(flags);
   if (command === 'kindle-sop') {
     const script=fileURLToPath(new URL('./kindle_sop.py',import.meta.url));
