@@ -1,5 +1,7 @@
 # OneLab · Product Discovery & Daily Autopilot
 
+**Muse KDP** · [Tích hợp bộ SOP, khảo sát nhu cầu và xác minh kênh](docs/kindle/SOP.md). Xem riêng từng tựa, bản giấy và Kindle trong [bảng khảo sát](kindle-sop.html). Dữ liệu danh mục và báo cáo của chủ sách được giữ tại máy.
+
 **Muse · Khảo sát trước khi viết sách** · [Kết quả thực đo trên 100 ASIN Kindle Mỹ và nhiệm vụ cho Muse](docs/kindle/THU-THAP-100.md) · [Đối chiếu từng cuốn](docs/kindle/KET-QUA-100.md). Chạy đợt mới bằng `node scripts/kindle-field.mjs --collect --run .onelab-kindle/next` với Node và Python. Tạm dừng sản xuất để kiểm chứng người mua và quyền tiếp cận độc giả.
 
 **Sách Kindle** · [Gửi nhiệm vụ tìm backlink và đường đến sách cho Muse](docs/kindle/DUONG-DEN-SACH.md). Mở [phân tích đối thủ](kindle-market.html) trên máy để đối chiếu [listing và lịch sử BSR](docs/kindle/DOI-THU.md). Mẫu có 37 sách, chưa có BSR hiện tại. Tiếp tục ở [thử phân phối](kindle.html) để tìm đối tác miễn phí và đo nhu cầu. Xem [hướng dẫn](docs/kindle/README.md) và [kế hoạch thử](docs/kindle/PILOT.md). Hồ sơ Kindle dùng JSON riêng, không cần chạy luồng Shopify.

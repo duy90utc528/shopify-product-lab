@@ -4,6 +4,8 @@ Mục tiêu là tìm đúng người **đang chọn cuốn sách tiếp theo** r
 
 ## Muse bắt đầu tại đây
 
+Nếu có danh mục sách và bộ SOP, dùng [quy trình theo từng tựa và phiên bản](SOP.md), sau đó mở [bảng nhu cầu và kênh phân phối](../../kindle-sop.html).
+
 Đọc [kết quả 100 ASIN và nhiệm vụ hiện tại](THU-THAP-100.md) trước khi làm theo các ví dụ bên dưới. Mở [bảng nguồn](KET-QUA-100.md) để xem từng cuốn và [hồ sơ khảo sát](field-demand.json) để kiểm tra người đọc, kênh và điều kiện tiếp cận. Chưa viết bản thảo.
 
 Xem [cách đối chiếu backlink, tìm đường đến sách và thử qua nhóm đọc](DUONG-DEN-SACH.md). Phần này chạy được khi chưa có KDPTop.

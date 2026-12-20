@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Zero-dependency JSON CLI for operating OneLab Autopilot headlessly (ideal for Meta Muse Linux VM & scripts).
 import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { openLocalAutopilot } from './autopilot.mjs';
 import Kindle from '../kindle-core.js';
 import Market from '../kindle-market.js';
@@ -46,6 +47,8 @@ export async function runCli(argv = process.argv.slice(2), { open = openLocalAut
         '  kindle (--examples | --file JSON | --topic "...") [--pick N] [--format markdown]',
         '                                                Compare ideas or plan one book offline. Pick a 1-based rank.',
         '  kindle-market --extract FILE.txt             Draft fields from one public US Kindle excerpt offline',
+        '  kindle-sop --bundle SOP.zip --run DIRECTORY [--catalog BOOKS.csv | --demo] [--end YYYY-MM-DD]',
+        '             [--field onelab-field.json] [--collect]  Review demand and channels with Python 3.10+',
         '  kindle-market [--examples | --file JSON/CSV] [--merge JSON/CSV] [--out NEW.json]',
         '                [--format summary|paths|json|markdown|data|trial] [--focus ASIN]',
         '                [--inspect HTTPS_URL --focus ASIN --method review [--html SAVED_FILE --checked YYYY-MM-DD]]',
@@ -70,6 +73,14 @@ export async function runCli(argv = process.argv.slice(2), { open = openLocalAut
     };
   }
 
+  if (command === 'kindle-sop') {
+    const script=fileURLToPath(new URL('./kindle_sop.py',import.meta.url));
+    const result=spawnSync(process.platform==='win32'?'python':'python3',[script,...rest],
+      {encoding:'utf8',windowsHide:true,env:{...process.env,PYTHONUTF8:'1'}});
+    if(result.error || result.status) return {exitCode:1,json:{ok:false,error:
+      result.error?.code==='ENOENT'?'python3_required':result.stderr?.match(/kindle-sop: (\w+)/)?.[1]||'invalid_sop_or_options'}};
+    return {exitCode:0,json:{ok:true,...JSON.parse(result.stdout)}};
+  }
   // Pure planning does not need the SQLite workspace or any credentials.
   if (command === 'kindle-market') {
     try {

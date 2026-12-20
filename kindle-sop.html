@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>OneLab · Nhu cầu và kênh phân phối sách</title>
+<style>
+*{box-sizing:border-box}
+:root{font:15px/1.55 "Segoe UI",system-ui,sans-serif;color:#192f29;background:#f6f5ee;--line:#d9ded5;--g:#125941;--mute:#536860;--paper:#fffefa}
+body,h1,h2,h3,p{margin:0}
+header{border-bottom:1px solid var(--line);background:var(--paper)}
+.bar,main{width:min(1230px,94%);margin:auto}
+.bar,.flex,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.bar{min-height:74px;padding:12px 0}
+main{padding:34px 0 56px}
+h1,h2,.brand,strong{font-family:Georgia,"Times New Roman",serif;font-weight:500;line-height:1.15;letter-spacing:-.025em}
+.brand{font-size:25px}.brand span,small,.sub{color:var(--mute)}
+h1{font-size:clamp(29px,4vw,48px);margin:8px 0 12px}
+h2{font-size:28px;margin:0 0 8px}
+h3{font-weight:600;font-size:17px}
+small{font-size:13px}a{color:var(--g);text-underline-offset:3px}
+button,select,input{font:inherit;border:1px solid var(--line);border-radius:7px;padding:8px 13px;background:var(--paper);color:inherit;cursor:pointer;max-width:100%}
+button:focus-visible,button:hover,select:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.primary,button[aria-pressed=true]{background:var(--g);border-color:var(--g);color:white}
+.kicker{color:var(--g);font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+#summary{display:grid;grid-template-columns:repeat(4,1fr);margin:23px 0;gap:12px}
+.card,article,#pick,section{border:1px solid var(--line);border-radius:11px;background:var(--paper);padding:19px;min-width:0}
+strong{display:block;font-size:37px;margin:0 0 5px;color:var(--g)}
+#work{display:grid;grid-template-columns:275px minmax(0,1fr);gap:18px;align-items:start}
+#pick{padding:10px}
+#pick button{display:block;width:100%;margin:4px 0;text-align:left;border-color:transparent;line-height:1.3;overflow-wrap:anywhere}
+#pick button small{display:block;margin-top:7px;color:inherit;opacity:.86}
+#pick .kicker{margin:7px 12px 13px}
+#focus{padding:22px 24px}#focus p{margin-top:8px}
+.note{padding:13px 15px;border-left:3px solid var(--g);background:#edf3eb}
+.warn{background:#fff4db;color:#6a4d10;padding:9px 13px;border-radius:5px}
+nav{justify-content:start;margin:18px 0 12px;gap:6px}
+#options{justify-content:start;margin:0 0 12px}
+#results{display:grid;gap:10px}
+article p{margin:7px 0}
+.tag{display:inline-block;font-size:12px;font-weight:650;color:var(--g);background:#e1eee4;border-radius:4px;padding:4px 9px}
+.muted{background:#eeeee8;color:#52635c}
+#results a{margin-right:16px}
+#foot{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}
+#intro{margin-top:20px} code,p,small,h2,h3{overflow-wrap:anywhere}
+[hidden]{display:none!important}
+@media(max-width:770px){#work{display:block}#pick{margin-bottom:12px}#pick button{padding:7px 9px}#summary{grid-template-columns:1fr 1fr;gap:7px}.card,article,#focus{padding:14px}nav button{font-size:14px;padding:8px}main{padding-top:22px}#pick .kicker{margin-bottom:4px}}
+</style>
+</head>
+<body>
+<header><div class="bar"><div class="brand">OneLab <span> / Muse KDP</span></div>
+<div class="flex"><label for="range">Kỳ quan sát</label><select id="range"><option value="7">7 ngày</option><option value="30">30 ngày</option><option value="90" selected>90 ngày</option></select>
+<button class="primary" id="open">Mở báo cáo JSON</button><input type="file" id="upload" accept=".json" hidden></div></div></header>
+<main>
+<div class="kicker" id="stamp">Khảo sát trước khi viết sách</div>
+<h1>Nhu cầu và kênh phân phối sách</h1>
+<p class="sub" id="caption">Dùng báo cáo riêng từ bộ thu thập SOP của OneLab.</p>
+<p id="error" role="alert"></p>
+<section id="intro"><h2>Bắt đầu với danh mục của bạn</h2>
+<p>Chọn <b>Mở báo cáo JSON</b> và tải <code>onelab-sop.json</code> từ thư mục chạy. Dữ liệu chỉ được xử lý trong tab.</p>
+<p>Để tạo báo cáo mới, xem <a href="https://github.com/duy90utc528/shopify-product-lab/blob/kindle-muse/docs/kindle/SOP.md">hướng dẫn thu thập</a>. <a href="./kindle.html">Về trang Kindle</a></p></section>
+<div id="dashboard" hidden>
+<div id="summary"></div>
+<div id="work"><aside id="pick"></aside><div>
+<section id="focus"></section>
+<nav aria-label="Loại bằng chứng"><button data-view="need">Nhu cầu</button><button data-view="route">Kênh phân phối</button><button data-view="search">Sổ truy vấn</button></nav>
+<div id="options" class="flex"><select aria-label="Lọc kết quả" id="filter"></select><input type="search" placeholder="Tìm trong danh sách" aria-label="Tìm trong danh sách" id="find"></div>
+<div id="results" aria-live="polite"></div>
+</div></div><p id="foot" class="sub"></p></div></main>
+<script type="application/json" id="snapshot">null</script>
+<script src="./kindle-sop-page.js"></script>
+</body>
+</html>
