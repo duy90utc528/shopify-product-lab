@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>OneLab · Phân phối sách Kindle</title>
+<link rel="stylesheet" href="./kindle.css">
+<script defer src="./kindle-core.js"></script>
+<script defer src="./kindle-pilot.js"></script>
+<script defer src="./kindle-page.js"></script>
+</head>
+<body>
+<header><div class="bar">
+  <a class="brand" href="./discovery.html"><svg aria-hidden="true" width="31" height="28" viewBox="0 0 32 28" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 4q7-2 14 3 7-5 14-3v19q-7-2-14 2-7-4-14-2ZM16 7v18M6 10l6 2M6 15l6 2"/></svg>OneLab <span> / Kindle</span></a>
+  <div class="actions"><button id="load">Mở hồ sơ</button><input type="file" id="upload" accept=".json" hidden>
+  <button id="save">Lưu JSON</button><button class="primary" id="add">+ Ý tưởng mới</button></div>
+</div></header>
+<main>
+  <div class="eyebrow">Amazon.com &nbsp; / &nbsp; Phân phối miễn phí</div>
+  <h1>Nên thử bán cuốn nào trước?</h1>
+  <p id="context">Ba hướng nghiên cứu ngày 20/12/2026. Đây là ý tưởng thử nghiệm, chưa có kết quả bán.</p>
+  <noscript>Bật JavaScript để so sánh các ý tưởng.</noscript>
+  <div class="layout">
+    <aside>
+      <h2>Thứ tự ưu tiên thử</h2>
+      <div id="ranking"></div>
+      <button id="discover">Tìm thêm ý tưởng với Muse</button>
+      <p class="quiet" id="orderNote"></p>
+      <details><summary>Cách xếp thứ tự</summary>
+        <p>Ưu tiên bản trả phí trên KDP, đơn theo kênh đã qua kỳ ghi nhận, yêu cầu đọc tiếp sau khi thấy giá, rồi đến khả năng tiếp cận độc giả miễn phí. Khi chưa thử, dùng lời kể mua sách tương tự và nơi nhận đề xuất để phân biệt các ý tưởng cùng mức.</p>
+        <p>Một đơn là lý do để kiểm tra tiếp. Muốn đánh giá bán chạy, cần đối chiếu số bản trả phí và tiền bản quyền theo cùng kỳ ở KDP.</p>
+      </details>
+      <p class="quiet" id="storage">Dữ liệu ở trong tab. Lưu JSON để dùng lại.</p>
+    </aside>
+    <article>
+      <div class="topline"><div class="eyebrow" id="position"></div><button id="edit">Sửa ý tưởng</button></div>
+      <h2 id="title"></h2>
+      <div id="metrics"></div>
+      <div id="decision"></div>
+      <nav id="tabs" aria-label="Hồ sơ sách">
+        <button data-view="readers">Độc giả</button><button data-view="routes">Kênh miễn phí</button>
+        <button data-view="results">Kết quả</button><button data-view="muse">Giao Muse</button>
+      </nav>
+      <section id="panel"></section>
+    </article>
+  </div>
+  <footer>OneLab · Kindle US &nbsp; / &nbsp; Chỉ dùng dữ liệu tổng hợp, URL công khai và thông tin đã bỏ định danh. Không nhập khóa, email hoặc dữ liệu độc giả.</footer>
+</main>
+<dialog id="editor" aria-labelledby="dialogTitle">
+  <form id="form">
+    <div class="topline"><h2 id="dialogTitle"></h2><button type="button" id="close" aria-label="Đóng">✕</button></div>
+    <div id="fields"></div>
+    <p id="error" role="alert"></p>
+    <div class="actions"><button id="remove" type="button">Xóa</button><button type="submit" class="primary">Áp dụng</button></div>
+  </form>
+</dialog>
+<dialog id="discovery" aria-labelledby="discoverTitle">
+  <div class="topline"><h2 id="discoverTitle">Giao Muse tìm độc giả</h2><button type="button" id="dismiss" aria-label="Đóng">✕</button></div>
+  <p>Sao chép yêu cầu này cho Muse. Khi Muse trả tệp JSON, chọn <b>Mở hồ sơ</b> để so sánh. Lưu hồ sơ hiện tại trước khi thay thế.</p>
+  <textarea id="prompt" readonly rows="12" aria-label="Yêu cầu tìm ý tưởng"></textarea>
+  <button class="primary" type="button" id="copyPrompt">Sao chép yêu cầu</button>
+</dialog>
+<p id="notice" hidden role="status"></p>
+</body></html>

@@ -1,5 +1,7 @@
 # OneLab · Product Discovery & Daily Autopilot
 
+**Sách Kindle** · Bắt đầu từ [hướng dẫn cho Muse](docs/kindle/README.md). Mở [kindle.html](kindle.html) trên máy để so sánh ba ý tưởng có nguồn, tìm kênh miễn phí, xuất yêu cầu nghiên cứu và nhập báo cáo từng đợt. Xem [kế hoạch thử phân phối](docs/kindle/PILOT.md). Hồ sơ Kindle dùng JSON riêng, không cần chạy luồng Shopify.
+
 > **Dành cho AI Agent / Meta Muse:** Đọc ngay [MUSE.md](MUSE.md) (English agent runbook) và [docs/MUSE-HANDOFF.md](docs/MUSE-HANDOFF.md) (hướng dẫn cài đặt & vận hành trên Linux VM). Không cần `npm install` (`0 dependencies`, yêu cầu `Node >= 22.13.0`). Kiểm tra nhanh bằng `npm run doctor`, chạy quét sản phẩm Mỹ hôm nay bằng `npm run autopilot`, hoặc gắn MCP `stdio` server qua `node scripts/onelab-mcp.mjs`.
 
 Bàn điều hành tiếng Việt để chọn, kiểm chứng và vận hành **một sản phẩm Shopify tại Mỹ**. V2 bổ sung không gian riêng trên đám mây, kiểm soát phiên bản lưu và hồ sơ thử thật. V1 vẫn có trên nhánh `main` trong lúc V2 được nghiệm thu.

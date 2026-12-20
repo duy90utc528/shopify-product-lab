@@ -6,10 +6,30 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { openLocalAutopilot } from './autopilot.mjs';
+import Kindle from '../kindle-core.js';
 
 const SERVER_INFO = { name: 'onelab-autopilot', version: '1.0.0' };
 
 export const MCP_TOOLS = [
+  {
+    name: 'compare_kindle_ideas',
+    description: 'Prioritize book ideas across genres for free US Kindle distribution tests. Supply sourced reader signals and placement rules. Ranking reflects evidence stage, not expected sales.',
+    annotations: { title: 'Compare Kindle Ideas', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    inputSchema: Kindle.portfolioSchema
+  },
+  {
+    name: 'plan_kindle_distribution',
+    description: 'Prepare research tasks and an organic distribution brief for one idea. For optional reports use pilot (priceUsd, clicks and requests), outbound (clicks only), or attribution (reference, asin, end, asOf, clicks and optional purchases). Only ready placements accept reports.',
+    annotations: { title: 'Plan Kindle Distribution', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    inputSchema: Kindle.schema
+  },
+  {
+    name: 'find_kindle_creators',
+    description: 'Use one quota-limited YouTube US lookup for videos related to a reader need. Inspect the returned leads before suggesting any partnership. No contacts or posting.',
+    annotations: { title: 'Find Kindle Creator Leads', readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+    inputSchema: { type: 'object', required: ['keyword'], additionalProperties: false,
+      properties: { keyword: { type: 'string', minLength: 2, maxLength: 80, description: 'English phrase up to ten words' } } }
+  },
   {
     name: 'check_health',
     description: 'Check OneLab runtime health: Node version, SQLite path, YOUTUBE_API_KEY, Google Keyword Planner session status, and stored counts.',
@@ -182,6 +202,12 @@ function readOptionalFile(pathStr, limitBytes) {
 export function createMcpDispatcher(autopilot) {
   async function invokeTool(name, args = {}) {
     switch (name) {
+      case 'compare_kindle_ideas':
+        return Kindle.compare(args);
+      case 'plan_kindle_distribution':
+        return Kindle.plan(args);
+      case 'find_kindle_creators':
+        return autopilot.findKindleCreators(args.keyword);
       case 'check_health':
         return await autopilot.health();
       case 'run_daily_autopilot':

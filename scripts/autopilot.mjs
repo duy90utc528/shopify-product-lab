@@ -792,7 +792,21 @@ export function createAutopilot({
     };
   }
 
+  // Use the same YouTube quota and query validation as Keyword Lab. A video
+  // is a lead to investigate, never permission to place a link.
+  async function findKindleCreators(keyword) {
+    const res = await callWorker('/api/research/query', {
+      method: 'POST', body: { provider: 'youtube', keyword }
+    });
+    if (!res.ok || !Array.isArray(res.data?.rows)) {
+      return { ok: false, error: res.data?.error || 'youtube_unavailable', retryAt: res.data?.retryAt };
+    }
+    return { ok: true, keyword, runAt: res.data.runAt, leads: res.data.rows,
+      note: 'Check each video, audience and collaboration rules. No permission or purchase intent inferred.' };
+  }
+
   return {
+    findKindleCreators,
     health,
     runDaily,
     getLatest,

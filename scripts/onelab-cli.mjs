@@ -4,6 +4,8 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { openLocalAutopilot } from './autopilot.mjs';
+import Kindle from '../kindle-core.js';
+import pilot from '../kindle-pilot.js';
 
 function parseFlags(args) {
   const flags = {};
@@ -39,6 +41,9 @@ export async function runCli(argv = process.argv.slice(2), { open = openLocalAut
         'OneLab Autopilot CLI (zero-dependency Node >= 22.13)',
         '',
         'Commands:',
+        '  kindle (--examples | --file JSON | --topic "...") [--pick N] [--format markdown]',
+        '                                                Compare ideas or plan one book offline. Pick a 1-based rank.',
+        '  kindle-creators --keyword "..."               One YouTube US lookup for potential partners',
         '  doctor                                        Check runtime, SQLite, API keys & Keyword Planner status',
         '  run [--scopes s1,s2] [--planner N] [--limit N] [--no-youtube]',
         '                                                Run daily multi-source product discovery & scoring',
@@ -57,11 +62,33 @@ export async function runCli(argv = process.argv.slice(2), { open = openLocalAut
     };
   }
 
+  // Pure planning does not need the SQLite workspace or any credentials.
+  if (command === 'kindle') {
+    try {
+      if ([flags.examples, flags.file, flags.topic].filter(Boolean).length !== 1) throw Error('choose_examples_file_or_topic');
+      const input = flags.examples ? pilot : flags.file ? JSON.parse(readTextFile(flags.file, 2000000)) : { topic: flags.topic };
+      let book = input;
+      if (input?.books) {
+        const result = Kindle.compare({ books: input.books });
+        if (!flags.pick) return { exitCode: 0, json: { ...result, books: input.books } };
+        const rank = Number(flags.pick);
+        if (!Number.isInteger(rank) || rank < 1 || rank > result.ranking.length || flags.pick === true) throw Error('invalid_rank');
+        book = input.books[result.ranking[rank - 1].index];
+      }
+      const json = Kindle.plan(book);
+      return flags.format === 'markdown' ? { exitCode: 0, text: json.instruction } : { exitCode: 0, json };
+    } catch (err) {
+      return { exitCode: 1, json: { ok: false, error: err instanceof SyntaxError ? 'invalid_json' : err.message } };
+    }
+  }
   const session = await open({ dataDir: typeof flags['data-dir'] === 'string' ? flags['data-dir'] : null });
   try {
     const ap = session.autopilot;
     let out;
     switch (command) {
+      case 'kindle-creators':
+        out = await ap.findKindleCreators(flags.keyword);
+        break;
       case 'doctor':
         out = await ap.health();
         break;

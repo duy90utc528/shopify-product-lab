@@ -7,7 +7,7 @@ Tài liệu này dùng để giao toàn bộ thư mục `onelab` cho **Meta Muse
 - **Runtime duy nhất:** `Node.js >= 22.13.0` (dùng sẵn `node:sqlite`, không cần `npm install`, không cần Docker).
 - **1 kho dữ liệu chung:** `~/.onelab/workspace.sqlite` (hoặc tùy chỉnh bằng biến `ONELAB_LOCAL_DATA_DIR`).
 - **3 cửa điều khiển dùng chung 1 lõi:**
-  1. **MCP Server `stdio`:** `node scripts/onelab-mcp.mjs` (Muse gọi trực tiếp 9 tool chuẩn JSON-RPC 2.0 có phân quyền Đọc / Ghi).
+  1. **MCP Server `stdio`:** `node scripts/onelab-mcp.mjs` (Muse dùng `tools/list` để xem công cụ hiện có). Khi làm sách, dùng [luồng Kindle](kindle/README.md) riêng và bỏ qua quét Shopify. Hồ sơ sách trao đổi qua JSON.
   2. **JSON CLI:** `node scripts/onelab-cli.mjs <command>` (Muse gọi trực tiếp qua shell nếu không nối MCP).
   3. **Giao diện web local:** `npm run local` → `http://127.0.0.1:4174/discovery.html` (xem thẻ sản phẩm, thả Trends CSV, đọc insight do chính Muse ghi ngược vào SQLite).
 
