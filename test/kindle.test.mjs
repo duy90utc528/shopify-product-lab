@@ -37,6 +37,17 @@ test('cold start and unverified leads do not imply a permission or demand signal
   assert.throws(() => rank({ ...book, routes:[{ ...route, access:'research',report:attributed }] }));
 });
 
+test('same-price pilots sort by a conservative request rate and preserve input order for mixed prices',() => {
+  const idea = (requests,priceUsd=4.99,clicks=1000) => ({...book,topic:'Pilot ' + requests,
+    routes:[{ ...route,report:{source:'pilot',requests,priceUsd,clicks} }]});
+  const result = rank(idea(1),idea(200));
+  assert.equal(result[0].index,1);
+  assert.equal(result[0].pilot.rate,0.2);
+  assert.ok(result[0].pilot.lower < 0.2);
+  assert.equal(rank(idea(1),idea(200,5.99))[0].index,0);
+  assert.equal(rank(idea(1,4.99,1),idea(300))[0].index,1);
+});
+
 test('independent pilot and click results never count as sales', () => {
   const pilot = { source:'pilot', clicks:33, requests:3, priceUsd:3.99 };
   assert.equal(experiment(pilot).purchases,null);
@@ -124,7 +135,7 @@ test('MCP distinguishes offline tools and a single quota-limited creator query',
     const response = await dispatch({jsonrpc:'2.0',id:3,method:'tools/call',params:{name,arguments:args}});
     return JSON.parse(response.result.content[0].text);
   };
-  assert.equal(MCP_TOOLS.filter(tool => tool.name.includes('kindle')).length,3);
+  assert.equal(MCP_TOOLS.filter(tool => tool.name.includes('kindle')).length,5);
   assert.equal((await call('compare_kindle_ideas',pilot)).ranking.length,3);
   assert.equal((await call('plan_kindle_distribution',book)).instruction, Kindle.plan(book).instruction);
   assert.equal((await call('plan_kindle_distribution',{})).ok,false);

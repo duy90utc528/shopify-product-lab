@@ -1,6 +1,6 @@
 # OneLab · Product Discovery & Daily Autopilot
 
-**Sách Kindle** · Bắt đầu từ [hướng dẫn cho Muse](docs/kindle/README.md). Mở [kindle.html](kindle.html) trên máy để so sánh ba ý tưởng có nguồn, tìm kênh miễn phí, xuất yêu cầu nghiên cứu và nhập báo cáo từng đợt. Xem [kế hoạch thử phân phối](docs/kindle/PILOT.md). Hồ sơ Kindle dùng JSON riêng, không cần chạy luồng Shopify.
+**Sách Kindle** · Mở [phân tích đối thủ](kindle-market.html) trên máy để đối chiếu listing, lịch sử BSR và kênh giới thiệu. [Gửi nhiệm vụ này cho Muse](docs/kindle/DOI-THU.md). Mẫu có 37 sách, chưa có BSR hiện tại. Tiếp tục ở [thử phân phối](kindle.html) để tìm đối tác miễn phí và đo nhu cầu. Xem [hướng dẫn](docs/kindle/README.md) và [kế hoạch thử](docs/kindle/PILOT.md). Hồ sơ Kindle dùng JSON riêng, không cần chạy luồng Shopify.
 
 > **Dành cho AI Agent / Meta Muse:** Đọc ngay [MUSE.md](MUSE.md) (English agent runbook) và [docs/MUSE-HANDOFF.md](docs/MUSE-HANDOFF.md) (hướng dẫn cài đặt & vận hành trên Linux VM). Không cần `npm install` (`0 dependencies`, yêu cầu `Node >= 22.13.0`). Kiểm tra nhanh bằng `npm run doctor`, chạy quét sản phẩm Mỹ hôm nay bằng `npm run autopilot`, hoặc gắn MCP `stdio` server qua `node scripts/onelab-mcp.mjs`.
 

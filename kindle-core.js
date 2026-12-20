@@ -110,7 +110,7 @@ function analyze(route, book, refs, today) {
     next = !r.clicks ? 'Kiểm tra lại vị trí đặt mẫu và đường dẫn.' : r.requests
       ? 'Hỏi phần nào còn thiếu, viết một chương mẫu rồi lặp lại với nhóm khác ở cùng mức giá.'
       : 'Kiểm tra nhóm độc giả, nội dung mẫu và giá. Thay một yếu tố trong lần thử tiếp theo.';
-    return { ...result, status: 'pilot', requests: r.requests, priceUsd: r.priceUsd,
+    return { ...result, status: 'pilot', clicks:r.clicks, requests: r.requests, priceUsd: r.priceUsd,
       requestRate: r.clicks ? r.requests / r.clicks : null, next };
   }
   check(!('requests' in r || 'priceUsd' in r) && r.asin && r.asin === book.asin, 'Báo cáo Amazon phải khớp ASIN sách và tách khỏi thử giá.');
@@ -194,6 +194,18 @@ function plan(book, today = new Date().toISOString().slice(0,10), refs = new Set
     evidence: { hasBook, selfReported, complete: !missing.length, ready: ready.length, open: Boolean(open), pitches: pitches.length } };
 }
 
+// Pool clicks only when all pilots of one book used the same price.
+function pilotStats(experiments) {
+  const rows = experiments.filter(e => e.status === 'pilot' && e.clicks);
+  if (new Set(rows.map(e => e.priceUsd)).size !== 1) return null;
+  const clicks = rows.reduce((n,e) => n + e.clicks,0);
+  const requests = rows.reduce((n,e) => n + e.requests,0);
+  const rate = requests / clicks;
+  const z = 1.96;
+  const lower = (rate + z*z/(2*clicks) - z*Math.sqrt((rate*(1-rate) + z*z/(4*clicks))/clicks)) / (1 + z*z/clicks);
+  return { clicks, requests, rate, priceUsd:rows[0].priceUsd, lower };
+}
+
 // Stages describe the best available evidence, never an estimate of copies sold.
 function compare(input, today) {
   validate(input, portfolioSchema);
@@ -221,17 +233,25 @@ function compare(input, today) {
       ready ? [6, 'Có thể thử mẫu'] :
       open ? [5, 'Có nơi chia sẻ công khai'] :
       pitches ? [4, 'Có nơi nhận đề xuất'] : [1, 'Cần tìm kênh miễn phí'];
-    return { index, topic: book.topic, priority, stage, evidence, decision, kdp };
+    const pilot = pilotStats(experiments);
+    const label = priority === 7 && pilot ? pilot.requests + '/' + pilot.clicks + ' yêu cầu · $' + pilot.priceUsd.toFixed(2) : stage;
+    return { index, topic: book.topic, priority, stage:label, evidence, decision, kdp, pilot };
   });
+  const tests = ranking.filter(r => r.priority === 7);
+  const comparable = tests.every(r => r.pilot && r.pilot.priceUsd === tests[0].pilot.priceUsd);
   ranking.sort((a, b) => {
     if (a.priority !== b.priority) return b.priority - a.priority;
     if (a.priority === 9 && periods.size === 1) return b.kdp.paidUnits - a.kdp.paidUnits;
+    if (a.priority === 7 && comparable) return b.pilot.lower - a.pilot.lower;
     if (a.priority >= 7) return 0;
     return Number(b.evidence.selfReported) - Number(a.evidence.selfReported) ||
       Number(b.evidence.pitches > 0) - Number(a.evidence.pitches > 0);
   });
-  return { ok: true, ranking, note: periods.size > 1 ? 'Kỳ báo cáo KDP khác nhau. Không xếp theo số bản đã bán.'
-    : 'Lời kể mua sách khác, yêu cầu nhận tin và lượt nhấp đều chưa chứng minh doanh số cuốn này.' };
+  const notes = ['Lời kể mua sách khác, yêu cầu nhận tin và lượt nhấp đều chưa chứng minh doanh số cuốn này.'];
+  if (periods.size > 1) notes.push('Kỳ báo cáo KDP khác nhau. Không xếp theo số bản đã bán.');
+  if (tests.length > 1) notes.push(comparable ? 'Cùng giá thử, ưu tiên cận dưới Wilson 95% của tỷ lệ yêu cầu. Kiểm tra thêm chênh lệch kênh và thời gian.'
+    : 'Giá thử khác nhau. Giữ thứ tự nhập trong nhóm có yêu cầu.');
+  return { ok:true, ranking, note:notes.join(' ') };
 }
 
 function discoveryPrompt() {

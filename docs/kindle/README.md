@@ -4,12 +4,14 @@ Mục tiêu là tìm đúng người **đang chọn cuốn sách tiếp theo** r
 
 ## Muse bắt đầu tại đây
 
+Để phân tích sách đang cạnh tranh, đọc [hướng dẫn đối thủ](DOI-THU.md) và mở [kindle-market.html](../../kindle-market.html). Dùng **Tạo hồ sơ thử** rồi mở tệp ở trang Kindle để chuyển đầu mối sang đợt kiểm tra nhu cầu.
+
 Dùng Node.js từ 22.13.0. Chạy trong thư mục mới để dùng đúng nhánh Kindle. Không cần cài gói, đăng nhập Amazon hoặc chạy Autopilot Shopify.
 
 ```sh
 git clone --depth 1 --branch kindle-muse https://github.com/duy90utc528/shopify-product-lab.git onelab-kindle
 cd onelab-kindle
-node --test test/kindle.test.mjs
+node --test test/kindle.test.mjs test/kindle-market.test.mjs
 node scripts/onelab-cli.mjs kindle --examples
 node -p "require('./kindle-core.js').discoveryPrompt()"
 ```
@@ -50,6 +52,8 @@ Danh sách xếp theo giai đoạn bằng chứng. Ưu tiên có bản trả ph�
 
 ## Muse và dòng lệnh
 
+Trong nhóm có yêu cầu nhận tin, nếu tất cả cùng một giá thử, ưu tiên cận dưới Wilson 95% của tỷ lệ yêu cầu trên lượt vào trang để giảm ảnh hưởng của mẫu nhỏ. Nếu có nhiều mức giá, giữ thứ tự nhập trong nhóm này. Đối chiếu thời điểm và đối tượng trước khi kết luận.
+
 Từ thư mục gốc chạy Node.js 22.13 trở lên. Lệnh lập kế hoạch chạy ngoại tuyến. Ví dụ cuối gọi YouTube nếu đã có khóa.
 
 ```powershell
@@ -64,9 +68,11 @@ Dùng cấu hình trong [MUSE.md](../../MUSE.md). Nếu Muse ở máy khác, c�
 
 | Công cụ MCP | Đầu vào và kết quả |
 |---|---|
+| `analyze_kindle_competitors` | Phân tích hồ sơ đối thủ hoặc chạy mẫu với `{"examples":true}`. Xem [định dạng và cách nhập](DOI-THU.md). |
+| `fetch_kindle_competitors` | Tra cứu KDPTop bằng ASIN hoặc mã danh mục. Cần khóa riêng của nhà cung cấp. |
 | `compare_kindle_ideas` | Nhận `{ "books": [...] }` tối đa 30 ý tưởng. Trả thứ tự, căn cứ và việc tiếp theo. `index` là vị trí từ 0 trong mảng ban đầu. |
 | `plan_kindle_distribution` | Nhận một phần tử của `books`. Chỉ bắt buộc `topic`. Trả truy vấn, quyết định, kết quả theo kênh và `instruction` để Muse thực hiện. |
-| `find_kindle_creators` | Nhận `{ "keyword": "cozy fantasy book recommendations" }`. Gọi nguồn YouTube có sẵn một lần, cụm tiếng Anh 2–80 ký tự, tối đa 10 từ. Không tự phân loại người xem là khách hàng. |
+| `find_kindle_creators` | Nhận `{ "keyword": "cozy fantasy book recommendations" }`. Tìm YouTube một lần, cụm tiếng Anh 2–80 ký tự, tối đa 10 từ. Thêm `asin` để đọc mô tả video qua tối đa một lượt gọi nữa và sinh đầu mối cần kiểm tra. |
 
 Dùng **Lưu JSON** lấy hồ sơ có cấu trúc đầy đủ. `signals` có loại `need`, `book`, `gap`, `bought`. `routes` ghi từng vị trí một. `research` là cần kiểm tra, `pitch` là nhận đề xuất miễn phí, `open` là mục chia sẻ công khai, `ready` là quyền thử đã xác nhận, `blocked` là loại do phí hoặc điều kiện không phù hợp. Công cụ dựa trên phân loại và số liệu do người dùng hoặc Muse nhập, không tự chứng thực nội quy.
 

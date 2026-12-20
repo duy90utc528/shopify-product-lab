@@ -5,7 +5,9 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { openLocalAutopilot } from './autopilot.mjs';
 import Kindle from '../kindle-core.js';
+import Market from '../kindle-market.js';
 import pilot from '../kindle-pilot.js';
+import { marketCommand, findCreators } from './kindle-market.mjs';
 
 function parseFlags(args) {
   const flags = {};
@@ -43,7 +45,12 @@ export async function runCli(argv = process.argv.slice(2), { open = openLocalAut
         'Commands:',
         '  kindle (--examples | --file JSON | --topic "...") [--pick N] [--format markdown]',
         '                                                Compare ideas or plan one book offline. Pick a 1-based rank.',
-        '  kindle-creators --keyword "..."               One YouTube US lookup for potential partners',
+        '  kindle-market --extract FILE.txt             Draft fields from one public US Kindle excerpt offline',
+        '  kindle-market [--examples | --file JSON/CSV] [--merge JSON/CSV] [--out NEW.json]',
+        '                [--format summary|json|markdown|data|trial] [--focus ASIN]',
+        '                [--asin ASIN --days 3 | --node ID --list best|new|free --limit 30 --date YYYY-MM-DD]',
+        '                                                --asin/--node use one KDPTop API call. Optional --niche NAME.',
+        '  kindle-creators --keyword "..." [--asin ASIN] YouTube US search, plus one description lookup with ASIN',
         '  doctor                                        Check runtime, SQLite, API keys & Keyword Planner status',
         '  run [--scopes s1,s2] [--planner N] [--limit N] [--no-youtube]',
         '                                                Run daily multi-source product discovery & scoring',
@@ -63,6 +70,13 @@ export async function runCli(argv = process.argv.slice(2), { open = openLocalAut
   }
 
   // Pure planning does not need the SQLite workspace or any credentials.
+  if (command === 'kindle-market') {
+    try {
+      if (flags.extract) return { exitCode:0, json:{ok:true, draft:Market.draftListing(readTextFile(flags.extract,200000))} };
+      return await marketCommand(flags);
+    }
+    catch (err) { return { exitCode:1,json:{ ok:false,error:err instanceof SyntaxError ? 'invalid_json' : err.message } }; }
+  }
   if (command === 'kindle') {
     try {
       if ([flags.examples, flags.file, flags.topic].filter(Boolean).length !== 1) throw Error('choose_examples_file_or_topic');
@@ -87,7 +101,7 @@ export async function runCli(argv = process.argv.slice(2), { open = openLocalAut
     let out;
     switch (command) {
       case 'kindle-creators':
-        out = await ap.findKindleCreators(flags.keyword);
+        out = await findCreators(ap,flags.keyword,flags.asin);
         break;
       case 'doctor':
         out = await ap.health();

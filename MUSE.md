@@ -4,6 +4,8 @@ OneLab is a **zero-dependency** US Shopify organic product research workbench (`
 
 ## Kindle books · US organic distribution
 
+Start a competitor study with [the Kindle market guide](docs/kindle/DOI-THU.md) and `node scripts/onelab-cli.mjs kindle-market --examples --format summary`. The 37-book demonstration has no recent sales ranks. Keep historical metadata, paid/free Kindle BSR, category placement, provider estimates and verified KDP units separate. Record how public links lead to a specific edition. Never send raw private reports or API keys to GitHub.
+
 For a book request, use [the Kindle workflow](docs/kindle/README.md). Skip the Shopify autopilot, stock, supplier and paid advertising steps. Start with reader requests across genres and free partner placements. Read the actual rules on fees, links and generative AI. Mark unverified leads as research. Never infer orders from views, rankings or clicks. Never contact, post, spend or publish automatically.
 
 1. Run `node scripts/onelab-cli.mjs kindle --examples` for three sourced hypotheses. To find new ones, read the discovery prompt in [kindle.html](kindle.html) or call `node -p "require('./kindle-core.js').discoveryPrompt()"`.
@@ -51,7 +53,9 @@ Free Keyword Planner US setup (no paid API):
 Available MCP tools (with read/write annotations):
 - `compare_kindle_ideas` *(read)* — compare up to 30 book ideas using sourced requests, free distribution access and measured results.
 - `plan_kindle_distribution` *(read)* — generate the research and distribution instructions for one book and review optional channel evidence.
-- `find_kindle_creators` *(external, consumes lookup quota)* — get up to eight YouTube video leads using the existing US provider.
+- `analyze_kindle_competitors` *(read)* — analyze listings and channel traces, or use `format: "trial"` and a niche to prepare one distribution test.
+- `fetch_kindle_competitors` *(external, consumes lookup quota)* — use server-side KDPTOP_API_KEY to retrieve a Kindle category list or ASIN dossier.
+- `find_kindle_creators` *(external, consumes lookup quota)* — get up to eight YouTube video leads. Providing an ASIN adds up to one description request to identify storefront and edition clues.
 - `check_health` *(read)* — inspect Node, SQLite, API keys, and Keyword Planner session health.
 - `run_daily_autopilot` *(write)* — collect Stack Exchange pains + YouTube Shorts US + Google Taxonomy + Google Trending RSS + Keyword Planner US, score 0–100, generate deterministic evaluation & marketing insights, and persist to SQLite.
 - `get_today_products` *(read)* — fetch ranked product cards, score breakdown, evidence links, Trends URLs, and saved agent insights.
