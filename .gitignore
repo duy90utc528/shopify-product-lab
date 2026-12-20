@@ -11,6 +11,12 @@ shopify-ops*.json
 product-lab-backup*.json
 onelab-*.json
 .onelab-kindle/
+.onelab-apps/
+onelab-apps*.html
+survey-*.html
+survey-*.txt
+invite-*.txt
+Giao-Muse-apps*.md
 # Unpublished local reading sample
 /docs/kindle/THU-NGHIEM-01.md
 *-metrics.csv

@@ -9,6 +9,7 @@ import Kindle from '../kindle-core.js';
 import Market from '../kindle-market.js';
 import pilot from '../kindle-pilot.js';
 import { marketCommand, findCreators } from './kindle-market.mjs';
+import { appCommand } from './app-study.mjs';
 
 function parseFlags(args) {
   const flags = {};
@@ -44,6 +45,9 @@ export async function runCli(argv = process.argv.slice(2), { open = openLocalAut
         'OneLab Autopilot CLI (zero-dependency Node >= 22.13)',
         '',
         'Commands:',
+        '  app-study (--demo | --file RESEARCH.json | --run DIRECTORY) [--days 7|30|90]',
+        '            [--format summary|brief|json|html|survey] [--response RESPONSE.json] [--out NEW_FILE]',
+        '            [--study ID --route ID]            Export a standalone survey for an eligible channel',
         '  kindle (--examples | --file JSON | --topic "...") [--pick N] [--format markdown]',
         '                                                Compare ideas or plan one book offline. Pick a 1-based rank.',
         '  kindle-market --extract FILE.txt             Draft fields from one public US Kindle excerpt offline',
@@ -73,6 +77,7 @@ export async function runCli(argv = process.argv.slice(2), { open = openLocalAut
     };
   }
 
+  if (command === 'app-study') return appCommand(flags);
   if (command === 'kindle-sop') {
     const script=fileURLToPath(new URL('./kindle_sop.py',import.meta.url));
     const result=spawnSync(process.platform==='win32'?'python':'python3',[script,...rest],

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>OneLab · Nhu cầu ứng dụng</title>
+<link rel="stylesheet" href="./app-intelligence.css">
+</head>
+<body>
+<header>
+  <nav><a href="./discovery.html">OneLab</a> &nbsp; / &nbsp; Nghiên cứu ứng dụng</nav>
+  <div class="row"><button id="import">Mở hồ sơ</button><button id="save">Lưu JSON</button><button id="brief" class="primary">Giao Muse ↓</button></div>
+  <input type="file" id="response" accept=".json" hidden>
+  <input type="file" id="file" accept=".json" hidden>
+</header>
+<main>
+  <div class="split"><div><p class="eyebrow">MICROSOFT STORE &nbsp; / &nbsp; GOOGLE PLAY</p>
+    <h1>Tìm khách hàng trước khi viết app</h1></div>
+    <label>Thời gian phân tích <select id="period"><option value="7">7 ngày</option><option value="30">30 ngày</option><option value="90" selected>90 ngày</option></select></label>
+  </div>
+  <p id="notice" role="status"></p>
+  <div id="stats"></div>
+  <div class="layout">
+    <aside><div class="split"><h2>Giả thuyết</h2><button id="add">+ Thêm</button></div>
+      <div id="studies"></div>
+    </aside>
+    <article>
+      <section id="focus"></section>
+      <div id="tabs" class="row" aria-label="Nội dung nghiên cứu">
+        <button data-tab="need">Nhu cầu</button><button data-tab="connect">Kết nối</button>
+        <button data-tab="apps">Đối thủ</button><button data-tab="gate">Quyết định</button>
+      </div>
+      <div id="work"></div>
+    </article>
+  </div>
+  <footer>Dữ liệu chỉ ở trong phiên này. Lưu JSON trước khi đóng. Không nhập tên, email, số điện thoại hoặc hồ sơ khách hàng. OneLab không tự đăng bài, gửi tin hay sản xuất ứng dụng.</footer>
+</main>
+<dialog id="editor" aria-labelledby="dialog-title">
+  <form id="entry">
+    <div class="split"><h2 id="dialog-title"></h2><button type="button" id="close" aria-label="Đóng">✕</button></div>
+    <div id="fields"></div>
+    <p id="error" role="alert"></p>
+    <button class="primary" id="submit" type="submit">Ghi nhận</button>
+  </form>
+</dialog>
+<script src="./app-intelligence.js"></script>
+<script src="./app-survey.js"></script>
+<script src="./app-pilot.js"></script>
+<script src="./app-intelligence-page.js"></script>
+</body>
+</html>
