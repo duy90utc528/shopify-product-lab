@@ -454,3 +454,62 @@ dialog::backdrop {
     width: 100%;
   }
 }
+
+.signalStats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.signalStats div {
+  display: grid;
+  background: #f1f6f4;
+  border-radius: 10px;
+  padding: 11px;
+}
+.signalStats b {
+  font-size: 21px;
+}
+.compare {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  gap: 6px;
+  border-bottom: 1px solid var(--line);
+}
+.compare small {
+  display: block;
+}
+.compare button {
+  flex: none;
+}
+.chosen {
+  background: #eef9f4;
+  border-color: #92c7b8;
+}
+.issue .row:last-child {
+  margin-top: 14px;
+}
+.verifyLine {
+  display: flex;
+  gap: 8px;
+  align-items: start;
+}
+#dialogError {
+  color: #902d1d;
+}
+#entryFeedback input,
+#entryFeedback select {
+  min-width: 0;
+}
+.tabs button {
+  padding: 9px;
+}
+@media (max-width: 580px) {
+  .signalStats {
+    grid-template-columns: 1fr 1fr;
+  }
+  .tabs button:last-child {
+    grid-column: 1/-1;
+  }
+}

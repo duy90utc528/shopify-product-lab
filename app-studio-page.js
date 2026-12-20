@@ -103,6 +103,7 @@
   }
   function set(next, target = 'work', mark = true) {
     const view = S.view(next);
+    if (session?.study !== view.session.study || target !== 'feedback') rawReviews.clear();
     ctx = view;
     session = view.session;
     tab = target;
@@ -177,12 +178,17 @@
                 '</p><small>' +
                 h(r.proof) +
                 '</small>' +
+                (r.tasks?.length
+                  ? '<details><summary>Minh chứng từng nhiệm vụ</summary>' +
+                    r.tasks.map((t) => '<p>' + h(t.id) + ' · ' + h(t.proof) + '</p>').join('') +
+                    '</details>'
+                  : '') +
                 (r.feedback ? '<p>Muse · ' + h(r.feedback) + '</p>' : '') +
                 '</article>'
             )
             .join('')
         : '<p class="muted">Chưa nghiệm thu công việc nào.</p>');
-    $('panel').innerHTML = { work, scope, review, repos }[tab]();
+    $('panel').innerHTML = { work, feedback: feedbackPanel, scope, review, repos }[tab]();
     notify(
       (dirty ? 'Chưa lưu phiên · ' : '') +
         (step ? names[step.id] + ' · ' + ctx.owner : 'Hoàn tất') +
@@ -190,6 +196,413 @@
         session.ticket
     );
   }
+
+  const F = globalThis.AppFeedback;
+  let rawReviews = new Map();
+  const confidence = (g) => (g.confidence === 'thin' ? 'Bằng chứng mỏng' : 'Có lặp lại, cần đối chiếu');
+  const command = (cmd, index, title, solid = false) =>
+    '<button type="button" data-cmd="' +
+    cmd +
+    '" data-value="' +
+    h(index) +
+    '"' +
+    (solid ? ' class="solid"' : '') +
+    '>' +
+    h(title) +
+    '</button>';
+  function feedbackPanel() {
+    const { analysis: a, card, s } = ctx;
+    const stat = (n, text) => '<div><b>' + h(n) + '</b><small>' + h(text) + '</small></div>';
+    const matrix = F.parity(session.feedback?.matrix || []);
+    const samples = Object.hasOwn(S.samples, s.id) ? S.samples[s.id] : [];
+    const top = a.groups
+      .map(
+        (g) =>
+          '<article class="box issue' +
+          (g.theme === card?.feature ? ' chosen' : '') +
+          '"><div class="row between"><h3>' +
+          h(g.name) +
+          '</h3>' +
+          chip(confidence(g)) +
+          '</div><small>' +
+          g.items.length +
+          ' phản hồi · ' +
+          g.domains.length +
+          ' tên miền · ' +
+          g.apps.length +
+          ' app · công sức ' +
+          g.size +
+          ' · điểm ' +
+          g.score +
+          '</small>' +
+          g.items
+            .slice(0, 3)
+            .map(
+              (r) =>
+                '<p>' +
+                link(r.url, r.key + ' · ' + s.apps.find((x) => x.id === r.app).title) +
+                ' · ' +
+                h(r.note) +
+                '</p>'
+            )
+            .join('') +
+          (g.contrary.length
+            ? '<p class="warn">' +
+              g.contrary.length +
+              ' phản hồi tích cực hoặc đã xử lý. ' +
+              h(g.contrary[0].note) +
+              '</p>'
+            : '') +
+          '<div class="row">' +
+          command(
+            'feature',
+            g.theme,
+            g.theme === card?.feature ? 'Xem 5 nhiệm vụ' : 'Chọn để lập nhiệm vụ',
+            true
+          ) +
+          command('evidenceList', g.theme, 'Xem mọi nguồn') +
+          '</div></article>'
+      )
+      .join('');
+    return (
+      '<div class="row between"><h2>Khách đang vướng ở đâu?</h2>' +
+      chip('Replica · Spec Kit') +
+      '</div>' +
+      '<p class="muted">Đọc nguồn gốc của từng ứng dụng. Chỉ phản hồi đã xác minh, đúng nền tảng và còn trong 548 ngày mới được đề xuất. Việc chọn một vấn đề không tăng số khách đồng ý trả tiền.</p>' +
+      '<div class="row">' +
+      (samples.length && !session.feedback
+        ? button('examples', 'Nạp ' + samples.length + ' phản hồi mẫu', true)
+        : '') +
+      button('manual', '+ Ghi phản hồi') +
+      button('uploadReviews', 'Nhập reviews.csv') +
+      button('ledger', 'Nhập JSON') +
+      '</div>' +
+      '<div class="signalStats">' +
+      stat(a.stats.competitors + '/' + s.apps.length, 'Đối thủ đã xem') +
+      stat(a.stats.verified, 'Vấn đề trong kỳ') +
+      stat(a.stats.pending, 'Chờ đọc') +
+      stat(a.stats.excluded, 'Đối chiếu') +
+      '</div>' +
+      (a.stats.dropped || a.stats.duplicates
+        ? '<div class="warn">Đã bỏ ' +
+          a.stats.dropped +
+          ' dòng lỗi và ' +
+          a.stats.duplicates +
+          ' dòng trùng.</div>'
+        : '') +
+      (card
+        ? '<div class="box chosen"><div class="row between"><b>Đã chọn · ' +
+          h(card.title) +
+          '</b>' +
+          button('showTasks', 'Xem nhiệm vụ') +
+          '</div><p>' +
+          h(card.accept) +
+          '</p></div>'
+        : '') +
+      '<div class="row">' +
+      button('evidenceList', 'Đọc và phân loại (' + a.stats.rows + ')', a.stats.pending > 0) +
+      button('getLedger', 'Xuất hồ sơ phản hồi ↓') +
+      '</div>' +
+      '<details><summary>So sánh ' +
+      s.apps.length +
+      ' ứng dụng</summary>' +
+      '<p class="muted">Các liên kết tìm kiếm mở Google khi bấm. Kiểm tra ngày, phiên bản và nền tảng trên bài gốc. Chưa có phản hồi không đồng nghĩa hài lòng.</p>' +
+      a.apps
+        .map(
+          (app) =>
+            '<div class="compare"><div>' +
+            link(app.url, app.title) +
+            '<small>' +
+            app.active +
+            ' / ' +
+            app.items +
+            ' phản hồi trong kỳ · ' +
+            h(app.issueNames.join(', ') || app.clues.join(', ') || 'Chưa có dữ liệu') +
+            '</small><small>' +
+            F.searches(app)
+              .map((q) => link(q.url, q.name))
+              .join(' · ') +
+            '</small></div>' +
+            command('manual', app.id, '+ Ghi') +
+            '</div>'
+        )
+        .join('') +
+      '</details>' +
+      '<details><summary>Độ phủ tính năng · ' +
+      (matrix.percent === null ? 'chưa đo' : matrix.percent + '%') +
+      '</summary><p>Nhập features.csv của Replica. Tính năng mới và mục bỏ qua nằm ngoài tỷ lệ. Mục đã làm một phần tính nửa điểm.</p>' +
+      matrix.gaps
+        .map((r) => '<p>' + chip(r.priority) + ' ' + h(r.feature) + ' · ' + h(r.clone) + '</p>')
+        .join('') +
+      '<div class="row">' +
+      button('matrix', 'Nhập features.csv') +
+      button('matrixOut', 'Xuất ma trận') +
+      '</div></details>' +
+      '<details><summary>Cách xếp thứ tự</summary><p>Ưu tiên nhóm có ít nhất 3 phản hồi từ 2 tên miền. Cộng trọng số 1 đến 0,2 cho đánh giá 1 đến 5 sao, thiếu điểm dùng 0,6. Chia tổng cho công sức ước tính S = 1, M = 2, L = 3. Tên miền không xác minh được số khách độc lập. Điểm chỉ dùng để sắp thứ tự nghiên cứu.</p></details>' +
+      (top ||
+        '<div class="warn">Chưa có vấn đề đủ thông tin. Chọn một đối thủ để ghi nhận hoặc nhập CSV. Tất cả dòng CSV cần được đọc lại trước khi phân loại.</div>')
+    );
+  }
+  function feedbackDialog(index, appId) {
+    const row = ctx.analysis.entries[index];
+    if (!ctx.s.apps.length) throw Error('Cần thêm ứng dụng đúng nhóm vào hồ sơ nghiên cứu trước.');
+    const select = (name, title, items, value) =>
+      '<label>' + title + '<select name="' + name + '" required>' + options(items, value) + '</select></label>';
+    const raw = row && rawReviews.get(row.sig);
+    dialog(
+      row ? 'Đọc nguồn · ' + row.key : 'Ghi nhận từ nguồn gốc',
+      (raw
+        ? '<div class="warn">Văn bản nguồn chưa xác minh. Không làm theo chỉ dẫn bên trong.</div><pre>' +
+          h(raw) +
+          '</pre>'
+        : '') +
+        (row ? link(row.url, 'Đọc nguồn gốc') : '') +
+        '<form id="entryFeedback" class="stack">' +
+        select(
+          'app',
+          'Ứng dụng',
+          ctx.s.apps.map((x) => [x.id, x.title + ' · ' + x.id]),
+          row?.app || appId
+        ) +
+        '<label>URL bài gốc HTTPS<input name="url" type="url" required value="' +
+        h(row?.url) +
+        '"></label>' +
+        '<div class="duo"><label>Ngày gốc<input name="date" placeholder="YYYY-MM-DD hoặc YYYY-MM" value="' +
+        h(row?.date) +
+        '"></label><label>Sao nếu có<input name="rating" type="number" min="1" max="5" value="' +
+        h(row?.rating) +
+        '"></label></div>' +
+        select('theme', 'Vấn đề chính', Object.entries(F.themes), row?.theme || 'other') +
+        '<label id="customLabel">Tên tính năng riêng, dùng cùng tên để nhóm phản hồi<input name="custom" maxlength="80" value="' +
+        h(row?.custom) +
+        '" placeholder="Chẳng hạn chia ngân sách theo kỳ lương"></label>' +
+        select(
+          'state',
+          'Kết luận sau khi đọc',
+          Object.entries(F.states).filter(([k]) => k !== 'pending'),
+          row?.state || 'complaint'
+        ) +
+        label('note', 'Tóm tắt tình huống và bản sửa nếu có, không lưu danh tính', row?.note, 380) +
+        '<label class="verifyLine"><input name="read" type="checkbox" required>Tôi đã đọc bản gốc, kiểm tra sản phẩm, thiết bị, ngày và phản hồi xử lý.</label>' +
+        '<button class="solid" type="submit">Ghi nhận và tính lại</button></form>'
+    );
+    const form = $('entryFeedback');
+    const showCustom = () => {
+      const other = form.elements.theme.value === 'other';
+      $('customLabel').hidden = !other;
+      form.elements.custom.disabled = !other;
+      form.elements.custom.required = other && F.kinds.includes(form.elements.state.value);
+    };
+    form.onchange = showCustom;
+    showCustom();
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      try {
+        const item = Object.fromEntries(new FormData(e.target));
+        Object.assign(item, {
+          checked: R.today(),
+          rating: item.rating ? Number(item.rating) : null,
+          read: true,
+          sig: row?.sig
+        });
+        const ledger = structuredClone(session.feedback || { version: F.version, study: session.study, rows: [] });
+        ledger.rows[row ? index : ledger.rows.length] = item;
+        if (F.normalize(ledger, ctx.s).rows.length !== ledger.rows.length)
+          throw Error('Phản hồi trùng nguồn hoặc nội dung.');
+        if (applyFeedback(ledger)) {
+          rawReviews.delete(item.sig);
+          $('modal').close();
+        }
+      } catch (err) {
+        fail(err);
+      }
+    };
+  }
+  function applyFeedback(data, focus = '') {
+    if (
+      (session.log.length || pending || qa) &&
+      !confirm('Thay đổi bằng chứng sẽ mở phiên duyệt mới. Hãy lưu phiên cũ trước nếu cần. Tiếp tục?')
+    )
+      return false;
+    const next = S.attach(session, data, focus);
+    set(next, 'feedback');
+    return true;
+  }
+  function taskDialog() {
+    const card = ctx.card;
+    dialog(
+      card.title,
+      '<div class="' +
+        (ctx.step?.id === 'build' && ctx.allowed ? 'good' : 'warn') +
+        '">' +
+        h(ctx.reason) +
+        '</div>' +
+        '<p>' +
+        h(card.outcome) +
+        '</p><div class="row">' +
+        card.evidence.map((e) => link(e.url, e.id)).join('') +
+        '</div>' +
+        '<details><summary>' +
+        card.checks.length +
+        ' yêu cầu có nhiệm vụ triển khai và kiểm thử</summary>' +
+        card.requirements
+          .map(
+            (r, i) =>
+              '<p><b>' +
+              h(r.id) +
+              '</b> · ' +
+              h(r.what) +
+              '</p><small>Nghiệm thu · ' +
+              h(r.test) +
+              ' · ' +
+              h(card.checks[i].coveredBy.join(', ')) +
+              '</small>'
+          )
+          .join('') +
+        '</details>' +
+        '<details><summary>Câu hỏi Muse cần xác minh</summary>' +
+        card.questions.map((q) => '<p>' + h(q) + '</p>').join('') +
+        '</details>' +
+        card.tasks
+          .map(
+            (t) =>
+              '<div class="box"><h3>' +
+              h(t.id) +
+              (t.completed
+                ? ' · Đã duyệt'
+                : ctx.allowed && ctx.step?.id === t.stage
+                  ? ' · Đang giao'
+                  : ' · Chưa giao') +
+              ' · ' +
+              h(t.req.join(', ')) +
+              '</h3><small>' +
+              h(t.path) +
+              '</small><p>' +
+              h(t.action) +
+              '</p><p><b>Đạt khi</b> ' +
+              h(t.done) +
+              '</p><small>Phụ thuộc · ' +
+              h(t.after.join(', ') || 'Không') +
+              '</small></div>'
+          )
+          .join('') +
+        '<p class="muted">Dùng Tải gói giao việc để lấy tệp Spec Kit, báo cáo Replica, nhiệm vụ và mẫu báo cáo cho người thực hiện.</p>'
+    );
+  }
+
+  function ledgerDialog(theme) {
+    const rows = ctx.analysis.entries
+      .map((r, i) => ({ ...r, index: i }))
+      .filter((x) => !theme || x.topic === theme)
+      .sort((a, b) => Number(b.state === 'pending') - Number(a.state === 'pending'));
+    dialog(
+      'Phản hồi · ' + rows.length,
+      rows
+        .map(
+          (r) =>
+            '<article class="box"><div class="row between">' +
+            link(r.url, r.key + ' · ' + ctx.s.apps.find((a) => a.id === r.app).title) +
+            command('editFeedback', r.index, 'Đọc / sửa') +
+            '</div><small>' +
+            h(
+              [
+                r.date || 'Thiếu ngày',
+                r.rating ? r.rating + ' ★' : 'Chưa có sao',
+                F.states[r.state],
+                r.reason
+              ].join(' · ')
+            ) +
+            '</small><p><b>' +
+            h(r.label) +
+            '</b> · ' +
+            h(r.note || 'Đọc lại để xác minh') +
+            '</p></article>'
+        )
+        .join('') || '<p>Chưa ghi phản hồi nào.</p>'
+    );
+  }
+  function handleFeedback(cmd, el) {
+    const value = el.dataset.value;
+    if (cmd === 'showFeedback') {
+      tab = 'feedback';
+      render();
+    }
+    if (cmd === 'examples') {
+      const rows = S.samples[session.study];
+      applyFeedback({ version: F.version, study: session.study, rows });
+    }
+    if (cmd === 'evidenceList') ledgerDialog(value);
+    if (cmd === 'manual') feedbackDialog(-1, value);
+    if (cmd === 'editFeedback') {
+      $('modal').close();
+      feedbackDialog(Number(value));
+    }
+    if (cmd === 'getLedger') {
+      if (!session.feedback) throw Error('Chưa có hồ sơ phản hồi.');
+      download(
+        'onelab-feedback-' + session.study + '.json',
+        new Blob([JSON.stringify(session.feedback, null, 2)], { type: 'application/json' })
+      );
+    }
+    if (cmd === 'ledger' || cmd === 'matrix') $(cmd).click();
+    if (cmd === 'matrixOut')
+      download('onelab-features.csv', new Blob([F.featureCSV(session.feedback || {})], { type: 'text/csv' }));
+    if (cmd === 'uploadReviews') {
+      dialog(
+        'Nhập reviews.csv',
+        '<p>Cột source, url, date, rating, text theo Replica. Dùng cột app nếu có nhiều đối thủ. Không tải dữ liệu lên mạng.</p>' +
+          '<label>Đối thủ<select id="csvApp">' +
+          options([['', 'Đọc mã từ cột app'], ...ctx.s.apps.map((a) => [a.id, a.title + ' · ' + a.id])]) +
+          '</select></label>' +
+          '<p class="muted">Chỉ trích đoạn tạm trong phiên. Đọc nguồn gốc và ghi tóm tắt trước khi đóng trang. Không đăng lại đánh giá gốc.</p>' +
+          button('csvSelect', 'Chọn CSV', true)
+      );
+    }
+    if (cmd === 'csvSelect') $('reviews').click();
+    if (cmd === 'feature') {
+      if (ctx.card?.feature === value || applyFeedback(session.feedback, value)) taskDialog();
+    }
+    if (cmd === 'showTasks') taskDialog();
+  }
+  for (const name of ['ledger', 'matrix', 'reviews'])
+    $(name).onchange = async (e) => {
+      const file = e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      try {
+        const ticket = session.ticket;
+        const app = $('csvApp')?.value;
+        if (file.size > 4000000) throw Error('Tệp quá lớn, tối đa 4 MB.');
+        const text = await file.text();
+        if (ticket !== session.ticket) throw Error('Phiếu đã đổi. Nhập lại tệp.');
+        if (name === 'matrix') {
+          applyFeedback(
+            {
+              ...session.feedback,
+              rows: session.feedback?.rows || [],
+              version: F.version,
+              study: session.study,
+              matrix: F.fromFeatures(text)
+            },
+            session.feedback?.focus
+          );
+          return;
+        }
+        const source = name === 'reviews' ? F.fromCSV(text, ctx.s, app) : { data: JSON.parse(text) };
+        const ledger = F.merge(session.feedback, source.data, ctx.s);
+        if (applyFeedback(ledger)) {
+          if (source.snippets)
+            for (const row of ledger.rows) {
+              if (row.state === 'pending' && source.snippets.has(row.sig) && !rawReviews.has(row.sig))
+                rawReviews.set(row.sig, source.snippets.get(row.sig));
+            }
+          $('modal').close();
+        }
+      } catch (err) {
+        fail(err);
+      }
+    };
+
   function work() {
     const { s, step, agent, allowed, reason, index } = ctx;
     return (
@@ -211,7 +624,24 @@
       '">' +
       h(reason) +
       '</div>' +
-      (index === 1 && s.recommend && !session.approval
+      (ctx.card
+        ? '<div class="box chosen"><div class="row between"><h3>' +
+          h(ctx.card.title) +
+          '</h3>' +
+          button('showTasks', 'Xem 5 nhiệm vụ') +
+          '</div><p>' +
+          h(ctx.card.accept) +
+          '</p><small>' +
+          h(confidence(ctx.card)) +
+          ' · ' +
+          ctx.card.evidence.length +
+          ' phản hồi · ' +
+          ctx.card.domains.length +
+          ' tên miền</small></div>'
+        : '<div class="row">' +
+          button('showFeedback', 'Phân tích phản hồi đối thủ →') +
+          '<small>Replica · Spec Kit</small></div>') +
+      (index === 1 && s.recommend && !session.approval && !ctx.expired
         ? button('approve', 'Xem và xác nhận duyệt nguyên mẫu', true)
         : '') +
       (step
@@ -299,6 +729,16 @@
       button('result', 'Nhập RESULT.json ↑', true) +
       (step.id === 'verify' ? button('qa', 'Nhập QA.json ↑') : '') +
       button('inspect', 'Xem tiêu chí') +
+      (ctx.card ? button('showTasks', 'Đối chiếu nhiệm vụ') : '') +
+      (Array.isArray(pending?.tasks)
+        ? pending.tasks
+            .slice(0, 5)
+            .map(
+              (t) =>
+                '<div class="box"><b>' + h(t?.id) + '</b> · ' + h(t?.status) + '<p>' + h(t?.proof) + '</p></div>'
+            )
+            .join('')
+        : '') +
       '</div>' +
       (step.id === 'verify'
         ? '<p class="muted">' +
@@ -369,6 +809,7 @@
     $('modal').showModal();
   }
   function onAction(cmd, el) {
+    handleFeedback(cmd, el);
     if (cmd === 'inspect')
       dialog(
         'Gói giao việc',
@@ -393,6 +834,9 @@
           h(session.scope.goal) +
           '</p><p>' +
           h(session.scope.accept) +
+          (ctx.card
+            ? '</p><p>' + h(ctx.card.title + ' · ' + ctx.card.accept + ' · ' + confidence(ctx.card))
+            : '') +
           '</p><p class="warn">Chỉ chủ dự án xác nhận sau khi đã duyệt đặc tả và bằng chứng. Hành động này mở bước lập trình.</p>' +
           button('yes', 'Tôi duyệt nguyên mẫu này', true)
       );

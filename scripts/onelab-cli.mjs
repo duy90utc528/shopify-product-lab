@@ -48,6 +48,7 @@ export async function runCli(argv = process.argv.slice(2), { open = openLocalAut
         'Commands:',
         '  app-studio --doctor | --repos',
         '  app-studio (--demo | --file JSON | --session JSON) [--study ID] [--agent codex|antigravity]',
+        '             [--feedback demo|LEDGER.json|reviews.csv] [--app STORE_ID] [--features features.csv] [--focus THEME]',
         '             [--sync JSON | --result RESULT.json --decision accept|revise|back [--qa QA.json]]',
         '             [--out NEW_DIRECTORY | --html NEW.html]   Create a private session and a handoff for one task',
         '  app-study (--demo | --file RESEARCH.json | --run DIRECTORY) [--days 7|30|90]',

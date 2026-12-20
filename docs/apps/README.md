@@ -1,6 +1,6 @@
 # OneLab · Tìm khách hàng trước khi làm ứng dụng
 
-Sau khi chọn một nhóm, dùng **Xuất phiên riêng** để chuyển sang [Xưởng ứng dụng](STUDIO.md) và giao đặc tả cho Codex hoặc Antigravity.
+Sau khi chọn một nhóm, dùng **Xuất phiên riêng** để chuyển sang [Xưởng ứng dụng](STUDIO.md) và [đối chiếu phản hồi đối thủ với nhiệm vụ cho Codex](FEEDBACK.md). Có thể chọn Antigravity khi giao đặc tả.
 
 Mở [bàn nghiên cứu](../../app-intelligence.html) từ thư mục đã tải về, hoặc chọn **Nhu cầu ứng dụng** trên Bàn điều hành OneLab. Dùng Chrome hoặc Edge. Trên GitHub, tệp HTML chỉ hiển thị mã nguồn. Chạy trên máy không cần tài khoản cửa hàng hay API key.
 

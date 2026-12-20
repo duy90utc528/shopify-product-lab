@@ -30,7 +30,8 @@
   <section>
    <div class="row tabs" id="tabs" aria-label="Chức năng">
     <button data-tab="work">Giao việc</button>
-    <button data-tab="scope">Phạm vi &amp; đối thủ</button>
+    <button data-tab="feedback">Phản hồi đối thủ</button>
+    <button data-tab="scope">Phạm vi</button>
     <button data-tab="review">Nghiệm thu</button>
     <button data-tab="repos">Công cụ &amp; repo</button>
    </div>
@@ -44,6 +45,9 @@
  </div>
  <footer>Phiên làm việc chỉ ở trong bộ nhớ. Lưu JSON riêng trước khi đóng. Chỉ chuyển gói ZIP đã kiểm tra cho người nhận. OneLab không tự gửi dữ liệu, gọi tác nhân, cài SDK hoặc phát hành.</footer>
 </main>
+<input id="reviews" type="file" accept=".csv" hidden>
+<input id="matrix" type="file" accept=".csv" hidden>
+<input id="ledger" type="file" accept=".json" hidden>
 <input id="load" type="file" accept=".json" hidden>
 <input id="sync" type="file" accept=".json" hidden>
 <input id="result" type="file" accept=".json" hidden>
@@ -52,6 +56,9 @@
 <script src="./app-intelligence.js"></script>
 <script src="./app-pilot.js"></script>
 <script src="./app-studio-sources.js"></script>
+<script src="./app-feedback.js"></script>
+<script src="./app-feedback-pilot.js"></script>
+<script src="./app-spec.js"></script>
 <script src="./app-studio.js"></script>
 <script src="./app-studio-zip.js"></script>
 <script src="./app-studio-page.js"></script>

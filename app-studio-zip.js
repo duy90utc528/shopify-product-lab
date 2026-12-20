@@ -27,10 +27,12 @@
       size = 0;
     for (const [name, text] of Object.entries(files)) {
       if (
-        !/^[A-Z][A-Za-z0-9.]{1,50}$/.test(name) ||
+        !/^(?:[A-Z][A-Za-z0-9.]{1,50}|\.specify\/memory\/constitution\.md|replica\/(?:features\.csv|feedback\.md|test-plan\.md)|specs\/001-(?:[a-z]+|custom-[a-z0-9-]{1,36}-[a-f0-9]{8})\/(?:checklists\/requirements|spec|plan|research|tasks)\.md)$/.test(
+          name
+        ) ||
         name.endsWith('.') ||
         typeof text !== 'string' ||
-        text.length > 500000 ||
+        text.length > (name === 'replica/feedback.md' || name.endsWith('/research.md') ? 3000000 : 500000) ||
         ++entries > 30
       )
         throw Error('Tệp không hợp lệ.');

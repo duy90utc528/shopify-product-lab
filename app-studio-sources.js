@@ -3,8 +3,8 @@
   const sources = [
     {
       repo: 'Jakeschincariol/replica-skill',
-      role: 'Tham khảo',
-      note: 'Bộ kỹ năng cho Claude. Xem cách tách nghiên cứu, so sánh và kiểm thử. Không cài tự động hoặc cấp quyền cho mã ngoài.',
+      role: 'Đã tích hợp quy trình',
+      note: 'Đọc reviews.csv và features.csv, đối chiếu vấn đề, ưu tiên và sinh kịch bản kiểm thử. Không cài kỹ năng từ ngoài.',
       platform: 'all',
       license: 'MIT',
       sha: '77c9436fb3d18c3d58169efb8caf4fe906b0dc51',
@@ -21,8 +21,8 @@
     },
     {
       repo: 'github/spec-kit',
-      role: 'Tùy chọn',
-      note: 'Quy trình đặc tả và chia việc cho đội đã dùng Spec Kit. OneLab có sẵn phiếu nhiệm vụ.',
+      role: 'Đã tích hợp quy trình',
+      note: 'Khi chọn vấn đề, OneLab xuất đặc tả, kế hoạch, nhiệm vụ, danh sách kiểm tra và liên kết từng yêu cầu với nguồn.',
       platform: 'all',
       license: 'MIT',
       sha: 'ef49c03881f773da55019f50bc41156a6334ec43',

@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync, statSync } from 'no
 import { delimiter, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import S from '../app-studio.js';
+import F from '../app-feedback.js';
 import pilot from '../app-pilot.js';
 
 const win = process.platform === 'win32';
@@ -84,20 +85,26 @@ function preview(session) {
   return { ...state, files: state.canHandOff ? S.pack(session) : {} };
 }
 export function studioTool(args) {
-  const { demo, data, study, agent } = args;
+  const { demo, data, study, agent, feedback, focus } = args;
   if (
-    Object.keys(args).some((k) => !['demo', 'data', 'study', 'agent'].includes(k)) ||
+    Object.keys(args).some((k) => !['demo', 'data', 'study', 'agent', 'feedback', 'focus'].includes(k)) ||
     Number(!!data) + Number(demo === true) !== 1
   )
     throw Error('choose_one_source');
   // MCP previews are for planning only. They cannot approve, run commands or write files.
   const research = demo ? pilot : data;
-  const session = S.create(research, study, agent);
+  let session = S.create(research, study, agent);
+  if (feedback) session = S.attach(session, feedback, focus);
+  else if (focus) throw Error('feedback_required');
   return { ok: true, ...preview(session) };
 }
 export function studioCommand(flags) {
   try {
     const allowed = [
+      'feedback',
+      'focus',
+      'app',
+      'features',
       'doctor',
       'demo',
       'file',
@@ -125,6 +132,8 @@ export function studioCommand(flags) {
     }
     if ([flags.demo, flags.file, flags.session].filter(Boolean).length !== 1) throw Error('choose_one_source');
     if (
+      (flags.app && !flags.feedback?.toLowerCase().endsWith('.csv')) ||
+      (flags.result && (flags.feedback || flags.focus || flags.features)) ||
       (flags.session && flags.study) ||
       (!flags.session && (flags.sync || flags.result)) ||
       (flags.result && (!flags.decision || flags.agent || flags.sync)) ||
@@ -136,6 +145,27 @@ export function studioCommand(flags) {
       ? S.normalize(load(flags.session))
       : S.create(flags.demo ? pilot : load(flags.file), flags.study, flags.agent);
     if (flags.sync) session = S.refresh(session, load(flags.sync));
+    if (flags.feedback || flags.focus || flags.features) {
+      const { s } = S.view(session);
+      const text = (path) => {
+        if (statSync(path).size > 4000000) throw Error('file_too_large');
+        return readFileSync(path, 'utf8');
+      };
+      let ledger = session.feedback;
+      if (flags.feedback) {
+        const incoming =
+          flags.feedback === 'demo'
+            ? S.attach(session, 'demo').feedback
+            : flags.feedback.toLowerCase().endsWith('.csv')
+              ? F.fromCSV(text(flags.feedback), s, flags.app).data
+              : load(flags.feedback);
+        ledger = F.merge(ledger, incoming, s);
+      }
+      if (!ledger && flags.features) ledger = { version: F.version, study: s.id, rows: [] };
+      if (!ledger) throw Error('feedback_required');
+      if (flags.features) ledger = { ...ledger, matrix: F.fromFeatures(text(flags.features)) };
+      session = S.attach(session, ledger, flags.focus);
+    }
     if (flags.session && flags.agent && flags.agent !== session.agent) session = S.assign(session, flags.agent);
     if (flags.result)
       session = S.review(session, load(flags.result), flags.decision, flags.qa ? load(flags.qa) : null);
@@ -158,7 +188,11 @@ export function studioCommand(flags) {
     if (status.canHandOff) {
       const target = join(out, 'handoff');
       mkdirSync(target, { mode: 0o700 });
-      for (const [name, text] of Object.entries(files)) write(join(target, name), text);
+      for (const [name, text] of Object.entries(files)) {
+        const dir = name.split('/').slice(0, -1);
+        if (dir.length) mkdirSync(join(target, ...dir), { recursive: true, mode: 0o700 });
+        write(join(target, name), text);
+      }
     }
     return {
       exitCode: 0,

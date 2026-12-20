@@ -8,6 +8,7 @@ import { spawnSync } from 'node:child_process';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const mime = {
   'index.html': 'text/html',
+  'app-feedback.js':'text/javascript','app-feedback-pilot.js':'text/javascript','app-spec.js':'text/javascript',
   'app-studio.html':'text/html', 'app-studio.css':'text/css', 'app-studio.js':'text/javascript',
   'app-studio-zip.js':'text/javascript', 'app-studio-page.js':'text/javascript', 'app-studio-sources.js':'text/javascript',
   'app-intelligence.html':'text/html', 'app-intelligence.css':'text/css', 'app-intelligence.js':'text/javascript',

@@ -1,5 +1,7 @@
 # OneLab · Product Discovery & Daily Autopilot
 
+**[Phản hồi đối thủ → nhiệm vụ cho Codex](docs/apps/FEEDBACK.md)** · Trong Xưởng ứng dụng, chọn **Phản hồi đối thủ**. Đọc 18 tóm tắt có nguồn, so sánh tính năng theo Replica và xem [5 nhiệm vụ mẫu theo Spec Kit](docs/apps/EXAMPLE-TASKS.md). Cả 9 vấn đề trong kỳ đều cần kiểm chứng thêm.
+
 **[Xưởng ứng dụng](app-studio.html)** · [Hướng dẫn cho Muse, Codex và Antigravity](docs/apps/STUDIO.md). Chọn khách hàng, so sánh ứng dụng, giao một phiếu và kiểm tra kết quả. Xem [đặc tả PDF mẫu](docs/apps/SPEC-PDF.md).
 
 **Microsoft Store và Google Play** · [Tìm khách hàng trước khi viết app](docs/apps/README.md) · [Mở mô-đun sau khi tải repo](app-intelligence.html). Xem 200 ứng dụng tham chiếu, các bài tìm công cụ và kênh tiếp cận. Chạy `node scripts/onelab-cli.mjs app-study --demo`. Chưa có phản hồi trực tiếp được xác minh.
