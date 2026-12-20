@@ -242,6 +242,18 @@
         'Cần duyệt đúng đặc tả.'
       );
       approval = { plan: key(input.approval.plan), date: input.approval.date };
+      if (input.approval.mode !== undefined) {
+        assert(
+          input.approval.mode === 'internal' &&
+            feedback?.focus &&
+            input.approval.feature === feedback.focus &&
+            input.approval.study === s.id &&
+            position <= 3 &&
+            !log.some((x) => ['trial', 'store'].includes(x.step)),
+          'Sai phạm vi duyệt nội bộ.'
+        );
+        Object.assign(approval, { mode: 'internal', feature: feedback.focus, study: s.id });
+      }
     }
     assert(!log.some((x) => x.step !== 'plan') || approval, 'Thiếu duyệt của chủ dự án.');
     return {
@@ -258,7 +270,17 @@
   }
   function view(input) {
     const session = normalize(input),
-      s = study(session.data, session.study);
+      s = study(
+        session.feedback?.focus
+          ? {
+              ...session.data,
+              contacts: session.data.contacts.filter(
+                (r) => r.study !== session.study || !r.priceTest || r.priceTest.offerId === session.feedback.focus
+              )
+            }
+          : session.data,
+        session.study
+      );
     let index = 0;
     for (const r of session.log) {
       if (r.decision === 'accept') index++;
@@ -270,7 +292,11 @@
       ? Spec.analyze(F.blueprint(session.feedback, s, session.scope, analysis), session.log)
       : null;
     const expired = !!session.feedback?.focus && !card;
-    const allowed = !!step && !expired && (index === 0 || (!!session.approval && s.recommend));
+    const internal = session.approval?.mode === 'internal';
+    const allowed =
+      !!step &&
+      !expired &&
+      (index === 0 || (internal ? ['build', 'verify'].includes(step.id) : !!session.approval && s.recommend));
     const agent = step?.id === 'trial' ? 'muse' : session.agent;
     const owner = agent === 'muse' ? 'Muse' : agents[agent];
     const reason = expired
@@ -279,11 +305,17 @@
         ? 'Đã duyệt hồ sơ. Chưa phát hành.'
         : index === 0
           ? 'Có thể chuẩn bị đặc tả. Chưa cấp quyền viết app.'
-          : !s.recommend
-            ? s.decision
-            : !session.approval
-              ? 'Chờ chủ dự án duyệt phạm vi nguyên mẫu.'
-              : 'Sẵn sàng giao ' + owner + ' thực hiện bước ' + step.name.toLowerCase() + '.';
+          : internal
+            ? allowed
+              ? 'Chủ dự án đã duyệt ' +
+                step.name.toLowerCase() +
+                ' nội bộ. Chỉ dùng dữ liệu thử. Quyền này không xác nhận nhu cầu mua.'
+              : 'Đã xong kiểm thử nội bộ. Cần đủ bằng chứng và duyệt riêng trước khi thử với khách.'
+            : !s.recommend
+              ? s.decision
+              : !session.approval
+                ? 'Chờ chủ dự án duyệt phạm vi nguyên mẫu.'
+                : 'Sẵn sàng giao ' + owner + ' thực hiện bước ' + step.name.toLowerCase() + '.';
     return { session, s, index, step, agent, owner, allowed, reason, analysis, card, expired };
   }
   function attach(input, raw, focus) {
@@ -318,10 +350,36 @@
   function approve(input, confirmed) {
     const { s, session, index, expired } = view(input);
     assert(
-      confirmed === true && !expired && s.recommend && index === 1 && !session.approval,
+      confirmed === true &&
+        !expired &&
+        s.recommend &&
+        ((index === 1 && !session.approval) || (index === 3 && session.approval?.mode === 'internal')),
       'Chỉ duyệt sau khi đủ bằng chứng và chủ dự án chấp thuận đặc tả.'
     );
-    return { ...session, approval: { plan: session.log.at(-1).ticket, date: R.today() }, ticket: uuid() };
+    return {
+      ...session,
+      approval: { plan: session.approval?.plan || session.log.at(-1).ticket, date: R.today() },
+      ticket: uuid()
+    };
+  }
+  // A separate, local decision. It does not change demand, allow the trial or approve publishing.
+  function authorizeInternal(input, confirmed) {
+    const { session, index, card } = view(input);
+    assert(
+      confirmed === true && index === 1 && !session.approval && card,
+      'Cần duyệt đặc tả đã chọn và xác nhận quyền sản xuất nội bộ.'
+    );
+    return normalize({
+      ...session,
+      approval: {
+        plan: session.log.at(-1).ticket,
+        date: R.today(),
+        mode: 'internal',
+        study: session.study,
+        feature: card.feature
+      },
+      ticket: uuid()
+    });
   }
   function readResult(input, r) {
     const { session, step, agent, allowed } = view(input);
@@ -361,6 +419,7 @@
       canHandOff: allowed,
       canCode: allowed && step?.id === 'build',
       ownerApproved: !!session.approval,
+      internalOnly: session.approval?.mode === 'internal',
       findings: session.feedback
         ? {
             ...analysis.stats,
@@ -396,6 +455,7 @@
         trials: s.trials,
         priceUSD: s.price,
         acceptedPrice: s.paying,
+        priceEvidence: s.priceEvidence,
         eligible: s.recommend
       },
       reason
@@ -463,6 +523,10 @@
       'See PRODUCT.json for the single user journey and acceptance criteria. The price is a research hypothesis.',
       'Keep deliverables from previous steps in the same working directory. If a required deliverable is missing, return blocked.'
     ];
+    if (session.approval?.mode === 'internal')
+      task.push(
+        'Owner authorization is limited to this feature, internal development and testing on synthetic data. No external trials, telemetry, real billing or distribution. Demand remains a separate research question.'
+      );
     if (step.id === 'plan')
       task.push(
         'Distinguish assumptions from verified observations. Produce normal, error and cancellation test cases. Leave unanswered questions in SPEC.md.'
@@ -494,6 +558,7 @@
       job: s.task,
       assumptions: s.hypothesis,
       measures: summary(session).demand,
+      internalOnly: session.approval?.mode === 'internal',
       scope: { goal: scope.goal, difference: scope.different, acceptance: scope.accept, excluded: scope.exclude },
       comparisons: scope.refs.map((r) => {
         const ref = s.apps.find((a) => a.id === r.id);
@@ -581,6 +646,7 @@
     refresh,
     assign,
     approve,
+    authorizeInternal,
     review,
     readResult,
     summary,

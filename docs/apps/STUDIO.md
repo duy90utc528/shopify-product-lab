@@ -27,7 +27,7 @@ Với Antigravity IDE, chọn **File → Open Folder** rồi đưa nội dung `P
 | Bước | Bàn giao và điều kiện |
 | --- | --- |
 | Đặc tả | Có thể chuẩn bị SPEC.md từ giả thuyết. Phân biệt yêu cầu thực, phương án đề xuất và câu hỏi còn mở. |
-| Nguyên mẫu | Chỉ sau khi duyệt đặc tả, đủ [bằng chứng 90 ngày](README.md) và chủ dự án duyệt trong giao diện. Giao một tác vụ có thể kiểm thử. |
+| Nguyên mẫu | Sau khi duyệt đặc tả, chủ dự án chọn [quyền nội bộ](REVIEWS.md) cho một tính năng hoặc duyệt luồng đủ [bằng chứng 90 ngày](README.md). Giao một tác vụ có thể kiểm thử. |
 | Kiểm thử | Chạy `node CHECK.mjs` tại thư mục gốc dự án Flutter đã xem xét. Kiểm tra đầu ra thật, nhập cả `RESULT.json` lẫn `QA.json`. Ba lệnh phải thành công cho đúng nền tảng và mã phiếu. |
 | Dùng thử | Muse ghi nhận kết quả thực trên thiết bị, lỗi và phản hồi tổng hợp trong TRIAL.md. Không mời người dùng nếu chưa được phép. |
 | Hồ sơ cửa hàng | Chuẩn bị STORE.md với tính năng đã kiểm tra, giới hạn, ảnh cần chụp và quyền truy cập. Đối chiếu chính sách hiện hành. Chưa ký hay tải lên cửa hàng. |

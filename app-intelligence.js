@@ -144,6 +144,60 @@
     );
     return n;
   }
+  function offer(s) {
+    if (s.id === 'reading' && s.topic === 'pdf' && s.platform === 'android')
+      return {
+        id: 'recovery',
+        text: 'Recover saved handwritten PDF notes after the Android app closes unexpectedly. Preview the draft without overwriting your original.'
+      };
+    if (s.id === 'pdfdesk' && s.topic === 'pdf' && s.platform === 'windows')
+      return {
+        id: 'ocr',
+        text: 'Find pages where text recognition may have missed numbers in a scanned PDF on Windows. Review flagged pages and keep the original intact.'
+      };
+    return { id: 'task', text: s.task };
+  }
+  function priceCheck(test, s, entry, asOf) {
+    const { offerId, budget, authority, again } = test;
+    check(
+      offerId === offer(s).id &&
+        typeof again === 'boolean' &&
+        ['self', 'approver', 'recommend', 'unknown'].includes(authority),
+      'Sai tính năng hoặc vai trò quyết định mua.'
+    );
+    const out = {
+      offerId,
+      authority,
+      again,
+      budget: budget === null || budget === 0 ? budget : price(budget),
+      price: price(test.price)
+    };
+    check(out.price === s.price && (!entry.price || entry.price === s.price), 'Sai giá của lượt khảo sát.');
+    if (test.follow) {
+      const f = test.follow;
+      check(
+        again &&
+          f.consent === true &&
+          f.reviewed === true &&
+          f.price === s.price &&
+          f.offerId === offerId &&
+          day(f.date, asOf) >= entry.date &&
+          ['buy', 'stay', 'unsure'].includes(f.choice) &&
+          typeof f.finished === 'boolean',
+        'Cần đối chiếu phản hồi lại với mức giá và mã ban đầu.'
+      );
+      out.follow = {
+        date: f.date,
+        choice: f.choice,
+        finished: f.finished,
+        consent: true,
+        reviewed: true,
+        price: s.price,
+        offerId
+      };
+    }
+    return out;
+  }
   function normalize(input, asOf = today()) {
     day(asOf, today());
     check(input?.version === 'onelab-apps-1', 'Chọn tệp nghiên cứu app của OneLab.');
@@ -266,6 +320,13 @@
           out.target = r.target === true;
           for (const k of ['pain', 'trial', 'pay']) out[k] = pick(r[k], outcomes);
           if (out.pay !== 'unknown') out.price = price(r.price);
+          if (r.priceTest)
+            out.priceTest = priceCheck(
+              r.priceTest,
+              studies.find((s) => s.id === study),
+              out,
+              asOf
+            );
         }
         return out;
       }),
@@ -371,7 +432,29 @@
               (c) => c.id === r.route && c.verified && c.noFee && ['survey', 'interview'].includes(c.mode)
             )
         );
-        const paying = validated.filter((r) => r.pay === 'yes' && r.price === study.price);
+        const accepted = validated.filter((r) => r.pay === 'yes' && r.price === study.price);
+        const withBudget = accepted.filter(
+          (r) =>
+            r.priceTest &&
+            r.priceTest.budget >= study.price &&
+            ['self', 'approver'].includes(r.priceTest.authority)
+        );
+        const repeated = withBudget.filter(
+          (r) => r.priceTest.follow?.choice === 'buy' && r.priceTest.follow.finished
+        );
+        // Legacy interviews are still declarations. A contradictory second answer supersedes a first yes.
+        const paying = accepted.filter(
+          (r) => !r.priceTest || (withBudget.includes(r) && (!r.priceTest.follow || repeated.includes(r)))
+        );
+        const priceEvidence = {
+          offer: offer(study).id,
+          quoted: validated.filter((r) => r.priceTest).length,
+          declared: accepted.length,
+          budgetMatched: withBudget.length,
+          followUps: validated.filter((r) => r.priceTest?.follow).length,
+          repeatedAfterTrial: repeated.length,
+          changedMind: accepted.filter((r) => r.priceTest?.follow && r.priceTest.follow.choice !== 'buy').length
+        };
         const routes = data.routes.filter((c) => !c.studies.length || c.studies.includes(study.id));
         const ready = routes.filter((c) => openRoute(c, asOf));
         const enough = requests.length >= 3 && venues.length >= 2;
@@ -402,6 +485,7 @@
           replies: replies.length,
           trials: validated.length,
           paying: paying.length,
+          priceEvidence,
           routes,
           ready,
           recommend,
@@ -592,6 +676,7 @@
     analyze,
     openRoute,
     recordContact,
+    offer,
     questionnaire,
     invitation,
     brief,

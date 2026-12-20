@@ -73,10 +73,15 @@
     current = ranked.find((s) => s.id === selected) || ranked[0];
     selected = current.id;
     if ($('studio')) {
-      $('studio').href = './app-studio.html#'+selected;
+      $('studio').href = './app-studio.html#' + selected;
       $('toStudio').onclick = () => {
-        save('onelab-studio-'+selected+'.json', JSON.stringify(globalThis.AppStudio.create(state,selected),null,2),'application/json');
-        $('notice').textContent='Phiên có dữ liệu riêng. Trong Xưởng ứng dụng, chọn Mở hồ sơ / phiên rồi chọn JSON vừa tải.';
+        save(
+          'onelab-studio-' + selected + '.json',
+          JSON.stringify(globalThis.AppStudio.create(state, selected), null, 2),
+          'application/json'
+        );
+        $('notice').textContent =
+          'Phiên có dữ liệu riêng. Trong Xưởng ứng dụng, chọn Mở hồ sơ / phiên rồi chọn JSON vừa tải.';
       };
     }
     $('notice').textContent =
@@ -242,7 +247,19 @@
                 R.outcomes[r.trial] +
                 ' · Chấp nhận giá ' +
                 R.outcomes[r.pay] +
-                (r.price ? ' $' + r.price : '')
+                (r.price ? ' $' + r.price : '') +
+                (r.priceTest
+                  ? ' · Ngân sách ' +
+                    h(r.priceTest.budget ?? 'chưa rõ') +
+                    ' USD · ' +
+                    h(r.priceTest.authority) +
+                    ' · ' +
+                    (r.priceTest.follow
+                      ? h(r.priceTest.follow.choice)
+                      : r.priceTest.again
+                        ? 'Đồng ý hỏi lại'
+                        : 'Không hỏi lại')
+                  : '')
               : '') +
             '</small>' +
             h(r.note) +
@@ -281,7 +298,9 @@
             ' phản hồi</small></div>' +
             '<div class="row">' +
             (open ? action('draft', 'Soạn lời mời', c.id) : '') +
-            (open && c.mode === 'survey' ? action('public', 'Tải biểu mẫu', c.id) : '') +
+            (open && c.mode === 'survey'
+              ? action('public', 'Hỏi ngân sách và giá', c.id) + action('follow', 'Hỏi lại sau dùng thử', c.id)
+              : '') +
             action('route', 'Xác minh lại', c.id) +
             '</div></section>'
           );
@@ -359,6 +378,10 @@
       metric(s.replies, 'Phản hồi trong kỳ') +
       metric(s.trials + ' / 3', 'Đúng nhóm, có vấn đề và muốn thử') +
       metric(s.paying + ' / 2', 'Trong đó chấp nhận $' + s.price.toFixed(2) + ' một lần') +
+      metric(s.priceEvidence.declared, 'Nói sẽ mua ở lần hỏi đầu') +
+      metric(s.priceEvidence.budgetMatched, 'Có quyền mua và đủ ngân sách trước khi thấy giá') +
+      metric(s.priceEvidence.repeatedAfterTrial, 'Vẫn chọn mua sau khi hoàn tất dùng thử') +
+      metric(s.priceEvidence.changedMind, 'Đổi ý hoặc chưa chắc sau lần hỏi lại') +
       '</div>' +
       '<p class="' +
       (s.recommend ? 'ok' : 'wait') +
@@ -366,6 +389,10 @@
       h(s.decision) +
       '</p><p>Ít nhất một người chấp nhận mức giá phải đến từ kênh còn hiệu lực. Đối chiếu các mã để tránh đếm một người nhiều lần.</p>' +
       '<p class="muted">Ngưỡng thử nghiệm do OneLab đề xuất. Giá giả định và ý kiến trả lời chưa chứng minh giao dịch. Cần chủ dự án duyệt trước khi làm nguyên mẫu.</p>' +
+      '<details><summary>Đối soát đơn hàng đã thanh toán</summary><p>Chỉ nhập bản xuất đã loại danh tính từ tài khoản bán hàng của bạn. CSV cần đúng các cột order_id, sku, platform, date, currency, amount, status, environment. Kèm cả hoàn tiền và tranh chấp. Báo cáo chỉ có số tổng hợp.</p>' +
+      input('sku', 'Mã sản phẩm trên báo cáo', '') +
+      action('orders', 'Chọn tệp CSV') +
+      '<p id="orderStats"></p></details>' +
       action('survey', 'Tải câu hỏi bằng tiếng Anh') +
       '<details><summary>Xem câu hỏi</summary><pre>' +
       h(R.questionnaire(s)) +
@@ -489,6 +516,15 @@
         day('date', 'Ngày ghi nhận') +
         select('stage', 'Trạng thái', R.steps, stage) +
         '<fieldset id="answers"><legend>Phản hồi đã nhận</legend>' +
+        (old?.priceTest
+          ? '<p>Ngân sách trước khi báo giá · ' +
+            h(old.priceTest.budget ?? 'Không rõ') +
+            ' USD · ' +
+            h(old.priceTest.authority) +
+            ' · ' +
+            (old.priceTest.again ? 'Đồng ý lượt sau' : 'Không đăng ký lượt sau') +
+            '</p>'
+          : '') +
         area('note', 'Kể lại vấn đề, giải pháp hiện tại và lý do', old?.note) +
         check('target', 'Đã kiểm tra đúng vai trò, nền tảng và tác vụ') +
         ['pain', 'trial', 'pay']
@@ -513,6 +549,7 @@
           R.recordContact(state, {
             ...v,
             study: selected,
+            priceTest: old?.priceTest,
             confirmed: v.confirmed === 'on',
             target: v.target === 'on',
             consent: v.consent === 'on',
@@ -522,6 +559,11 @@
         $('work').querySelector('details').open = true;
       }
     );
+    if (old?.priceTest) {
+      $('entry').elements.date.value = old.date;
+      $('entry').elements.date.readOnly = true;
+      $('entry').elements.price.readOnly = true;
+    }
     if (reviewing) {
       $('entry').elements.date.value = old.date;
       $('entry').elements.date.readOnly = true;
@@ -597,6 +639,16 @@
     if (cmd === 'contact') contact(current.contacts.find((r) => r.code === key));
     if (cmd === 'survey') save('survey-' + selected + '.txt', R.questionnaire(current));
     if (cmd === 'receive') $('response').click();
+    if (cmd === 'orders') $('orders').click();
+    if (cmd === 'follow')
+      save(
+        'survey-followup-' + selected + '-' + key + '.html',
+        globalThis.AppSurvey.followUp(
+          current,
+          current.ready.find((c) => c.id === key)
+        ),
+        'text/html'
+      );
     if (cmd === 'public')
       save(
         'survey-' + selected + '-' + key + '.html',
@@ -614,13 +666,63 @@
     dirty = false;
     $('notice').textContent = 'Đã yêu cầu tải hồ sơ JSON. Kiểm tra thư mục tải xuống và giữ tệp riêng tư.';
   };
+  $('orders').onchange = async (e) => {
+    const file = e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    const sku = document.querySelector('[name=sku]').value.trim(),
+      study = current;
+    try {
+      if (file.size > 4000000) throw Error('Tệp quá lớn.');
+      const raw = await file.text();
+      if (study !== current || !$('orderStats')) return;
+      const totals = globalThis.AppFeedback.orders(raw, study, sku, report.asOf, report.days);
+      $('orderStats').textContent =
+        totals.paid +
+        ' đơn USD · ' +
+        totals.atPrice +
+        ' đúng giá · ' +
+        totals.reversed +
+        ' mã hoàn, hủy hoặc tranh chấp · ' +
+        totals.notSettled +
+        ' chưa xác định. ' +
+        totals.note;
+      save('onelab-orders-' + study.id + '.json', JSON.stringify(totals, null, 2), 'application/json');
+    } catch (err) {
+      if ($('orderStats')) $('orderStats').textContent = err.message;
+    }
+  };
   $('response').onchange = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
     e.target.value = '';
     try {
       if (file.size > 12000) throw Error('Cần tệp phản hồi từ biểu mẫu.');
-      const entry = globalThis.AppSurvey.review(state, current, JSON.parse(await file.text()));
+      const raw = JSON.parse(await file.text());
+      if (raw.version === 'app-followup-1') {
+        const entry = globalThis.AppSurvey.reviewFollowUp(state, current, raw);
+        const f = entry.priceTest.follow;
+        const choice = { buy: 'Chọn mua', stay: 'Giữ cách cũ', unsure: 'Chưa chắc' }[f.choice];
+        if (
+          confirm(
+            'Mã ' +
+              entry.code +
+              ' · ' +
+              f.offerId +
+              ' · $' +
+              f.price +
+              ' · ' +
+              choice +
+              ' · ' +
+              (f.finished ? 'Đã hoàn thành' : 'Chưa hoàn thành') +
+              '. Đã đối chiếu đúng người, phiếu và kết quả dùng thử?'
+          )
+        ) {
+          update(globalThis.AppSurvey.confirmFollowUp(state, current, raw, true));
+        }
+        return;
+      }
+      const entry = globalThis.AppSurvey.review(state, current, raw);
       contact(entry, true);
     } catch (err) {
       alert(err instanceof SyntaxError ? 'Tệp JSON không hợp lệ.' : err.message);

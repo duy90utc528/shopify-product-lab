@@ -1,0 +1,209 @@
+{
+  "checked": "2026-12-20",
+  "catalog": 200,
+  "products": 85,
+  "entries": 1170,
+  "fetches": [
+    {
+      "source": "microsoft",
+      "status": "empty",
+      "apps": 35,
+      "seen": 0,
+      "added": 0,
+      "rejected": 0
+    },
+    {
+      "source": "microsoft",
+      "status": "invalid_rows",
+      "apps": 6,
+      "seen": 6,
+      "added": 0,
+      "rejected": 6
+    },
+    {
+      "source": "microsoft",
+      "status": "ok",
+      "apps": 56,
+      "seen": 56,
+      "added": 56,
+      "rejected": 0
+    },
+    {
+      "source": "microsoft",
+      "status": "source_http_410",
+      "apps": 1,
+      "seen": 0,
+      "added": 0,
+      "rejected": 0
+    },
+    {
+      "source": "microsoft",
+      "status": "unconfirmed_section",
+      "apps": 2,
+      "seen": 0,
+      "added": 0,
+      "rejected": 0
+    },
+    {
+      "source": "play",
+      "status": "empty",
+      "apps": 71,
+      "seen": 0,
+      "added": 0,
+      "rejected": 0
+    },
+    {
+      "source": "play",
+      "status": "ok",
+      "apps": 29,
+      "seen": 87,
+      "added": 87,
+      "rejected": 0
+    },
+    {
+      "source": "play-dialog",
+      "status": "ok",
+      "apps": 29,
+      "seen": 580,
+      "added": 490,
+      "rejected": 0
+    },
+    {
+      "source": "play-dialog-5",
+      "status": "ok",
+      "apps": 7,
+      "seen": 678,
+      "added": 537,
+      "rejected": 0
+    }
+  ],
+  "unmapped": 152,
+  "stores": [
+    {
+      "platform": "android",
+      "products": 29,
+      "entries": 1114,
+      "inPeriod": 728,
+      "rated": 1114
+    },
+    {
+      "platform": "windows",
+      "products": 56,
+      "entries": 56,
+      "inPeriod": 35,
+      "rated": 0
+    }
+  ],
+  "signals": [
+    {
+      "signal": "conditional",
+      "total": 2,
+      "inPeriod": 0
+    },
+    {
+      "signal": "none",
+      "total": 1022,
+      "inPeriod": 656
+    },
+    {
+      "signal": "objection",
+      "total": 8,
+      "inPeriod": 5
+    },
+    {
+      "signal": "once",
+      "total": 5,
+      "inPeriod": 2
+    },
+    {
+      "signal": "past",
+      "total": 29,
+      "inPeriod": 25
+    },
+    {
+      "signal": "pricing",
+      "total": 100,
+      "inPeriod": 74
+    },
+    {
+      "signal": "refusal",
+      "total": 4,
+      "inPeriod": 1
+    }
+  ],
+  "deep": [
+    {
+      "app": "com.adobe.reader",
+      "rows": 100,
+      "added": 80
+    },
+    {
+      "app": "com.alphainventor.filemanager",
+      "rows": 100,
+      "added": 80
+    },
+    {
+      "app": "com.joseph.clipstackpro",
+      "rows": 78,
+      "added": 57
+    },
+    {
+      "app": "com.mason.ship.clipboard",
+      "rows": 100,
+      "added": 80
+    },
+    {
+      "app": "com.realbyteapps.moneymanagerfree",
+      "rows": 100,
+      "added": 80
+    },
+    {
+      "app": "com.xodo.pdf.reader",
+      "rows": 100,
+      "added": 80
+    },
+    {
+      "app": "org.rojekti.clipper",
+      "rows": 100,
+      "added": 80
+    }
+  ],
+  "studies": [
+    {
+      "study": "pdfdesk",
+      "entries": 9
+    },
+    {
+      "study": "photos",
+      "entries": 60
+    },
+    {
+      "study": "reading",
+      "entries": 260
+    },
+    {
+      "study": "archive",
+      "entries": 8
+    },
+    {
+      "study": "budget",
+      "entries": 178
+    },
+    {
+      "study": "duplicates",
+      "entries": 7
+    },
+    {
+      "study": "images",
+      "entries": 9
+    },
+    {
+      "study": "rename",
+      "entries": 160
+    },
+    {
+      "study": "history",
+      "entries": 336
+    }
+  ]
+}

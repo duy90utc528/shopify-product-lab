@@ -144,6 +144,11 @@
       reach(s.ready.length, 1, 'Kênh miễn phí') +
       reach(s.trials, 3, 'Đúng nhóm, muốn thử') +
       reach(s.paying, 2, 'Đồng ý giá $' + s.price.toFixed(2)) +
+      '<small>Đúng ngân sách và có quyền mua · ' +
+      s.priceEvidence.budgetMatched +
+      '<br>Vẫn chọn mua sau khi thử · ' +
+      s.priceEvidence.repeatedAfterTrial +
+      '<br>Chưa đối chiếu giao dịch.</small>' +
       '<div class="' +
       (s.recommend ? 'good' : 'warn') +
       '">' +
@@ -283,6 +288,14 @@
       stat(a.stats.pending, 'Chờ đọc') +
       stat(a.stats.excluded, 'Đối chiếu') +
       '</div>' +
+      (a.stats.priceLeads
+        ? '<div class="box"><h3>Đầu mối về giá trong 548 ngày</h3><p>Cần mở nguồn và kiểm tra ngữ cảnh. Các con số này không tính vào khách chấp nhận giá.</p>' +
+          a.stats.priceSignals
+            .map((x) => '<p>' + h(x.name) + ' · ' + x.pending + ' chờ đọc · ' + x.reviewed + ' đã đọc</p>')
+            .join('') +
+          button('priceLeads', 'Xem nguồn liên quan giá (' + a.stats.priceLeads + ')') +
+          '</div>'
+        : '') +
       (a.stats.dropped || a.stats.duplicates
         ? '<div class="warn">Đã bỏ ' +
           a.stats.dropped +
@@ -372,6 +385,7 @@
         '"></label><label>Sao nếu có<input name="rating" type="number" min="1" max="5" value="' +
         h(row?.rating) +
         '"></label></div>' +
+        select('signal', 'Nhận xét về giá sau khi kiểm tra', Object.entries(F.signals), row?.signal || 'none') +
         select('theme', 'Vấn đề chính', Object.entries(F.themes), row?.theme || 'other') +
         '<label id="customLabel">Tên tính năng riêng, dùng cùng tên để nhóm phản hồi<input name="custom" maxlength="80" value="' +
         h(row?.custom) +
@@ -490,10 +504,10 @@
     );
   }
 
-  function ledgerDialog(theme) {
+  function ledgerDialog(theme, priceOnly = false) {
     const rows = ctx.analysis.entries
       .map((r, i) => ({ ...r, index: i }))
-      .filter((x) => !theme || x.topic === theme)
+      .filter((x) => (priceOnly ? x.priceLead : !theme || x.topic === theme))
       .sort((a, b) => Number(b.state === 'pending') - Number(a.state === 'pending'));
     dialog(
       'Phản hồi · ' + rows.length,
@@ -509,6 +523,7 @@
                 r.date || 'Thiếu ngày',
                 r.rating ? r.rating + ' ★' : 'Chưa có sao',
                 F.states[r.state],
+                F.signals[r.signal],
                 r.reason
               ].join(' · ')
             ) +
@@ -531,6 +546,7 @@
       const rows = S.samples[session.study];
       applyFeedback({ version: F.version, study: session.study, rows });
     }
+    if (cmd === 'priceLeads') ledgerDialog('', true);
     if (cmd === 'evidenceList') ledgerDialog(value);
     if (cmd === 'manual') feedbackDialog(-1, value);
     if (cmd === 'editFeedback') {
@@ -641,6 +657,12 @@
         : '<div class="row">' +
           button('showFeedback', 'Phân tích phản hồi đối thủ →') +
           '<small>Replica · Spec Kit</small></div>') +
+      (index === 1 && ctx.card && !session.approval
+        ? button('internal', 'Duyệt sản xuất và kiểm thử nội bộ')
+        : '') +
+      (index === 3 && s.recommend && session.approval?.mode === 'internal' && !ctx.expired
+        ? button('allowTrial', 'Duyệt chuyển sang dùng thử')
+        : '') +
       (index === 1 && s.recommend && !session.approval && !ctx.expired
         ? button('approve', 'Xem và xác nhận duyệt nguyên mẫu', true)
         : '') +
@@ -827,6 +849,25 @@
           .then(() => notify('Đã sao chép lệnh. Chưa gửi cho tác nhân.'))
           .catch(manual);
     }
+    if (cmd === 'internal')
+      dialog(
+        'Quyền sản xuất nội bộ',
+        '<p>' +
+          h(ctx.card.title) +
+          ' · ' +
+          h(ctx.s.name) +
+          '</p><p>' +
+          h(ctx.card.accept) +
+          '</p>' +
+          '<p class="warn">Chỉ viết mã T001–T004 và xác minh T005 trên dữ liệu mẫu. Chưa thử với khách, thu tiền hay phát hành. Chỉ chủ dự án được duyệt.</p>' +
+          button('internalYes', 'Tôi duyệt phạm vi nội bộ này', true)
+      );
+    if (cmd === 'internalYes') {
+      set(S.authorizeInternal(session, true));
+      $('modal').close();
+    }
+    if (cmd === 'allowTrial' && confirm('Chủ dự án đã kiểm tra nhu cầu và cho phép đánh giá dùng thử?'))
+      set(S.approve(session, true));
     if (cmd === 'approve')
       dialog(
         'Xác nhận của chủ dự án',

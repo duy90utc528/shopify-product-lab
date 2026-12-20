@@ -4,6 +4,8 @@ Sau khi chọn một nhóm, dùng **Xuất phiên riêng** để chuyển sang [
 
 Mở [bàn nghiên cứu](../../app-intelligence.html) từ thư mục đã tải về, hoặc chọn **Nhu cầu ứng dụng** trên Bàn điều hành OneLab. Dùng Chrome hoặc Edge. Trên GitHub, tệp HTML chỉ hiển thị mã nguồn. Chạy trên máy không cần tài khoản cửa hàng hay API key.
 
+Xem [bộ thu thập theo lô, khảo sát ngân sách và đối soát](REVIEWS.md) và [số liệu đánh giá công khai](REVIEW-RUN.md). Các chỉ số nhu cầu bên dưới thuộc đợt nghiên cứu ban đầu. Quyền phát triển nội bộ tách riêng với nhu cầu khách hàng.
+
 ## Đợt thử ngày 20/12/2026
 
 **Chưa đề xuất sản xuất ứng dụng nào.** Trong 90 ngày có 8 bài tìm app đúng nhóm. Một bài muốn mua một lần. Chưa có người trực tiếp trả lời khảo sát, nhận thử hoặc đồng ý một giá cụ thể. Không có giao dịch nào được xác minh.

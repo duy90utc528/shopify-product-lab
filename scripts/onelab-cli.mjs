@@ -52,7 +52,7 @@ export async function runCli(argv = process.argv.slice(2), { open = openLocalAut
         '             [--sync JSON | --result RESULT.json --decision accept|revise|back [--qa QA.json]]',
         '             [--out NEW_DIRECTORY | --html NEW.html]   Create a private session and a handoff for one task',
         '  app-study (--demo | --file RESEARCH.json | --run DIRECTORY) [--days 7|30|90]',
-        '            [--format summary|brief|json|html|survey] [--response RESPONSE.json] [--out NEW_FILE]',
+        '            [--format summary|brief|json|html|survey|followup|orders] [--orders CSV --sku SKU] [--response RESPONSE.json] [--out NEW_FILE]',
         '            [--study ID --route ID]            Export a standalone survey for an eligible channel',
         '  kindle (--examples | --file JSON | --topic "...") [--pick N] [--format markdown]',
         '                                                Compare ideas or plan one book offline. Pick a 1-based rank.',

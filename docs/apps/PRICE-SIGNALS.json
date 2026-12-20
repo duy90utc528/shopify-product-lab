@@ -1,0 +1,32 @@
+{
+  "version": "onelab-feedback-1",
+  "study": "history",
+  "rows": [
+    {
+      "app": "com.joseph.clipstackpro",
+      "url": "https://play.google.com/store/apps/details?id=com.joseph.clipstackpro",
+      "date": "2026-11-09",
+      "checked": "2026-12-20",
+      "state": "positive",
+      "theme": "pricing",
+      "read": true,
+      "signal": "once",
+      "rating": 5,
+      "sig": "803045e5",
+      "note": "Người đánh giá ban đầu muốn dùng thử thêm trước khi trả tiền. Sau khi có bản đầy đủ, họ hài lòng với cách mua một lần. Chưa biết mức chi và khả năng đổi sản phẩm."
+    },
+    {
+      "app": "com.mason.ship.clipboard",
+      "url": "https://play.google.com/store/apps/details?id=com.mason.ship.clipboard",
+      "date": "2026-11-23",
+      "checked": "2026-12-20",
+      "state": "excluded",
+      "theme": "stability",
+      "read": true,
+      "signal": "past",
+      "rating": 5,
+      "sig": "ae074da7",
+      "note": "Người dùng nói đã trả phí để dùng tính năng AI xử lý văn bản và phản ánh lỗi tải. Tác vụ đó khác lưu lịch sử clipboard. Loại khi đánh giá nhu cầu mua chức năng của nhóm này."
+    }
+  ]
+}

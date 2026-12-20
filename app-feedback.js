@@ -12,6 +12,15 @@
     resolved: 'Đã có cách xử lý',
     excluded: 'Loại trừ'
   };
+  const signals = {
+    none: 'Chưa rõ về giá',
+    past: 'Kể đã trả tiền',
+    conditional: 'Sẽ trả nếu phù hợp',
+    once: 'Thích mua một lần',
+    objection: 'Phàn nàn về giá',
+    refusal: 'Không muốn trả',
+    pricing: 'Nhắc tới giá'
+  };
   const kinds = ['complaint', 'request', 'unmet'];
   // Each playbook is a proposed experiment. It never claims to describe a competitor's internals.
   const recipes = {
@@ -283,6 +292,8 @@
       const url = canonical(r.url, app),
         date = day(r.date),
         checked = day(r.checked);
+      const signal = r.signal ?? 'none';
+      ensure(typeof signal === 'string' && Object.hasOwn(signals, signal), 'Sai loại tín hiệu giá.');
       const state = r.state,
         theme = r.theme;
       ensure(
@@ -326,6 +337,7 @@
         date,
         rating,
         state,
+        signal,
         theme,
         custom,
         read: state !== 'pending',
@@ -396,7 +408,93 @@
   function fromFeatures(text) {
     return matrix(csvRows(text.replace(/^\uFEFF/, ''), ['feature', 'priority', 'clone', 'original']));
   }
-  function csvRows(text, required = ['url', 'text']) {
+  // Count transactions, never people. An exported ledger remains operator-supplied evidence.
+  function orders(text, study, sku, asOf = R.today(), days = 90) {
+    ensure(typeof sku === 'string' && /^[a-zA-Z0-9._-]{1,120}$/.test(sku), 'Cần mã sản phẩm hợp lệ.');
+    const required = ['order_id', 'sku', 'platform', 'date', 'currency', 'amount', 'status', 'environment'];
+    const rows = csvRows(text.replace(/^\uFEFF/, ''), required, 25000);
+    const byId = new Map();
+    let unmatched = 0,
+      duplicateRows = 0,
+      reversed = 0,
+      notSettled = 0,
+      outOfPeriod = 0,
+      paid = 0,
+      atPrice = 0,
+      otherCurrency = 0;
+    for (const row of rows) {
+      ensure(Object.keys(row).length === required.length, 'Chỉ dùng các cột đối soát, loại bỏ thông tin cá nhân.');
+      if (row.environment !== 'live' || row.platform !== study.platform) {
+        unmatched++;
+        continue;
+      }
+      ensure(
+        /^[\w.-]{1,120}$/.test(row.order_id) && row.sku && row.date.length === 10 && day(row.date) <= asOf,
+        'Kiểm tra mã đơn ẩn danh, sản phẩm và ngày.'
+      );
+      const value = JSON.stringify(row);
+      const events = byId.get(row.order_id) || new Map();
+      if (events.has(value)) duplicateRows++;
+      events.set(value, row);
+      byId.set(row.order_id, events);
+    }
+    for (const list of byId.values()) {
+      const events = [...list.values()];
+      if (!events.some((r) => r.sku === sku)) {
+        unmatched += events.length;
+        continue;
+      }
+      ensure(
+        events.every((r) => r.sku === sku),
+        'Mã đơn bị dùng cho nhiều sản phẩm. Tách từng dòng hàng.'
+      );
+      if (
+        events.some((r) => ['refunded', 'partial_refund', 'disputed', 'chargeback', 'canceled'].includes(r.status))
+      ) {
+        reversed++;
+        continue;
+      }
+      const settlements = events.filter((r) => r.status === 'paid');
+      if (settlements.length !== 1 || events.some((r) => !['pending', 'paid'].includes(r.status))) {
+        notSettled++;
+        continue;
+      }
+      const [r] = settlements;
+      if (!R.inPeriod(r.date, asOf, days)) {
+        outOfPeriod++;
+        continue;
+      }
+      if (r.currency !== 'USD') {
+        otherCurrency++;
+        continue;
+      }
+      if (!/^\d{1,8}(?:\.\d{1,2})?$/.test(r.amount) || Number(r.amount) <= 0) {
+        notSettled++;
+        continue;
+      }
+      paid++;
+      if (Number(r.amount) === study.price) atPrice++;
+    }
+    return {
+      source: 'operator-export',
+      study: study.id,
+      platform: study.platform,
+      asOf,
+      days,
+      priceUSD: study.price,
+      rows: rows.length,
+      unmatched,
+      duplicateRows,
+      reversed,
+      notSettled,
+      outOfPeriod,
+      otherCurrency,
+      paid,
+      atPrice,
+      note: 'Dữ liệu do chủ dự án cung cấp. Cần đối chiếu lại với nhà cung cấp. Không cộng đơn vào số người trả lời.'
+    };
+  }
+  function csvRows(text, required = ['url', 'text'], limit = 1000) {
     ensure(typeof text === 'string' && text.length <= 4000000, 'CSV quá lớn.');
     const rows = [];
     let fields = [],
@@ -435,7 +533,7 @@
     ensure(!quote, 'CSV còn thiếu dấu nháy đóng.');
     next();
     if (fields.some(Boolean)) rows.push(fields);
-    ensure(rows.length > 1 && rows.length <= 1001, 'Cần 1 đến 1000 dòng đánh giá.');
+    ensure(rows.length > 1 && rows.length <= limit + 1, 'Cần 1 đến ' + limit + ' dòng CSV.');
     const header = rows.shift().map((c) => c.toLowerCase());
     ensure(
       required.every((k) => header.includes(k)) && new Set(header).size === header.length,
@@ -445,6 +543,31 @@
       ensure(fields.length === header.length, 'Số cột CSV không đồng nhất.');
       return Object.fromEntries(fields.map((v, i) => [header[i], v]));
     });
+  }
+  // Review-language hints only. Keep the precedence in sync with app_reviews.py.
+  function priceSignal(text) {
+    if (
+      /\b(?:won.t|wouldn.t|can.t|cannot|not willing to|never|refuse to|don.t want to|will not|would not) (?:ever )?pay\b|không (?:muốn |thể )?trả/i.test(
+        text
+      )
+    )
+      return 'refusal';
+    if (/too expensive|overpriced|rip.?off|too much money|not worth|quá đắt|quá mắc/i.test(text))
+      return 'objection';
+    if (
+      /\bi (?:have |already |just )?(?:paid|bought|purchased|subscribed)\b|\bi.ve paid\b|đã (?:mua|trả tiền)/i.test(
+        text
+      )
+    )
+      return 'past';
+    if (
+      /\b(?:i (?:would|will|might)|i.d|i.m willing to|willing to) (?:gladly |happily |even )?pay\b|sẵn (?:lòng|sàng) trả/i.test(
+        text
+      )
+    )
+      return 'conditional';
+    if (/one[ -]time (?:purchase|payment|fee)|pay once|mua một lần/i.test(text)) return 'once';
+    return /\bpay(?:ing|wall)?\b|subscription|monthly fee|price|\$\d|trả tiền/i.test(text) ? 'pricing' : 'none';
   }
   function fromCSV(text, study, app) {
     const list = csvRows(text.replace(/^\uFEFF/, ''));
@@ -470,6 +593,7 @@
         rating: item.rating ? Number(item.rating) : null,
         checked: R.today(),
         state: 'pending',
+        signal: priceSignal(item.text),
         theme: classify(item.text)
       };
       try {
@@ -491,11 +615,20 @@
   function merge(old, incoming, study) {
     const a = old || { rows: [] },
       b = normalize(incoming, study);
+    // Upgrade only the exact pending record, never replace an operator decision.
+    const key = (r) => JSON.stringify([r.app, r.url, r.date, r.rating, r.sig]);
+    const pending = new Map(a.rows.flatMap((r, i) => (r.state === 'pending' ? [[key(r), i]] : [])));
+    const merged = [...a.rows];
+    for (const row of b.rows) {
+      const pos = pending.get(key(row));
+      if (pos !== undefined && row.read) merged[pos] = row;
+      else merged.push(row);
+    }
     return normalize(
       {
         version,
         study: study.id,
-        rows: [...a.rows, ...b.rows],
+        rows: merged,
         matrix: b.matrix.length ? b.matrix : a.matrix,
         duplicates: (a.duplicates || 0) + b.duplicates,
         dropped: (a.dropped || 0) + b.dropped
@@ -539,6 +672,7 @@
         reason,
         topic,
         label: r.custom || themes[r.theme],
+        priceLead: fresh && r.signal !== 'none' && !['excluded', 'resolved'].includes(r.state),
         eligible: relevant && fresh
       };
       if (row.eligible) {
@@ -597,6 +731,19 @@
         rows: entries.length,
         pending: entries.filter((x) => x.state === 'pending').length,
         verified: entries.filter((x) => x.eligible).length,
+        priceLeads: entries.filter((x) => x.priceLead).length,
+        priceSignals: Object.keys(signals)
+          .filter((k) => k !== 'none')
+          .map((k) => {
+            const rows = entries.filter((x) => x.priceLead && x.signal === k);
+            return {
+              id: k,
+              name: signals[k],
+              pending: rows.filter((x) => !x.read).length,
+              reviewed: rows.filter((x) => x.read).length
+            };
+          })
+          .filter((x) => x.pending + x.reviewed > 0),
         excluded: entries.filter((x) => !x.eligible && x.state !== 'pending').length,
         duplicates: d.duplicates,
         dropped: d.dropped,
@@ -730,6 +877,8 @@
     };
   }
   const api = {
+    signals,
+    orders,
     version,
     searches,
     fromFeatures,

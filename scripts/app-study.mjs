@@ -1,7 +1,8 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import Research from '../app-intelligence.js';
 import Survey from '../app-survey.js';
+import Feedback from '../app-feedback.js';
 import pilot from '../app-pilot.js';
 
 function load(path) {
@@ -53,7 +54,19 @@ export function standalone(report) {
 
 export function appCommand(flags) {
   try {
-    const allowed = ['demo', 'file', 'run', 'days', 'format', 'out', 'response', 'study', 'route'];
+    const allowed = [
+      'demo',
+      'file',
+      'run',
+      'days',
+      'format',
+      'out',
+      'response',
+      'study',
+      'route',
+      'sku',
+      'orders'
+    ];
     if (
       Object.entries(flags).some(
         ([k, v]) => !allowed.includes(k) || (k === 'demo' ? v !== true : typeof v !== 'string')
@@ -101,18 +114,25 @@ export function appCommand(flags) {
         trials: s.trials,
         priceUSD: s.price,
         acceptedPrice: s.paying,
+        priceEvidence: s.priceEvidence,
         considerPrototype: s.recommend,
         next: s.decision
       }))
     };
     let result;
-    if (format === 'json') result = { json: report.data };
+    if (format !== 'orders' && (flags.orders || flags.sku)) throw Error('use_orders_format');
+    if (format === 'orders') {
+      const study = ranked.find((s) => s.id === flags.study);
+      if (!study || !flags.orders || !flags.sku) throw Error('orders_study_and_sku_required');
+      if (statSync(flags.orders).size > 4000000) throw Error('orders_file_too_large');
+      result = { json: Feedback.orders(readFileSync(flags.orders, 'utf8'), study, flags.sku, asOf, days) };
+    } else if (format === 'json') result = { json: report.data };
     else if (format === 'brief') result = { text: Research.brief(report) };
-    else if (format === 'survey') {
+    else if (format === 'survey' || format === 'followup') {
       const study = ranked.find((s) => s.id === flags.study);
       if (!study) throw Error('choose_study');
       result = {
-        text: Survey.survey(
+        text: (format === 'survey' ? Survey.survey : Survey.followUp)(
           study,
           study.ready.find((c) => c.id === flags.route)
         )
