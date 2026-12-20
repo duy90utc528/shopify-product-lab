@@ -1,0 +1,904 @@
+{
+  "listings": [
+    {
+      "niche": "Cozy fantasy",
+      "asin": "B0B3755RV9",
+      "title": "Legends & Lattes: A Novel of High Fantasy and Low Stakes",
+      "author": "Travis Baldree",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books",
+      "kind": "archive"
+    },
+    {
+      "niche": "Cozy fantasy",
+      "asin": "B09MH8K8W2",
+      "title": "The Very Secret Society of Irregular Witches",
+      "author": "Sangu Mandanna",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books",
+      "kind": "archive"
+    },
+    {
+      "niche": "Cozy fantasy",
+      "asin": "B08CJ86Y1W",
+      "title": "A Wizard's Guide To Defensive Baking",
+      "author": "T. Kingfisher",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books",
+      "kind": "archive"
+    },
+    {
+      "niche": "Cozy fantasy",
+      "asin": "B08K936ZXR",
+      "title": "Between: A Cozy Fantasy Rom Com",
+      "author": "L. L. Starling",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books",
+      "kind": "archive"
+    },
+    {
+      "niche": "Cozy fantasy",
+      "asin": "B0BQPSZKJV",
+      "title": "The Bookshop and the Barbarian: A Cozy Fantasy Novel",
+      "author": "Morgan Stang",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books",
+      "kind": "archive"
+    },
+    {
+      "niche": "Cozy fantasy",
+      "asin": "B07QPHT8CB",
+      "title": "The House in the Cerulean Sea",
+      "author": "TJ Klune",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books",
+      "kind": "archive"
+    },
+    {
+      "niche": "Cozy fantasy",
+      "asin": "B0BT8S49LX",
+      "title": "Cursed Cocktails: A Cozy Fantasy (Tales of Aedrea)",
+      "author": "S.L. Rowland",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books",
+      "kind": "archive"
+    },
+    {
+      "niche": "Cozy fantasy",
+      "asin": "B0BXXWGQCZ",
+      "title": "Drinks and Sinkholes: A Cozy Fantasy Mystery Novel (The Weary Dragon Inn Book 1)",
+      "author": "S. Usher Evans",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books",
+      "kind": "archive"
+    },
+    {
+      "niche": "Cozy fantasy",
+      "asin": "B018HMEK1M",
+      "title": "The Cupcake Witch: A Cozy Fantasy Romance (Magic in Chancellor Book 2)",
+      "author": "Melanie Karsak",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books",
+      "kind": "archive"
+    },
+    {
+      "niche": "Cozy fantasy",
+      "asin": "B0C413N7YJ",
+      "title": "Bound by Honey: A Cozy Fantasy Romance",
+      "author": "Jamie Dalton",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books",
+      "kind": "archive"
+    },
+    {
+      "niche": "Cozy fantasy",
+      "asin": "B01DB5ITIK",
+      "title": "Love, Lies, and Hocus Pocus: Beginnings (A Lily Singer Cozy Fantasy Adventure Book 1)",
+      "author": "Lydia Sherrer",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books",
+      "kind": "archive"
+    },
+    {
+      "niche": "Cozy fantasy",
+      "asin": "B0C37ZVC87",
+      "title": "Scepters & Scrolls: A Cozy Fantasy (Illyrian Tales)",
+      "author": "S.R. Meadows",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books",
+      "kind": "archive"
+    },
+    {
+      "niche": "Cozy fantasy",
+      "asin": "B0CK72J9SS",
+      "title": "The Spellshop",
+      "author": "Sarah Beth Durst",
+      "date": "2026-12-20",
+      "source": "https://us.macmillan.com/books/9781250324610/thespellshop/",
+      "kind": "publisher"
+    },
+    {
+      "asin": "B07MTZ3VF6",
+      "niche": "Cozy fantasy",
+      "title": "Of Mice and Murder: a bookishly cute cozy fantasy with spice (Nevermore Bookshop Mysteries Book 2)",
+      "author": "Steffanie Holmes",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B0C5N7RFPG",
+      "niche": "Cozy fantasy",
+      "title": "Cozy Isekai Craftsman: Lockwood: (A Cozy Fantasy LitRPG Series)",
+      "author": "Blaise Corvin",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B0BKQDVSQ4",
+      "niche": "Cozy fantasy",
+      "title": "Painting the Blues in Gretna Green: Paranormal Women's Fiction Cozy Fantasy Novel (Midlife Recorder Book 2)",
+      "author": "Linzi Day",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B07MVLVWMD",
+      "niche": "Cozy fantasy",
+      "title": "A Dead and Stormy Night: a cozy fantasy with spice (Nevermore Bookshop Mysteries Book 1)",
+      "author": "Steffanie Holmes",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B0C41ZZMYP",
+      "niche": "Cozy fantasy",
+      "title": "Bound By Blood: A Cozy Fantasy Romance with Hearty Soup, An Ugly Pup, a Cursed Blood Fae, and a Lonely Human",
+      "author": "Jessica M. Butler",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B0CB9DXTVD",
+      "niche": "Cozy fantasy",
+      "title": "Can't Spell Treason Without Tea (Tomes & Tea Book 1)",
+      "author": "Rebecca Thorne",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B09ZB77JZR",
+      "niche": "Cozy fantasy",
+      "title": "How to Get a Girlfriend (When You're a Terrifying Monster): A Cozy Fantasy Romance (Monster Girlfriend Book 1)",
+      "author": "Marie Cardno",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "niche": "Spanish short stories",
+      "asin": "B078WRXYM7",
+      "title": "Spanish Short Stories for Beginners: 20 Captivating Short Stories to Learn Spanish & Grow Your Vocabulary the Fun Way! (Easy Spanish Stories nº 1) (Spanish Edition)",
+      "author": "Lingo Mastery",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books",
+      "kind": "archive"
+    },
+    {
+      "niche": "Spanish short stories",
+      "asin": "B07HWZX3JB",
+      "title": "Short Stories in Spanish for Beginners: Read for pleasure at your level, expand your vocabulary and learn Spanish the fun way! (Teach Yourself nº 1) (Spanish Edition)",
+      "author": "Olly Richards",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books",
+      "kind": "archive"
+    },
+    {
+      "niche": "Spanish short stories",
+      "asin": "B0819KKSC5",
+      "title": "Short Stories in Spanish for Intermediate Learners: Read for pleasure at your level, expand your vocabulary and learn Spanish the fun way! (Spanish Edition)",
+      "author": "Olly Richards",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books",
+      "kind": "archive"
+    },
+    {
+      "niche": "Spanish short stories",
+      "asin": "B09BDQXZPN",
+      "title": "Acquire Spanish with Short Stories: 20 Easy Spanish Short Stories For Beginners and Intermediates. Acquire Spanish the Natural Way (Spanish with stories nº 1) (Spanish Edition)",
+      "author": "Acquire A Lot",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books",
+      "kind": "archive"
+    },
+    {
+      "niche": "Spanish short stories",
+      "asin": "B07DMZF4ZZ",
+      "title": "Intermediate Spanish Short Stories: 10 Captivating Short Stories to Learn Spanish & Grow Your Vocabulary the Fun Way! (Intermediate Spanish Stories nº 1) (Spanish Edition)",
+      "author": "Lingo Mastery",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books",
+      "kind": "archive"
+    },
+    {
+      "niche": "Spanish short stories",
+      "asin": "B096P9RH77",
+      "title": "Spanish Short Stories for Beginners: Learn Spanish Fast with Basic Stories in Spanish and English (Spanish Edition)",
+      "author": "Alex Torres",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books",
+      "kind": "archive"
+    },
+    {
+      "niche": "Spanish short stories",
+      "asin": "B08ZSY3SWS",
+      "title": "Spanish Short Stories for Beginners: 25 Engaging Short Stories to Build Your Vocabulary and Learn the Fast & Fun Way! (Spanish Made Easy) (Spanish Edition)",
+      "author": "Fluency Faster",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books",
+      "kind": "archive"
+    },
+    {
+      "niche": "Spanish short stories",
+      "asin": "B078H76PB7",
+      "title": "Spanish short stories for beginners (A1-A2): Las galletas de la suerte. Downloadable free Audio. English Edition: Learn Spanish. Improve Spanish Reading. ... Aprender español. Novel. (Spanish Edition)",
+      "author": "Teresa Garviar",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books",
+      "kind": "archive"
+    },
+    {
+      "niche": "Spanish short stories",
+      "asin": "B0767FRQCF",
+      "title": "Spanish Short Stories for Beginners: Learn Latin American Spanish Naturally (Spanish Edition)",
+      "author": "Channel Reader",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books",
+      "kind": "archive"
+    },
+    {
+      "niche": "Spanish short stories",
+      "asin": "B01MSVHG86",
+      "title": "Spanish Short Stories for Beginners + Audio Download: Improve your Spanish Listening and Reading Comprehension Skills (Easy Spanish Beginner Stories nº 1) (Spanish Edition)",
+      "author": "Claudia Orea",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books",
+      "kind": "archive"
+    },
+    {
+      "niche": "Spanish short stories",
+      "asin": "B07YB6P2P4",
+      "title": "Spanish Short Stories For Beginners: 56 Entertaining Short Stories To Refresh Your Spanish (Spanish Edition)",
+      "author": "Felipe Moya",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books",
+      "kind": "archive"
+    },
+    {
+      "niche": "Spanish short stories",
+      "asin": "B084KJSKCV",
+      "title": "Spanish Short Stories for Beginners: 17 Engaging Stories with Common Words, Phrases and Easy Language Lessons. Learn How to Speak Spanish Like Crazy in Your Car and Master Your Vocabulary in 21 Days!",
+      "author": "International Learning Academy",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books",
+      "kind": "archive"
+    },
+    {
+      "asin": "B0B8YQQY46",
+      "niche": "Spanish short stories",
+      "title": "Short Stories in Spanish for Beginners, Volume 2: Read for pleasure at your level, expand your vocabulary and learn Spanish the fun way with Teach Yourself Graded Readers (Spanish Edition)",
+      "author": "Olly Richards",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B01NBCISQI",
+      "niche": "Spanish short stories",
+      "title": "Spanish Novels: Begginer's Bundle A1 - Five Spanish Short Stories for Beginners in a Single Book (Learn Spanish Boxset #1) (Spanish Edition)",
+      "author": "Paco Ardit",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B07F927RP9",
+      "niche": "Spanish short stories",
+      "title": "Spanish A1 Graded Reader Collection: Short Spanish stories for Beginners (Spanish A1 Graded Readers) (Spanish Edition)",
+      "author": "Ana Martín",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B01N7DSOKI",
+      "niche": "Spanish short stories",
+      "title": "Spanish Novels: Pre Intermediate's Bundle A2 - Five Spanish Short Stories for Pre Intermediates in a Single Book (Learn Spanish Boxset #2) (Spanish Edition)",
+      "author": "Paco Ardit",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B09XVJ1ZG6",
+      "niche": "Spanish short stories",
+      "title": "Spanish Short Stories For Intermediate Level: Volume 2, Acquire Spanish With Short Stories, 20 Easy Spanish Short Stories For Intermediates. Learn Spanish ... Way (Spanish with stories) (Spanish Edition)",
+      "author": "Acquire A Lot",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B07Z89YNPQ",
+      "niche": "Spanish short stories",
+      "title": "Spanish Short Stories for Beginners Volume 2: 20 Captivating Short Stories to Learn Spanish & Grow Your Vocabulary the Fun Way! (Easy Spanish Stories) (Spanish Edition)",
+      "author": "Lingo Mastery",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B01APP12IS",
+      "niche": "Spanish short stories",
+      "title": "Spanish Novels: Crimen en Barcelona (Short Stories for Intermediates B1) (Spanish Novels Series nº 13) (Spanish Edition)",
+      "author": "Paco Ardit",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B0CHSFJNKL",
+      "niche": "Spanish short stories",
+      "title": "Short Spanish Stories for Beginners: Learn Beginner Spanish With 20 Exciting Tales! (Easy Spanish Lessons) (Spanish Edition)",
+      "author": "Lingo Melo",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "niche": "Puppy training",
+      "asin": "B07PFL8DJJ",
+      "title": "Puppy Training in 7 Easy Steps: Everything You Need to Know to Raise the Perfect Dog",
+      "author": "Zoom Room Dog Training",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books",
+      "kind": "archive"
+    },
+    {
+      "niche": "Puppy training",
+      "asin": "B00SZAHMIU",
+      "title": "Puppy Training: How to Housebreak Your Puppy In Just 7 Days",
+      "author": "Ken Phillips",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books",
+      "kind": "archive"
+    },
+    {
+      "niche": "Puppy training",
+      "asin": "B0091LQJS6",
+      "title": "Training the Best Dog Ever: A 5-Week Program Using the Power of Positive Reinforcement",
+      "author": "Larry Kay",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books",
+      "kind": "archive"
+    },
+    {
+      "niche": "Puppy training",
+      "asin": "B001HL9C50",
+      "title": "Before and After Getting Your Puppy: The Positive Approach to Raising a Happy, Healthy, and Well-Behaved Dog",
+      "author": "Ian Dunbar",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books",
+      "kind": "archive"
+    },
+    {
+      "niche": "Puppy training",
+      "asin": "B08B47K5D9",
+      "title": "AKC Star Puppy - A Positive Behavioral Approach To Puppy Training",
+      "author": "Mary Burch",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books",
+      "kind": "archive"
+    },
+    {
+      "niche": "Puppy training",
+      "asin": "B000SEFFA8",
+      "title": "My Smart Puppy (TM): Fun, Effective, and Easy Puppy Training",
+      "author": "Brian Kilcommons",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books",
+      "kind": "archive"
+    },
+    {
+      "niche": "Puppy training",
+      "asin": "B08T6LS8DH",
+      "title": "The Ultimate Guide to Dog Training: Puppy Training to Advanced Techniques plus 50 Problem Behaviors Solved!",
+      "author": "Teoti Anderson",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books",
+      "kind": "archive"
+    },
+    {
+      "niche": "Puppy training",
+      "asin": "B07B2FZHFS",
+      "title": "The Puppy Training Handbook: How To Raise The Dog Of Your Dreams",
+      "author": "Kaelin Munkelwitz",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books",
+      "kind": "archive"
+    },
+    {
+      "niche": "Puppy training",
+      "asin": "B0BNW3Y6P8",
+      "title": "Australian Shepherd Puppy Training: The Complete Guide with the Essential Techniques for Raising and Training Your Aussie without Mistakes",
+      "author": "Polly Saunders",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books",
+      "kind": "archive"
+    },
+    {
+      "niche": "Puppy training",
+      "asin": "B09522VK7Y",
+      "title": "Australian Shepherd puppy training : The Complete Training Manual to Learn How to Rise, House Train, and Live Happily with Your New Furry Friend",
+      "author": "Sally Martin",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books",
+      "kind": "archive"
+    },
+    {
+      "niche": "Puppy training",
+      "asin": "B0BFBZYXMR",
+      "title": "The Complete Puppy Training Manual: Everything You Need to Raise a Happy and Obedient Puppy",
+      "author": "Dale Buchanan",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books",
+      "kind": "archive"
+    },
+    {
+      "niche": "Puppy training",
+      "asin": "B093Z7KB4R",
+      "title": "The Positive Puppy Training Blueprint: An 8 Week Step-By-Step Action Plan To Raise The Perfect Dog Using Proven Loving & Friendly Methods",
+      "author": "Sam Quinn",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books",
+      "kind": "archive"
+    },
+    {
+      "asin": "B001GXP7PS",
+      "niche": "Puppy training",
+      "title": "How to Be Your Dog's Best Friend: A Training Manual for Dog Owners",
+      "author": "New Skete Monks",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B0B59KHJKN",
+      "niche": "Puppy training",
+      "title": "The Do No Harm Dog Training and Behavior Handbook: Featuring the Hierarchy of Dog Needs®",
+      "author": "Linda Michaels",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B005FR0OEA",
+      "niche": "Puppy training",
+      "title": "Perfect Puppy in 7 Days: How to Start Your Puppy Off Right",
+      "author": "Sophia A. Yin",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B015BCX05S",
+      "niche": "Puppy training",
+      "title": "Zak George's Dog Training Revolution: The Complete Guide to Raising the Perfect Pet with Love",
+      "author": "Zak George",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B002QE3CU8",
+      "niche": "Puppy training",
+      "title": "How to Raise the Perfect Dog: Through Puppyhood and Beyond",
+      "author": "Cesar Millan",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B0858753PY",
+      "niche": "Puppy training",
+      "title": "The Art of Training Your Dog: How to Gently Teach Good Behavior Using an E-Collar",
+      "author": "Monks of New Skete",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B00DNKY8ZM",
+      "niche": "Puppy training",
+      "title": "The Power of Positive Dog Training",
+      "author": "Pat Miller",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B0084FGYWG",
+      "niche": "Puppy training",
+      "title": "Puppy Start Right: Foundation Training for the Companion Dog",
+      "author": "Kenneth Martin",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B07B7C4F9C",
+      "niche": "Habits and productivity",
+      "title": "The Bullet Journal Method: Track the Past, Order the Present, Design the Future",
+      "author": "Ryder Carroll",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B09NJ4LKPR",
+      "niche": "Habits and productivity",
+      "title": "The 7 Habits of Highly Effective Families (Fully Revised and Updated): Creating a Nurturing Family in a Turbulent World",
+      "author": "Stephen R. Covey",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B07DBRBP7G",
+      "niche": "Habits and productivity",
+      "title": "Digital Minimalism: Choosing a Focused Life in a Noisy World",
+      "author": "Cal Newport",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B0030V0PEW",
+      "niche": "Habits and productivity",
+      "title": "The Checklist Manifesto: How to Get Things Right",
+      "author": "Atul Gawande",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B00G3L6KOA",
+      "niche": "Habits and productivity",
+      "title": "The Organized Mind: Thinking Straight in the Age of Information Overload",
+      "author": "Daniel J. Levitin",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B077LWZC6Q",
+      "niche": "Habits and productivity",
+      "title": "Hyperfocus: How to Manage Your Attention in a World of Distraction",
+      "author": "Chris Bailey",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B072Q985YX",
+      "niche": "Habits and productivity",
+      "title": "When: The Scientific Secrets of Perfect Timing",
+      "author": "Daniel H. Pink",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B08FGV64B1",
+      "niche": "Habits and productivity",
+      "title": "Four Thousand Weeks: Time Management for Mortals",
+      "author": "Oliver Burkeman",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B00Z3FRYB0",
+      "niche": "Habits and productivity",
+      "title": "Smarter Faster Better: The Transformative Power of Real Productivity",
+      "author": "Charles Duhigg",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B01F1WZGNC",
+      "niche": "Habits and productivity",
+      "title": "The Effective Executive: The Definitive Guide to Getting the Right Things Done (Harperbusiness Essentials)",
+      "author": "Peter F. Drucker",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B005ERIRZE",
+      "niche": "Habits and productivity",
+      "title": "The Willpower Instinct: How Self-Control Works, Why It Matters, and What You Can Do to Get More of It",
+      "author": "Kelly McGonigal Ph.D.",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B000FC0SWS",
+      "niche": "Habits and productivity",
+      "title": "The Power of Full Engagement: Managing Energy, Not Time, is the Key to High Performance and Personal Renewal",
+      "author": "Jim Loehr",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B08BKSJX1M",
+      "niche": "Habits and productivity",
+      "title": "A World Without Email: Reimagining Work in an Age of Communication Overload",
+      "author": "Cal Newport",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B07D23CFGR",
+      "niche": "Habits and productivity",
+      "title": "Atomic Habits: An Easy & Proven Way to Build Good Habits & Break Bad Ones",
+      "author": "James Clear",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B0055PGUYU",
+      "niche": "Habits and productivity",
+      "title": "The Power of Habit: Why We Do What We Do in Life and Business",
+      "author": "Charles Duhigg",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B09LVVN9L3",
+      "niche": "Habits and productivity",
+      "title": "Building a Second Brain: A Proven Method to Organize Your Digital Life and Unlock Your Creative Potential",
+      "author": "Tiago Forte",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B00X47ZVXM",
+      "niche": "Habits and productivity",
+      "title": "Deep Work: Rules for Focused Success in a Distracted World",
+      "author": "Cal Newport",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B00KWG9M2E",
+      "niche": "Habits and productivity",
+      "title": "Getting Things Done: The Art of Stress-Free Productivity",
+      "author": "David Allen",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B00G1J1D28",
+      "niche": "Habits and productivity",
+      "title": "Essentialism: The Disciplined Pursuit of Less",
+      "author": "Greg Mckeown",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B00C1BHQXK",
+      "niche": "Habits and productivity",
+      "title": "The ONE Thing: The Surprisingly Simple Truth About Extraordinary Results",
+      "author": "Gary Keller",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B00FAXNM2A",
+      "niche": "Software development",
+      "title": "The Healthy Programmer: Get Fit, Feel Better, and Keep Coding (Pragmatic Programmers)",
+      "author": "Joe Kutner",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B078Y98RG8",
+      "niche": "Software development",
+      "title": "The Phoenix Project: A Novel about IT, DevOps, and Helping Your Business Win",
+      "author": "Gene Kim",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B09WJX22TV",
+      "niche": "Software development",
+      "title": "Python Crash Course, 3rd Edition: A Hands-On, Project-Based Introduction to Programming",
+      "author": "Eric Matthes",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B06XPJML5D",
+      "niche": "Software development",
+      "title": "Designing Data-Intensive Applications: The Big Ideas Behind Reliable, Scalable, and Maintainable Systems",
+      "author": "Martin Kleppmann",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B08B3FWYBX",
+      "niche": "Software development",
+      "title": "System Design Interview – An insider's guide",
+      "author": "Alex Xu",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B001GSTOAM",
+      "niche": "Software development",
+      "title": "Clean Code: A Handbook of Agile Software Craftsmanship",
+      "author": "Martin Robert C.",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B07VRS84D1",
+      "niche": "Software development",
+      "title": "Pragmatic Programmer, The: Your journey to mastery, 20th Anniversary Edition",
+      "author": "David Thomas",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B00794TAUG",
+      "niche": "Software development",
+      "title": "Domain-Driven Design: Tackling Complexity in the Heart of Software",
+      "author": "Evans Eric",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B075LRM681",
+      "niche": "Software development",
+      "title": "Clean Architecture: A Craftsman's Guide to Software Structure and Design (Robert C. Martin Series)",
+      "author": "Robert C. Martin",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B07VSXS4NK",
+      "niche": "Software development",
+      "title": "Automate the Boring Stuff with Python, 2nd Edition: Practical Programming for Total Beginners",
+      "author": "Al Sweigart",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B09GG6XKS4",
+      "niche": "Software development",
+      "title": "Modern Software Engineering: Doing What Works to Build Better Software Faster",
+      "author": "David Farley",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B08P3X99QP",
+      "niche": "Software development",
+      "title": "Head First Design Patterns: Building Extensible and Maintainable Object-Oriented Software",
+      "author": "Eric Freeman",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B07LCM8RG2",
+      "niche": "Software development",
+      "title": "Refactoring: Improving the Design of Existing Code (Addison-Wesley Signature Series (Fowler))",
+      "author": "Martin Fowler",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B00A32NYYE",
+      "niche": "Software development",
+      "title": "Pragmatic Thinking and Learning: Refactor Your Wetware (Pragmatic Programmers)",
+      "author": "Andy Hunt",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B09J2CMJZY",
+      "niche": "Software development",
+      "title": "Learning Domain-Driven Design",
+      "author": "Vlad Khononov",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B0859PF5HB",
+      "niche": "Software development",
+      "title": "Software Engineering at Google: Lessons Learned from Programming Over Time",
+      "author": "Titus Winters",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B00B8USS14",
+      "niche": "Software development",
+      "title": "Mythical Man-Month, The: Essays on Software Engineering, Anniversary Edition",
+      "author": "Frederick P. Brooks Jr.",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B09781V6F7",
+      "niche": "Software development",
+      "title": "Grokking Algorithms: An illustrated guide for programmers and other curious people",
+      "author": "Aditya Bhargava",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B00JDMPOSY",
+      "niche": "Software development",
+      "title": "Code Complete (Developer Best Practices)",
+      "author": "McConnell Steve",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    },
+    {
+      "asin": "B005OYHF0A",
+      "niche": "Software development",
+      "title": "Working Effectively with Legacy Code (Robert C. Martin Series)",
+      "author": "Michael Feathers",
+      "kind": "archive",
+      "date": "2023-10",
+      "source": "https://www.kaggle.com/datasets/asaniczka/amazon-kindle-books-dataset-2023-130k-books"
+    }
+  ]
+}

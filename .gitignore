@@ -10,6 +10,7 @@ Thumbs.db
 shopify-ops*.json
 product-lab-backup*.json
 onelab-*.json
+.onelab-kindle/
 # Unpublished local reading sample
 /docs/kindle/THU-NGHIEM-01.md
 *-metrics.csv

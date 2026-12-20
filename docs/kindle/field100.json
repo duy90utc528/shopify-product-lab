@@ -1,0 +1,586 @@
+{
+  "paths": [
+    {
+      "asin": "B0CK72J9SS",
+      "source": "https://curlingupbythefire.blogspot.com/2024/07/review-spellshop-by-sarah-beth-durst.html",
+      "channel": "curlingupbythefire.blogspot.com",
+      "checked": "2026-12-20",
+      "published": null,
+      "target": "https://www.amazon.com/dp/B0CK72J9SS",
+      "proof": "html",
+      "method": "other",
+      "note": "Đã thấy URL trỏ đúng ASIN Mỹ. Chưa biết lượt nhấp hay đơn hàng."
+    },
+    {
+      "asin": "B07D23CFGR",
+      "source": "https://jamesclear.com/atomic-habits-summary",
+      "channel": "jamesclear.com",
+      "checked": "2026-12-20",
+      "published": null,
+      "target": "https://www.amazon.com/dp/B07D23CFGR",
+      "proof": "html",
+      "method": "series",
+      "note": "Đã thấy URL trỏ đúng ASIN Mỹ. Chưa biết lượt nhấp hay đơn hàng."
+    },
+    {
+      "asin": "B07D23CFGR",
+      "source": "https://jamesclear.com/atomic-habits/customer",
+      "channel": "jamesclear.com",
+      "checked": "2026-12-20",
+      "published": null,
+      "target": "https://www.amazon.com/dp/B07D23CFGR",
+      "proof": "html",
+      "method": "series",
+      "note": "Đã thấy URL trỏ đúng ASIN Mỹ. Chưa biết lượt nhấp hay đơn hàng."
+    },
+    {
+      "asin": "B0055PGUYU",
+      "source": "https://news.ycombinator.com/item?id=12067463",
+      "channel": "Hacker News",
+      "checked": "2026-12-20",
+      "published": "2016-07-10",
+      "target": "https://www.amazon.com/dp/B0055PGUYU",
+      "proof": "html",
+      "method": "other",
+      "note": "Đã thấy URL trỏ đúng ASIN Mỹ. Chưa biết lượt nhấp hay đơn hàng."
+    },
+    {
+      "asin": "B001GSTOAM",
+      "source": "https://news.ycombinator.com/item?id=12311163",
+      "channel": "Hacker News",
+      "checked": "2026-12-20",
+      "published": "2016-08-18",
+      "target": "https://www.amazon.com/dp/B001GSTOAM",
+      "proof": "html",
+      "method": "other",
+      "note": "Đã thấy URL trỏ đúng ASIN Mỹ. Chưa biết lượt nhấp hay đơn hàng."
+    },
+    {
+      "asin": "B00G1J1D28",
+      "source": "https://news.ycombinator.com/item?id=13013566",
+      "channel": "Hacker News",
+      "checked": "2026-12-20",
+      "published": "2016-11-22",
+      "target": "https://www.amazon.com/dp/B00G1J1D28",
+      "proof": "html",
+      "method": "other",
+      "note": "Đã thấy URL trỏ đúng ASIN Mỹ. Chưa biết lượt nhấp hay đơn hàng."
+    },
+    {
+      "asin": "B00X47ZVXM",
+      "source": "https://news.ycombinator.com/item?id=13013566",
+      "channel": "Hacker News",
+      "checked": "2026-12-20",
+      "published": "2016-11-22",
+      "target": "https://www.amazon.com/dp/B00X47ZVXM",
+      "proof": "html",
+      "method": "other",
+      "note": "Đã thấy URL trỏ đúng ASIN Mỹ. Chưa biết lượt nhấp hay đơn hàng."
+    },
+    {
+      "asin": "B005OYHF0A",
+      "source": "https://news.ycombinator.com/item?id=14297906",
+      "channel": "Hacker News",
+      "checked": "2026-12-20",
+      "published": "2017-05-09",
+      "target": "https://www.amazon.com/dp/B005OYHF0A",
+      "proof": "html",
+      "method": "other",
+      "note": "Đã thấy URL trỏ đúng ASIN Mỹ. Chưa biết lượt nhấp hay đơn hàng."
+    },
+    {
+      "asin": "B00X47ZVXM",
+      "source": "https://news.ycombinator.com/item?id=14419546",
+      "channel": "Hacker News",
+      "checked": "2026-12-20",
+      "published": "2017-05-25",
+      "target": "https://www.amazon.com/dp/B00X47ZVXM",
+      "proof": "html",
+      "method": "other",
+      "note": "Đã thấy URL trỏ đúng ASIN Mỹ. Chưa biết lượt nhấp hay đơn hàng."
+    },
+    {
+      "asin": "B00X47ZVXM",
+      "source": "https://news.ycombinator.com/item?id=16017186",
+      "channel": "Hacker News",
+      "checked": "2026-12-20",
+      "published": "2017-12-27",
+      "target": "https://www.amazon.com/dp/B00X47ZVXM",
+      "proof": "html",
+      "method": "other",
+      "note": "Đã thấy URL trỏ đúng ASIN Mỹ. Chưa biết lượt nhấp hay đơn hàng."
+    },
+    {
+      "asin": "B005OYHF0A",
+      "source": "https://news.ycombinator.com/item?id=16571170",
+      "channel": "Hacker News",
+      "checked": "2026-12-20",
+      "published": "2018-03-12",
+      "target": "https://www.amazon.com/dp/B005OYHF0A",
+      "proof": "html",
+      "method": "other",
+      "note": "Đã thấy URL trỏ đúng ASIN Mỹ. Chưa biết lượt nhấp hay đơn hàng."
+    },
+    {
+      "asin": "B0055PGUYU",
+      "source": "https://news.ycombinator.com/item?id=16697634",
+      "channel": "Hacker News",
+      "checked": "2026-12-20",
+      "published": "2018-03-28",
+      "target": "https://www.amazon.com/dp/B0055PGUYU",
+      "proof": "html",
+      "method": "other",
+      "note": "Đã thấy URL trỏ đúng ASIN Mỹ. Chưa biết lượt nhấp hay đơn hàng."
+    },
+    {
+      "asin": "B072Q985YX",
+      "source": "https://news.ycombinator.com/item?id=18372275",
+      "channel": "Hacker News",
+      "checked": "2026-12-20",
+      "published": "2018-11-03",
+      "target": "https://www.amazon.com/dp/B072Q985YX",
+      "proof": "html",
+      "method": "other",
+      "note": "Đã thấy URL trỏ đúng ASIN Mỹ. Chưa biết lượt nhấp hay đơn hàng."
+    },
+    {
+      "asin": "B0030V0PEW",
+      "source": "https://news.ycombinator.com/item?id=18834523",
+      "channel": "Hacker News",
+      "checked": "2026-12-20",
+      "published": "2019-01-05",
+      "target": "https://www.amazon.com/dp/B0030V0PEW",
+      "proof": "html",
+      "method": "other",
+      "note": "Đã thấy URL trỏ đúng ASIN Mỹ. Chưa biết lượt nhấp hay đơn hàng."
+    },
+    {
+      "asin": "B00KWG9M2E",
+      "source": "https://news.ycombinator.com/item?id=18905495",
+      "channel": "Hacker News",
+      "checked": "2026-12-20",
+      "published": "2019-01-14",
+      "target": "https://www.amazon.com/dp/B00KWG9M2E",
+      "proof": "html",
+      "method": "other",
+      "note": "Đã thấy URL trỏ đúng ASIN Mỹ. Chưa biết lượt nhấp hay đơn hàng."
+    },
+    {
+      "asin": "B0030V0PEW",
+      "source": "https://news.ycombinator.com/item?id=19682914",
+      "channel": "Hacker News",
+      "checked": "2026-12-20",
+      "published": "2019-04-17",
+      "target": "https://www.amazon.com/dp/B0030V0PEW",
+      "proof": "html",
+      "method": "other",
+      "note": "Đã thấy URL trỏ đúng ASIN Mỹ. Chưa biết lượt nhấp hay đơn hàng."
+    },
+    {
+      "asin": "B00X47ZVXM",
+      "source": "https://news.ycombinator.com/item?id=19694657",
+      "channel": "Hacker News",
+      "checked": "2026-12-20",
+      "published": "2019-04-18",
+      "target": "https://www.amazon.com/dp/B00X47ZVXM",
+      "proof": "html",
+      "method": "other",
+      "note": "Đã thấy URL trỏ đúng ASIN Mỹ. Chưa biết lượt nhấp hay đơn hàng."
+    },
+    {
+      "asin": "B078Y98RG8",
+      "source": "https://news.ycombinator.com/item?id=21714073",
+      "channel": "Hacker News",
+      "checked": "2026-12-20",
+      "published": "2019-12-05",
+      "target": "https://www.amazon.com/dp/B078Y98RG8",
+      "proof": "html",
+      "method": "other",
+      "note": "Đã thấy URL trỏ đúng ASIN Mỹ. Chưa biết lượt nhấp hay đơn hàng."
+    },
+    {
+      "asin": "B07LCM8RG2",
+      "source": "https://news.ycombinator.com/item?id=22803862",
+      "channel": "Hacker News",
+      "checked": "2026-12-20",
+      "published": "2020-04-07",
+      "target": "https://www.amazon.com/dp/B07LCM8RG2",
+      "proof": "html",
+      "method": "other",
+      "note": "Đã thấy URL trỏ đúng ASIN Mỹ. Chưa biết lượt nhấp hay đơn hàng."
+    },
+    {
+      "asin": "B00X47ZVXM",
+      "source": "https://news.ycombinator.com/item?id=22922130",
+      "channel": "Hacker News",
+      "checked": "2026-12-20",
+      "published": "2020-04-20",
+      "target": "https://www.amazon.com/dp/B00X47ZVXM",
+      "proof": "html",
+      "method": "other",
+      "note": "Đã thấy URL trỏ đúng ASIN Mỹ. Chưa biết lượt nhấp hay đơn hàng."
+    },
+    {
+      "asin": "B07LCM8RG2",
+      "source": "https://podcasts.apple.com/us/podcast/id1745257325?i=1000658830713",
+      "channel": "Book Overflow",
+      "checked": "2026-12-20",
+      "published": "2024-06-12",
+      "target": null,
+      "proof": "mention",
+      "method": "other",
+      "note": "Máy ghép tựa với tên tác giả. Cần đọc lại ngữ cảnh và xác minh ấn bản."
+    },
+    {
+      "asin": "B005OYHF0A",
+      "source": "https://podcasts.apple.com/us/podcast/id1745257325?i=1000662267913",
+      "channel": "Book Overflow",
+      "checked": "2026-12-20",
+      "published": "2024-07-15",
+      "target": null,
+      "proof": "mention",
+      "method": "other",
+      "note": "Máy ghép tựa với tên tác giả. Cần đọc lại ngữ cảnh và xác minh ấn bản."
+    },
+    {
+      "asin": "B005OYHF0A",
+      "source": "https://podcasts.apple.com/us/podcast/id1745257325?i=1000662954623",
+      "channel": "Book Overflow",
+      "checked": "2026-12-20",
+      "published": "2024-07-22",
+      "target": null,
+      "proof": "mention",
+      "method": "other",
+      "note": "Máy ghép tựa với tên tác giả. Cần đọc lại ngữ cảnh và xác minh ấn bản."
+    },
+    {
+      "asin": "B005OYHF0A",
+      "source": "https://podcasts.apple.com/us/podcast/id1745257325?i=1000664011029",
+      "channel": "Book Overflow",
+      "checked": "2026-12-20",
+      "published": "2024-08-01",
+      "target": null,
+      "proof": "mention",
+      "method": "other",
+      "note": "Máy ghép tựa với tên tác giả. Cần đọc lại ngữ cảnh và xác minh ấn bản."
+    },
+    {
+      "asin": "B07LCM8RG2",
+      "source": "https://podcasts.apple.com/us/podcast/id1745257325?i=1000671645141",
+      "channel": "Book Overflow",
+      "checked": "2026-12-20",
+      "published": "2024-10-03",
+      "target": null,
+      "proof": "mention",
+      "method": "other",
+      "note": "Máy ghép tựa với tên tác giả. Cần đọc lại ngữ cảnh và xác minh ấn bản."
+    },
+    {
+      "asin": "B08B3FWYBX",
+      "source": "https://podcasts.apple.com/us/podcast/id1745257325?i=1000697345583",
+      "channel": "Book Overflow",
+      "checked": "2026-12-20",
+      "published": "2025-03-03",
+      "target": null,
+      "proof": "mention",
+      "method": "other",
+      "note": "Máy ghép tựa với tên tác giả. Cần đọc lại ngữ cảnh và xác minh ấn bản."
+    },
+    {
+      "asin": "B08B3FWYBX",
+      "source": "https://podcasts.apple.com/us/podcast/id1745257325?i=1000699468475",
+      "channel": "Book Overflow",
+      "checked": "2026-12-20",
+      "published": "2025-03-17",
+      "target": null,
+      "proof": "mention",
+      "method": "other",
+      "note": "Máy ghép tựa với tên tác giả. Cần đọc lại ngữ cảnh và xác minh ấn bản."
+    },
+    {
+      "asin": "B09J2CMJZY",
+      "source": "https://podcasts.apple.com/us/podcast/id1745257325?i=1000769451993",
+      "channel": "Book Overflow",
+      "checked": "2026-12-20",
+      "published": "2026-05-25",
+      "target": null,
+      "proof": "mention",
+      "method": "other",
+      "note": "Máy ghép tựa với tên tác giả. Cần đọc lại ngữ cảnh và xác minh ấn bản."
+    },
+    {
+      "asin": "B09J2CMJZY",
+      "source": "https://podcasts.apple.com/us/podcast/id1745257325?i=1000770542969",
+      "channel": "Book Overflow",
+      "checked": "2026-12-20",
+      "published": "2026-06-01",
+      "target": null,
+      "proof": "mention",
+      "method": "other",
+      "note": "Máy ghép tựa với tên tác giả. Cần đọc lại ngữ cảnh và xác minh ấn bản."
+    },
+    {
+      "asin": "B09J2CMJZY",
+      "source": "https://podcasts.apple.com/us/podcast/id1745257325?i=1000772745005",
+      "channel": "Book Overflow",
+      "checked": "2026-12-20",
+      "published": "2026-06-15",
+      "target": null,
+      "proof": "mention",
+      "method": "other",
+      "note": "Máy ghép tựa với tên tác giả. Cần đọc lại ngữ cảnh và xác minh ấn bản."
+    },
+    {
+      "asin": "B07VRS84D1",
+      "source": "https://podcasts.apple.com/us/podcast/id1745257325?i=1000785665865",
+      "channel": "Book Overflow",
+      "checked": "2026-12-20",
+      "published": "2026-08-24",
+      "target": null,
+      "proof": "mention",
+      "method": "other",
+      "note": "Máy ghép tựa với tên tác giả. Cần đọc lại ngữ cảnh và xác minh ấn bản."
+    },
+    {
+      "asin": "B07VRS84D1",
+      "source": "https://podcasts.apple.com/us/podcast/id1745257325?i=1000787137923",
+      "channel": "Book Overflow",
+      "checked": "2026-12-20",
+      "published": "2026-09-01",
+      "target": null,
+      "proof": "mention",
+      "method": "other",
+      "note": "Máy ghép tựa với tên tác giả. Cần đọc lại ngữ cảnh và xác minh ấn bản."
+    },
+    {
+      "asin": "B07VRS84D1",
+      "source": "https://podcasts.apple.com/us/podcast/id1745257325?i=1000788423579",
+      "channel": "Book Overflow",
+      "checked": "2026-12-20",
+      "published": "2026-09-08",
+      "target": null,
+      "proof": "mention",
+      "method": "other",
+      "note": "Máy ghép tựa với tên tác giả. Cần đọc lại ngữ cảnh và xác minh ấn bản."
+    },
+    {
+      "asin": "B09J2CMJZY",
+      "source": "https://podcasts.apple.com/us/podcast/id1745257325?i=1000801694604",
+      "channel": "Book Overflow",
+      "checked": "2026-12-20",
+      "published": "2026-11-13",
+      "target": null,
+      "proof": "mention",
+      "method": "other",
+      "note": "Máy ghép tựa với tên tác giả. Cần đọc lại ngữ cảnh và xác minh ấn bản."
+    },
+    {
+      "asin": "B00JDMPOSY",
+      "source": "https://podcasts.apple.com/us/podcast/id1769051199?i=1000725919628",
+      "channel": "The Pragmatic Engineer",
+      "checked": "2026-12-20",
+      "published": "2025-09-10",
+      "target": null,
+      "proof": "mention",
+      "method": "other",
+      "note": "Máy ghép tựa với tên tác giả. Cần đọc lại ngữ cảnh và xác minh ấn bản."
+    },
+    {
+      "asin": "B06XPJML5D",
+      "source": "https://podcasts.apple.com/us/podcast/id1769051199?i=1000763097607",
+      "channel": "The Pragmatic Engineer",
+      "checked": "2026-12-20",
+      "published": "2026-04-22",
+      "target": null,
+      "proof": "mention",
+      "method": "other",
+      "note": "Máy ghép tựa với tên tác giả. Cần đọc lại ngữ cảnh và xác minh ấn bản."
+    },
+    {
+      "asin": "B0859PF5HB",
+      "source": "https://podcasts.apple.com/us/podcast/id1769051199?i=1000798715707",
+      "channel": "The Pragmatic Engineer",
+      "checked": "2026-12-20",
+      "published": "2026-10-29",
+      "target": null,
+      "proof": "mention",
+      "method": "other",
+      "note": "Máy ghép tựa với tên tác giả. Cần đọc lại ngữ cảnh và xác minh ấn bản."
+    },
+    {
+      "asin": "B0CK72J9SS",
+      "source": "https://podcasts.apple.com/us/podcast/id1845451362?i=1000793373874",
+      "channel": "Worlds Within: A Fantasy Book Podcast",
+      "checked": "2026-12-20",
+      "published": "2026-10-06",
+      "target": null,
+      "proof": "mention",
+      "method": "other",
+      "note": "Máy ghép tựa với tên tác giả. Cần đọc lại ngữ cảnh và xác minh ấn bản."
+    },
+    {
+      "asin": "B0B3755RV9",
+      "source": "https://podcasts.apple.com/us/podcast/id1845451362?i=1000799553491",
+      "channel": "Worlds Within: A Fantasy Book Podcast",
+      "checked": "2026-12-20",
+      "published": "2026-11-03",
+      "target": null,
+      "proof": "mention",
+      "method": "other",
+      "note": "Máy ghép tựa với tên tác giả. Cần đọc lại ngữ cảnh và xác minh ấn bản."
+    },
+    {
+      "asin": "B0BT8S49LX",
+      "source": "https://podcasts.apple.com/us/podcast/id1868231800?i=1000756901743",
+      "channel": "Lit on Fire",
+      "checked": "2026-12-20",
+      "published": "2026-03-24",
+      "target": null,
+      "proof": "mention",
+      "method": "other",
+      "note": "Máy ghép tựa với tên tác giả. Cần đọc lại ngữ cảnh và xác minh ấn bản."
+    },
+    {
+      "asin": "B07QPHT8CB",
+      "source": "https://podcasts.apple.com/us/podcast/id1868231800?i=1000777279978",
+      "channel": "Lit on Fire",
+      "checked": "2026-12-20",
+      "published": "2026-07-17",
+      "target": null,
+      "proof": "mention",
+      "method": "other",
+      "note": "Máy ghép tựa với tên tác giả. Cần đọc lại ngữ cảnh và xác minh ấn bản."
+    },
+    {
+      "asin": "B00X47ZVXM",
+      "source": "https://www.nateliason.com/notes/deep-work-cal-newport",
+      "channel": "www.nateliason.com",
+      "checked": "2026-12-20",
+      "published": null,
+      "target": "https://www.amazon.com/dp/B00X47ZVXM",
+      "proof": "html",
+      "method": "other",
+      "note": "Đã thấy URL trỏ đúng ASIN Mỹ. Chưa biết lượt nhấp hay đơn hàng."
+    },
+    {
+      "asin": "B00G1J1D28",
+      "source": "https://www.nateliason.com/notes/lessons-from-essentialism-by",
+      "channel": "www.nateliason.com",
+      "checked": "2026-12-20",
+      "published": null,
+      "target": "https://www.amazon.com/dp/B00G1J1D28",
+      "proof": "html",
+      "method": "other",
+      "note": "Đã thấy URL trỏ đúng ASIN Mỹ. Chưa biết lượt nhấp hay đơn hàng."
+    },
+    {
+      "asin": "B0091LQJS6",
+      "source": "https://www.nateliason.com/notes/training-the-best-dog-ever-larry-kay-dawn-sylvia-stasiewicz",
+      "channel": "www.nateliason.com",
+      "checked": "2026-12-20",
+      "published": null,
+      "target": "https://www.amazon.com/dp/B0091LQJS6",
+      "proof": "html",
+      "method": "other",
+      "note": "Đã thấy URL trỏ đúng ASIN Mỹ. Chưa biết lượt nhấp hay đơn hàng."
+    }
+  ],
+  "traces": [
+    {
+      "asin": "B07LCM8RG2",
+      "channel": "Book Overflow",
+      "url": "https://bookoverflow.io/",
+      "note": "Carter Morgan và Nathan Toups thảo luận sách kỹ thuật với tác giả. Chỉ khảo sát cơ hội biên tập cho người có ca thực tế. Tách gói tài trợ có phí.",
+      "checked": "2026-12-20",
+      "type": "lead"
+    },
+    {
+      "asin": "B005OYHF0A",
+      "channel": "Book Overflow",
+      "url": "https://bookoverflow.io/",
+      "note": "Carter Morgan và Nathan Toups thảo luận sách kỹ thuật với tác giả. Chỉ khảo sát cơ hội biên tập cho người có ca thực tế. Tách gói tài trợ có phí.",
+      "checked": "2026-12-20",
+      "type": "lead"
+    },
+    {
+      "asin": "B08B3FWYBX",
+      "channel": "Book Overflow",
+      "url": "https://bookoverflow.io/",
+      "note": "Carter Morgan và Nathan Toups thảo luận sách kỹ thuật với tác giả. Chỉ khảo sát cơ hội biên tập cho người có ca thực tế. Tách gói tài trợ có phí.",
+      "checked": "2026-12-20",
+      "type": "lead"
+    },
+    {
+      "asin": "B09J2CMJZY",
+      "channel": "Book Overflow",
+      "url": "https://bookoverflow.io/",
+      "note": "Carter Morgan và Nathan Toups thảo luận sách kỹ thuật với tác giả. Chỉ khảo sát cơ hội biên tập cho người có ca thực tế. Tách gói tài trợ có phí.",
+      "checked": "2026-12-20",
+      "type": "lead"
+    },
+    {
+      "asin": "B07VRS84D1",
+      "channel": "Book Overflow",
+      "url": "https://bookoverflow.io/",
+      "note": "Carter Morgan và Nathan Toups thảo luận sách kỹ thuật với tác giả. Chỉ khảo sát cơ hội biên tập cho người có ca thực tế. Tách gói tài trợ có phí.",
+      "checked": "2026-12-20",
+      "type": "lead"
+    },
+    {
+      "asin": "B00JDMPOSY",
+      "channel": "The Pragmatic Engineer",
+      "url": "https://podcasts.apple.com/us/podcast/id1769051199?i=1000763097607",
+      "note": "Gergely Orosz phỏng vấn chuyên gia về hệ thống dữ liệu. Tìm tiêu chí chọn khách có kinh nghiệm triển khai thật. Chưa rõ đường đề xuất miễn phí.",
+      "checked": "2026-12-20",
+      "type": "lead"
+    },
+    {
+      "asin": "B06XPJML5D",
+      "channel": "The Pragmatic Engineer",
+      "url": "https://podcasts.apple.com/us/podcast/id1769051199?i=1000763097607",
+      "note": "Gergely Orosz phỏng vấn chuyên gia về hệ thống dữ liệu. Tìm tiêu chí chọn khách có kinh nghiệm triển khai thật. Chưa rõ đường đề xuất miễn phí.",
+      "checked": "2026-12-20",
+      "type": "lead"
+    },
+    {
+      "asin": "B0859PF5HB",
+      "channel": "The Pragmatic Engineer",
+      "url": "https://podcasts.apple.com/us/podcast/id1769051199?i=1000763097607",
+      "note": "Gergely Orosz phỏng vấn chuyên gia về hệ thống dữ liệu. Tìm tiêu chí chọn khách có kinh nghiệm triển khai thật. Chưa rõ đường đề xuất miễn phí.",
+      "checked": "2026-12-20",
+      "type": "lead"
+    },
+    {
+      "asin": "B0BT8S49LX",
+      "channel": "Lit on Fire",
+      "url": "https://www.iheart.com/podcast/269-lit-on-fire-329442453/episode/sl-rowland-jordancon-interview-3-330777509/",
+      "note": "Elizabeth Hahn và Peter Whetzel có phỏng vấn S.L. Rowland. Kiểm tra cách chọn khách và khả năng bàn về nhân vật đổi nghề. Chưa rõ phí, điều kiện nhận tác giả mới và AI.",
+      "checked": "2026-12-20",
+      "type": "lead"
+    },
+    {
+      "asin": "B07QPHT8CB",
+      "channel": "Lit on Fire",
+      "url": "https://www.iheart.com/podcast/269-lit-on-fire-329442453/episode/sl-rowland-jordancon-interview-3-330777509/",
+      "note": "Elizabeth Hahn và Peter Whetzel có phỏng vấn S.L. Rowland. Kiểm tra cách chọn khách và khả năng bàn về nhân vật đổi nghề. Chưa rõ phí, điều kiện nhận tác giả mới và AI.",
+      "checked": "2026-12-20",
+      "type": "lead"
+    },
+    {
+      "asin": "B0CK72J9SS",
+      "channel": "Worlds Within: A Fantasy Book Podcast",
+      "url": "https://www.buzzsprout.com/2544531/episodes",
+      "note": "Alyssa Curtis và Ash Christine bàn về thế giới và giác quan trong fantasy. Tìm tiêu chí chọn sách indie và khả năng thảo luận về nghề thủ công trong truyện. Chưa rõ phí và chính sách AI.",
+      "checked": "2026-12-20",
+      "type": "lead"
+    },
+    {
+      "asin": "B0B3755RV9",
+      "channel": "Worlds Within: A Fantasy Book Podcast",
+      "url": "https://www.buzzsprout.com/2544531/episodes",
+      "note": "Alyssa Curtis và Ash Christine bàn về thế giới và giác quan trong fantasy. Tìm tiêu chí chọn sách indie và khả năng thảo luận về nghề thủ công trong truyện. Chưa rõ phí và chính sách AI.",
+      "checked": "2026-12-20",
+      "type": "lead"
+    }
+  ]
+}

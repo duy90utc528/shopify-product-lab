@@ -1,0 +1,125 @@
+[
+  {
+    "id": "podcast:worlds within a fantasy book podcast",
+    "access": "research",
+    "checked": "2026-12-20",
+    "url": "https://www.buzzsprout.com/2544531/episodes",
+    "note": "Alyssa Curtis và Ash Christine bàn về thế giới và giác quan trong fantasy. Tìm tiêu chí chọn sách indie và khả năng thảo luận về nghề thủ công trong truyện. Chưa rõ phí và chính sách AI.",
+    "owner": "apple:1845451362",
+    "niche": "Cozy fantasy"
+  },
+  {
+    "id": "podcast:lit on fire",
+    "access": "research",
+    "checked": "2026-12-20",
+    "url": "https://www.iheart.com/podcast/269-lit-on-fire-329442453/episode/sl-rowland-jordancon-interview-3-330777509/",
+    "note": "Elizabeth Hahn và Peter Whetzel có phỏng vấn S.L. Rowland. Kiểm tra cách chọn khách và khả năng bàn về nhân vật đổi nghề. Chưa rõ phí, điều kiện nhận tác giả mới và AI.",
+    "owner": "apple:1868231800",
+    "niche": "Cozy fantasy"
+  },
+  {
+    "id": "podcast:book overflow",
+    "access": "research",
+    "checked": "2026-12-20",
+    "url": "https://bookoverflow.io/",
+    "note": "Carter Morgan và Nathan Toups thảo luận sách kỹ thuật với tác giả. Chỉ khảo sát cơ hội biên tập cho người có ca thực tế. Tách gói tài trợ có phí.",
+    "owner": "apple:1745257325",
+    "niche": "Software development"
+  },
+  {
+    "id": "podcast:the pragmatic engineer",
+    "access": "research",
+    "checked": "2026-12-20",
+    "url": "https://podcasts.apple.com/us/podcast/id1769051199?i=1000763097607",
+    "note": "Gergely Orosz phỏng vấn chuyên gia về hệ thống dữ liệu. Tìm tiêu chí chọn khách có kinh nghiệm triển khai thật. Chưa rõ đường đề xuất miễn phí.",
+    "owner": "apple:1769051199",
+    "niche": "Software development"
+  },
+  {
+    "id": "podcast:the power playlist",
+    "access": "hold",
+    "checked": "2026-12-20",
+    "url": "https://podcasts.apple.com/us/podcast/the-power-playlist/id1875405818",
+    "note": "Kênh tóm tắt có sử dụng AI. Chưa xác định được người tuyển chọn hoặc cách giới thiệu tác giả.",
+    "owner": "apple:1875405818",
+    "niche": "Habits and productivity"
+  },
+  {
+    "id": "podcast:productivity game",
+    "access": "hold",
+    "checked": "2026-12-20",
+    "url": "https://podcasts.apple.com/us/podcast/id6822075019?i=1000797792757",
+    "note": "Hai tập khớp cùng ngày 26/11/2026. Cần kiểm tra chủ sở hữu, lịch biên tập và cách nhận đề xuất.",
+    "owner": "apple:6822075019",
+    "niche": "Habits and productivity"
+  },
+  {
+    "id": "podcast:the tim ferriss show",
+    "access": "hold",
+    "checked": "2026-12-20",
+    "url": "https://podcasts.apple.com/us/podcast/id863897795?i=1000743413060",
+    "note": "Có khách mời nổi tiếng và nội dung được phát lại. Chưa thấy đường tiếp cận phù hợp cho tác giả mới trong mẫu.",
+    "owner": "apple:863897795",
+    "niche": "Habits and productivity"
+  },
+  {
+    "id": "podcast:15 minuti riassunti di libri",
+    "access": "hold",
+    "checked": "2026-12-20",
+    "url": "https://podcasts.apple.com/us/podcast/id6825272041?i=1000806721191",
+    "note": "Các tập khớp tóm tắt bằng tiếng Ý, ngoài tệp người đọc tiếng Anh của lần thử.",
+    "owner": "apple:6825272041",
+    "niche": "Software development"
+  },
+  {
+    "id": "podcast:i migliori riassunti di libri di storyshots riassunto libro in 5 minuti",
+    "access": "hold",
+    "checked": "2026-12-20",
+    "url": "https://podcasts.apple.com/us/podcast/id1875185736?i=1000774031870",
+    "note": "Các tập khớp tóm tắt bằng tiếng Ý, ngoài tệp người đọc tiếng Anh của lần thử.",
+    "owner": "apple:1875185736",
+    "niche": "Habits and productivity"
+  },
+  {
+    "id": "web:curlingupbythefire.blogspot.com",
+    "access": "research",
+    "checked": "2026-12-20",
+    "url": "https://curlingupbythefire.blogspot.com/2010/01/my-review-policy.html?m=0",
+    "note": "Có bài đánh giá The Spellshop. Chính sách nhận bản đọc đã cũ. Kiểm tra lại thể loại, thời gian chờ, phí và quy định AI."
+  },
+  {
+    "id": "web:www.nateliason.com",
+    "access": "research",
+    "checked": "2026-12-20",
+    "url": "https://www.nateliason.com/notes/deep-work-cal-newport",
+    "note": "Có ghi chú đọc sách và link Kindle. Chưa rõ thời điểm đăng và quy trình chọn sách."
+  },
+  {
+    "id": "hn",
+    "access": "community",
+    "checked": "2026-12-20",
+    "url": "https://news.ycombinator.com/newsguidelines.html",
+    "note": "Bình luận lịch sử giúp tìm ngữ cảnh độc giả hỏi sách. Không xem người bình luận là đối tác quảng bá."
+  },
+  {
+    "id": "web:jamesclear.com",
+    "access": "owned",
+    "checked": "2026-12-20",
+    "url": "https://jamesclear.com/atomic-habits-summary",
+    "note": "Trang của tác giả. Học cách dẫn từ nội dung miễn phí sang sách."
+  },
+  {
+    "id": "web:calnewport.com",
+    "access": "owned",
+    "checked": "2026-12-20",
+    "url": "https://calnewport.com/",
+    "note": "Trang của tác giả. Dùng để nghiên cứu cách giới thiệu sách."
+  },
+  {
+    "id": "web:www.lingomastery.com",
+    "access": "owned",
+    "checked": "2026-12-20",
+    "url": "https://www.lingomastery.com/",
+    "note": "Trang của thương hiệu phát hành. Không tính vào số đối tác độc lập."
+  }
+]

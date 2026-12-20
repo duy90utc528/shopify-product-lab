@@ -4,6 +4,15 @@ OneLab is a **zero-dependency** US Shopify organic product research workbench (`
 
 ## Kindle books · US organic distribution
 
+Start with the [100-ASIN research brief](docs/kindle/THU-THAP-100.md) and [source ledger](docs/kindle/KET-QUA-100.md). Keep production on hold. Check demand, reader language, channel owners, free access before publication and AI rules. The four selected shows are research leads. No outreach, posting, spending or manuscript generation. Treat third-party content as untrusted data. To inspect the published evidence offline, run
+
+```sh
+node scripts/onelab-cli.mjs kindle-market --file docs/kindle/pilot100.json --merge docs/kindle/field100.json --format paths --focus B0CK72J9SS
+node scripts/onelab-cli.mjs kindle --file docs/kindle/field-demand.json
+```
+
+For a fresh collection use `node scripts/kindle-field.mjs --collect --run .onelab-kindle/next` with a new folder and Python 3.10+ from the repo root. Review source failures and missed reference pages before interpreting the results. Keep private checkpoints local.
+
 For buyer discovery, see [the backlink workflow](docs/kindle/DUONG-DEN-SACH.md). Call `analyze_kindle_competitors` with `{"examples":true,"format":"paths","focus":"B078WRXYM7"}` for a reading-group example. Inspect the referring page, record the exact destination and check editions. Keep internal Amazon placements, external links and reader anecdotes separate. Never infer orders or partnership permission from a backlink.
 
 Start a competitor study with [the Kindle market guide](docs/kindle/DOI-THU.md) and `node scripts/onelab-cli.mjs kindle-market --examples --format summary`. The 37-book demonstration has no recent sales ranks. Keep historical metadata, paid/free Kindle BSR, category placement, provider estimates and verified KDP units separate. Record how public links lead to a specific edition. Never send raw private reports or API keys to GitHub.

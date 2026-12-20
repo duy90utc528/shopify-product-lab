@@ -1,0 +1,70 @@
+{
+  "books": [
+    {
+      "topic": "Cozy fantasy",
+      "signals": [
+        {
+          "type": "book",
+          "note": "06/02/2026 · Muốn cảm giác ấm áp và gia đình do mình chọn sau The Spell Shop, thích bối cảnh đương đại có phù thủy.",
+          "url": "https://www.reddit.com/r/CozyFantasy/comments/1qxo95l/looking_for_books_like_a_witchs_guide_to_magical/"
+        },
+        {
+          "type": "book",
+          "note": "21/05/2026 · Hỏi truyện sửa nhà thành chốn riêng hoặc cửa hàng. Nhân vật trên 30 tuổi là điểm cộng của một người hỏi.",
+          "url": "https://www.reddit.com/r/CozyFantasy/comments/1tjswj6/looking_for_cozy_fantasy_fixer_upper/"
+        },
+        {
+          "type": "bought",
+          "note": "21/05/2026 · Sau khi hỏi sách gần với The Spellshop và Legends & Lattes, người hỏi cập nhật đã mua hai cuốn khác. Chưa rõ nơi mua, định dạng, giá hay nguồn dẫn đến mua.",
+          "url": "https://www.reddit.com/r/CozyFantasy/comments/1tjfukc/i_need_more_books_with_the_same_cozy_vibe_as_the/"
+        },
+        {
+          "type": "book",
+          "note": "26/06/2026 · Tìm truyện kỳ ảo thư giãn sau khi thích The Spellshop, sẵn lòng đọc thêm yếu tố tình cảm.",
+          "url": "https://www.reddit.com/r/suggestmeabook/comments/1ufzlue/cozy_fantasy_whimsical_books_to_wind_down/"
+        }
+      ],
+      "routes": [
+        {
+          "name": "Worlds Within: A Fantasy Book Podcast",
+          "channel": "creator",
+          "access": "research",
+          "url": "https://www.buzzsprout.com/2544531/episodes",
+          "note": "2026-12-20 · Alyssa Curtis và Ash Christine bàn về thế giới và giác quan trong fantasy. Tìm tiêu chí chọn sách indie và khả năng thảo luận về nghề thủ công trong truyện. Chưa rõ phí và chính sách AI."
+        },
+        {
+          "name": "Lit on Fire",
+          "channel": "creator",
+          "access": "research",
+          "url": "https://www.iheart.com/podcast/269-lit-on-fire-329442453/episode/sl-rowland-jordancon-interview-3-330777509/",
+          "note": "2026-12-20 · Elizabeth Hahn và Peter Whetzel có phỏng vấn S.L. Rowland. Kiểm tra cách chọn khách và khả năng bàn về nhân vật đổi nghề. Chưa rõ phí, điều kiện nhận tác giả mới và AI."
+        },
+        {
+          "name": "r/CozyFantasy · Self-Promo Sunday",
+          "channel": "community",
+          "url": "https://www.reddit.com/r/CozyFantasy/comments/1yjy7oc/selfpromo_sunday/",
+          "note": "13/12/2026 · Đã có luồng chia sẻ. Xem quy định mới về AI, ghi công họa sĩ, link ngoài và thử ý tưởng trước phát hành. Chưa có quyền mời thử. Không quảng bá ở bài hỏi sách.",
+          "access": "research"
+        },
+        {
+          "name": "Louise Daerr · Indie Author Spotlight",
+          "channel": "partner",
+          "url": "https://www.louisedaerr.com/get-featured",
+          "note": "20/12/2026 · Nhận đăng ký phỏng vấn miễn phí có tuyển chọn cho tác giả độc lập đã xuất bản. Xác minh quy định AI. Chưa có căn cứ để dùng trước phát hành.",
+          "access": "research"
+        },
+        {
+          "name": "Arcane Tomes",
+          "channel": "partner",
+          "url": "https://www.arcanetomes.org/p/call-for-submissions.html",
+          "note": "20/12/2026 · Có mục nhận sách indie fantasy đã có thông tin mua. Xem điều kiện AI và phí từng vị trí. Chưa có căn cứ để dùng trước phát hành.",
+          "access": "research"
+        }
+      ],
+      "reader": "Người đọc tiếng Anh thích The Spellshop hoặc Legends & Lattes, muốn thư giãn cuối ngày. Cần xác minh họ mua Kindle Mỹ.",
+      "moment": "Vừa đọc xong một truyện nhẹ nhàng và muốn tìm cuốn tiếp theo có cộng đồng ấm áp, ít căng thẳng và kết thúc trọn vẹn.",
+      "promise": "Giả thuyết cần thử. Một người trưởng thành sửa lại căn nhà phép thuật, mở xưởng nhỏ và xây dựng một gia đình do mình chọn. Chưa kiểm chứng sức mua.",
+      "sample": "Trước hết thử mô tả ý tưởng và giá dự kiến 3,99 USD ở hai nơi cho phép. Chưa có bản đọc, không thu tiền. Ghi riêng ý định sau khi thấy giá."
+    }
+  ]
+}

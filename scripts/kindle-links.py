@@ -33,7 +33,7 @@ AGENT = "OneLabKindleLinks"
 LIMIT = 4_000_000
 
 
-def read_public(host, path, *, robots=False):
+def read_public(host, path, *, robots=False, sitemap=False):
     conn = HTTPSConnection(host, timeout=10)
     try:
         conn.connect()
@@ -49,7 +49,9 @@ def read_public(host, path, *, robots=False):
         mime = res.headers.get_content_type()
         if robots and mime != "text/plain":
             raise ValueError("cannot_check_robots")
-        if not robots and mime not in ("text/html", "application/xhtml+xml"):
+        if sitemap and mime not in ("application/xml", "text/xml", "text/plain", "application/atom+xml"):
+            raise ValueError("xml_required")
+        if not robots and not sitemap and mime not in ("text/html", "application/xhtml+xml"):
             raise ValueError("html_required")
         body = res.read(LIMIT + 1)
         if len(body) > LIMIT:

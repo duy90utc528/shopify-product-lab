@@ -4,6 +4,8 @@ Mục tiêu là tìm đúng người **đang chọn cuốn sách tiếp theo** r
 
 ## Muse bắt đầu tại đây
 
+Đọc [kết quả 100 ASIN và nhiệm vụ hiện tại](THU-THAP-100.md) trước khi làm theo các ví dụ bên dưới. Mở [bảng nguồn](KET-QUA-100.md) để xem từng cuốn và [hồ sơ khảo sát](field-demand.json) để kiểm tra người đọc, kênh và điều kiện tiếp cận. Chưa viết bản thảo.
+
 Xem [cách đối chiếu backlink, tìm đường đến sách và thử qua nhóm đọc](DUONG-DEN-SACH.md). Phần này chạy được khi chưa có KDPTop.
 
 Để phân tích sách đang cạnh tranh, đọc [hướng dẫn đối thủ](DOI-THU.md) và mở [kindle-market.html](../../kindle-market.html). Dùng **Tạo hồ sơ thử** rồi mở tệp ở trang Kindle để chuyển đầu mối sang đợt kiểm tra nhu cầu.
