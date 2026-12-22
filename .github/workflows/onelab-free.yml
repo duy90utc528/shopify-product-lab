@@ -1,0 +1,31 @@
+name: OneLab Free
+on:
+  workflow_dispatch:
+  push:
+    branches: [codex/free-autonomous-engine]
+    paths:
+      - .github/workflows/onelab-free.yml
+      - scripts/free-engine/**
+permissions:
+  contents: read
+jobs:
+  sources:
+    if: github.repository == 'duy90utc528/shopify-product-lab' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Check public data for the OneLab build
+        run: |
+          node --input-type=module <<'NODE'
+          import {collectFree} from './scripts/free-engine/sources.mjs';
+          const {day,requests,sources,rows}=await collectFree();
+          console.log(JSON.stringify({day,requests,sources,total:rows.length}));
+          if (!rows.some(r=>r.id)) process.exitCode=1;
+          NODE
