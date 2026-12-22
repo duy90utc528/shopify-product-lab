@@ -25,28 +25,11 @@ jobs:
         run: |
           node --input-type=module <<'NODE'
           import {collectFree} from './scripts/free-engine/sources.mjs';
-          const {day,requests,sources,rows}=await collectFree();
-          console.log(JSON.stringify({day,requests,sources,total:rows.length}));
-          if (!rows.some(r=>r.id)) process.exitCode=1;
-          NODE
-      - name: Check syndication support and build minimal question filter
-        run: |
-          node --input-type=module <<'NODE'
-          const wanted = ['.items','.has_more','.quota_remaining','.backoff','.error_id','question.title','question.question_id','question.creation_date','question.tags','question.closed_date'];
-          for(const [site,url] of Object.entries({
-            filter:'https://api.stackexchange.com/2.3/filters/create?base=none&include='+encodeURIComponent(wanted.join(';')),
-            products:'https://www.yankodesign.com/feed/',
-            campaigns:'https://www.yankodesign.com/tag/crowdfunding/feed/',
-            offers:'https://www.dealnews.com/?rss=1&sort=time'
-          })) {
-            try {
-              const res = await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(12000)});
-              if (!res.ok) { console.log(site,res.status); continue; }
-              if (site==='filter') { console.log(JSON.stringify((await res.json()).items[0])); continue; }
-              const text = await res.text();
-              console.log(site,JSON.stringify({items:(text.match(/<item\b/g)||[]).length, dates:(text.match(/<pubDate>/g)||[]).length,
-                campaignItems:text.split('<item>').slice(1).filter(item=>/kickstarter\.com/i.test(item)).length,
-                usd:(text.match(/\$\d+/g)||[]).length,us:(text.match(/walmart|amazon/ig)||[]).length,bytes:text.length}));
-            } catch {console.log(site,'unavailable');}
-          }
+          import {extend,discover} from './scripts/free-engine/discover.mjs';
+          const s = await collectFree();
+          const report = discover(extend(null,s),s);
+          console.log(JSON.stringify({day:s.day,requests:s.requests,sources:s.sources,total:s.rows.length}));
+          console.log('OneLab '+JSON.stringify({eligible:report.eligible,recent:report.recent,markets:report.markets,projects:report.campaigns.length}));
+          for(const l of report.leads) console.log('OneLab '+JSON.stringify([l.site,l.tag,l.need,l.friction,l.windows,l.evidence.map(e=>e.url)]));
+          if (!report.questions) process.exitCode=1;
           NODE
