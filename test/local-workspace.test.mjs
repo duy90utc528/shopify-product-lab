@@ -519,6 +519,14 @@ test('local market gap endpoints enforce auth, stale revisions and the eligibili
       method: 'POST', body: JSON.stringify(body),
       headers: { cookie, origin: link.origin, 'content-type': 'application/json', 'x-onelab-workspace-instance': id }
     });
+    const study = await (await post('discover-problems', { example: true })).json();
+    assert.equal(study.run.sources.discovery.problems[0].competitors[0].source, 'walmart');
+    assert.equal(study.muse[0].action, 'investigate');
+    const draft = await (await post('propose-solution', {
+      runId: study.run.runId, problemId: 'movement', keyword: 'snuffle mat'
+    })).json();
+    assert.equal(draft.candidates[0].marketGap.status, 'pending');
+    assert.equal(draft.muse[0].action, 'research');
     const review = marketReview(new Date().toISOString().slice(0, 10));
     const records = review.complaints.map(r => ({ ...r, problem: review.problem, segment: review.segment, keyword: 'drawer lid clips' }));
     assert.equal((await post('discover-needs', { records }, 'outdated')).status, 412);

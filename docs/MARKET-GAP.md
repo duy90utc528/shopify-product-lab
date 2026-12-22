@@ -4,16 +4,61 @@
 
 Chỉ chuyển một ứng viên sang kiểm mẫu khi có lý do để khách Mỹ chọn cửa hàng, có bằng chứng về nhu cầu tăng và còn lãi sau khi giao hàng. Một lượt nghiên cứu có thể kết thúc với **0 sản phẩm**. Kiểm mẫu là bước xác minh tiếp theo. Hệ thống không đặt hàng hoặc mở bán.
 
+## Từ vấn đề của khách tới một cơ hội đáng kiểm mẫu
+
+Ví dụ thực hành bắt đầu từ **hoạt động cho chó trong nhà**. Hai người nuôi chó từng mô tả việc chó lật hoặc giũ thảm để lấy hết thức ăn trong [bài năm 2022](https://www.reddit.com/r/puppy101/comments/y9g90r/) và [bài năm 2023](https://www.reddit.com/r/puppy101/comments/13tezqc/). [Một trang sản phẩm Walmart](https://www.walmart.com/ip/406435784) đã giới thiệu giác hút cho nền cứng. Chưa có bằng chứng nhu cầu Mỹ đang tăng hay tính năng này đủ khác biệt. Kết quả là **0 sản phẩm đủ điều kiện kiểm mẫu**.
+
+Câu hỏi cho lượt sau là liệu người dùng có còn gặp vấn đề khi dùng trên thảm trải sàn hay không. Tìm phản ánh gần đây về đúng bề mặt đó. Nếu có, đối chiếu các giải pháp đã bán và tìm bằng chứng sản phẩm mới giữ được thảm trong cùng điều kiện.
+
+```mermaid
+flowchart TD
+    A["Reddit, Facebook, TikTok"] --> D["Chuẩn hóa và loại trùng"]
+    B["Google Trends theo tuần"] --> D
+    C["Kickstarter, 1688, Taobao"] --> D
+    D --> E["Nhu cầu chưa được đáp ứng"]
+    D --> F["Tốc độ tăng nhu cầu"]
+    D --> G["Phàn nàn và yêu cầu"]
+    D --> H["Giải pháp mới xuất hiện"]
+    E --> I["Đề xuất giải pháp và đối chiếu 4 sàn"]
+    F --> I
+    G --> I
+    H --> I
+    I --> J["So nguồn hàng, thuế, vận chuyển và lãi"]
+    J --> K{"Đủ bằng chứng và qua 9 điều kiện?"}
+    K -->|Thiếu| L["Muse bổ sung bằng chứng"]
+    K -->|Bị loại| M["Dừng và nêu lý do"]
+    K -->|Đạt| N["Xếp hạng và kiểm mẫu"]
+    N --> O["Thử organic có phê duyệt và đối soát đơn"]
+```
+
 ## Chạy thử trong hai phút
 
 Dùng Node.js 22.13 trở lên. Không cần cài thêm gói npm.
 
-1. Chạy `npm run demo:gap` trong thư mục dự án. Ba ví dụ mô phỏng dùng SQLite trong bộ nhớ và đồng hồ cố định. Không cần mạng, dữ liệu sẽ mất khi thoát.
-2. Mở `OneLab.cmd` trên Windows hoặc chạy `npm run local` rồi mở liên kết phiên một lần in trong cửa sổ lệnh.
-3. Vào **Discovery → Tìm sản phẩm hôm nay → Bắt đầu từ vấn đề của khách Mỹ**. Ghi nhận một vấn đề, một nhóm khách và nguồn cụ thể. Cũng có thể nhập JSON từ Muse hoặc sử dụng thẻ mà Autopilot tìm được.
-4. Mở **Kiểm tra thị trường và giá vốn**, bổ sung các dòng bằng chứng, bấm **Lưu và đánh giá lại**. Hoàn thành từng dòng trước khi lưu. Xem các điều kiện còn thiếu. Lưu thay đổi trước khi chuyển thẻ, lọc hoặc nhập Trends.
-5. Mở mục **Gắn CSV Google Trends** bên dưới thẻ, chọn đúng bề mặt tìm kiếm và tệp theo tuần. Nếu thay đổi giá bằng mục này, xác minh lại ngày rà soát vì lý do mua và các chi phí có thể đã thay đổi.
-6. Kiểm tra ba nhóm kết quả. Chỉ nhóm đủ điều kiện kiểm mẫu được tạo hồ sơ cơ hội hoặc chuyển sang Organic Brief từ Autopilot. Sau đó kiểm chứng mẫu, chính sách, đổi trả và đơn thật theo quy trình OneLab hiện có.
+1. Mở `OneLab.cmd` trên Windows hoặc chạy `npm run local` rồi mở liên kết phiên in trong cửa sổ lệnh.
+2. Vào **Discovery → Khách đang gặp khó khăn gì? → Xem ví dụ · Chó lật thảm**. Mở từng nhóm liên kết, đọc cả những gì có thể bác bỏ giả thuyết. Ví dụ tạo một lượt nghiên cứu trong SQLite cục bộ.
+3. Để chạy nghiên cứu riêng, nhập một hoạt động bằng tiếng Anh. Chọn tệp tín hiệu từ Muse hoặc bật tìm kiếm khi đã cấu hình. Có thể thêm tệp Trends rồi bấm **Tìm vấn đề lặp lại**. Chọn vấn đề đáng khảo sát và nhập giả thuyết giải pháp bằng tiếng Anh khi đã có cơ sở. Bấm **Chuyển sang kiểm tra cạnh tranh**.
+4. Mở **Kiểm tra thị trường và giá vốn** trên thẻ, bổ sung từng dòng bằng chứng, bấm **Lưu và đánh giá lại**. Lưu trước khi chuyển thẻ, lọc hoặc nhập Trends.
+5. Mở mục **Gắn CSV Google Trends** bên dưới thẻ, chọn đúng bề mặt tìm kiếm và tệp theo tuần cho từ khóa cụ thể. Xác nhận lại bằng chứng nếu thay giá bán.
+6. Xem số ứng viên bị loại, chờ xác minh và đủ điều kiện kiểm mẫu. Chỉ nhóm cuối có thể tạo hồ sơ cơ hội hoặc chuyển sang Organic Brief từ Autopilot. Sau khi duyệt mẫu và chính sách, dùng quy trình OneLab hiện có để ghi nhận hoạt động organic và đơn thật.
+
+Chạy ngay trong bộ nhớ, không lưu vào dữ liệu cá nhân và không gọi mạng, bằng `npm run demo:discovery` cho tình huống thật trong quá khứ hoặc `npm run demo:gap` cho ba tình huống chi phí và cạnh tranh mô phỏng.
+
+## Cách phát hiện nhu cầu và sản phẩm mới
+
+| Công đoạn | Bản chạy cục bộ | Giới hạn cần hiểu |
+|---|---|---|
+| Thu thập | Nhận [mảng JSON](../examples/dog-enrichment.json) tối đa 250 mục. Nếu bật tìm kiếm, truy vấn lần lượt Reddit, Facebook và TikTok qua chỉ mục web Brave | Không đăng nhập, không vào nhóm kín, chưa đồng bộ trực tiếp API các nền tảng |
+| Chuẩn hóa | Kiểm tên miền HTTPS, ngày, lọc văn bản nhạy cảm, gộp theo URL và văn bản trùng đã chuẩn hóa | Chưa nhận ra mọi bài diễn đạt lại hay nhiều tài khoản của một người |
+| Đọc phản ánh | Gắn nhãn phàn nàn và yêu cầu, gom nhóm từ hai bài. Tám nhóm quy tắc tiếng Anh và từ lặp ngoài chủ đề | Một bài có thể thuộc nhiều nhóm. Kiểm tra bối cảnh và mức độc lập qua liên kết gốc |
+| Đo tốc độ | Đếm riêng bài đã xác minh ở Mỹ theo ba kỳ 28 ngày trọn vẹn. Với CSV Trends Mỹ từ 12 tuần, tính chênh lệch tốc độ tăng giữa hai cặp kỳ 4 tuần | Cận dưới gia tốc bằng cận dưới tăng kỳ mới trừ cận trên tăng kỳ trước, đơn vị điểm phần trăm. Tệp 8–11 tuần chỉ hỗ trợ so hai kỳ. Nền yếu, đột biến hoặc tệp cũ để trống gia tốc |
+| Tìm giải pháp | Khi thấy nhóm lặp, tìm thêm cho nhóm ưu tiên nhất trên Kickstarter, 1688, Taobao, CJ, Amazon, Walmart, Temu và TikTok Shop. Ghép theo tính năng | Tên gợi ý có thể sai. Chỉ đánh dấu đầu mối sớm khi mẫu bài đã xác minh tăng cả ba kỳ từ nền khác 0 và có ngày ra mắt trong 90 ngày. Cần xác minh giải pháp có cùng công dụng |
+| Sàng lọc | Tạo thẻ sau khi chọn một giả thuyết. Chỉ chuyển sang thẻ những phản ánh Mỹ có ngày trong 90 ngày. Đối chiếu 9 điều kiện dưới đây | Bài mới tìm thấy chưa chắc mới ra mắt. Không có kết quả tìm kiếm chưa đủ chứng minh ít cạnh tranh. Xu hướng chủ đề không được dùng thay xu hướng đúng từ khóa |
+| Muse | Xem việc cần làm và bằng chứng còn thiếu. Đọc kết quả 30 ngày gồm hôm nay theo UTC khi có SKU liên kết trong workspace thật | Tách phiên, đơn, hoàn, lãi theo báo cáo khỏi đơn đã giao có thanh toán gắn đúng video organic. Thiếu dữ liệu giữ trống. Kết quả chưa đối soát cần được kiểm tra trước khi ra quyết định |
+
+Mỗi mục nhập có `url` và `text` hoặc `title`. Dùng `date` dạng YYYY-MM-DD cho ngày bài viết hoặc ngày ra mắt thực tế. Chỉ điền `usVerified: true` khi đã kiểm tra ngày, địa lý và nội dung. Gắn `kind: "review"` cho phản ánh trên sàn và `kind: "launch"` cho video ra mắt. Không đưa thông tin cá nhân, cookie hay bí mật vào tệp. Kết quả tìm từ chỉ mục luôn là đầu mối chưa kiểm chứng. Nên chạy lượt mới bằng dữ liệu đã xác minh để đo tốc độ.
+
+Luồng trực tuyến mặc định tắt. Đặt biến môi trường `BRAVE_SEARCH_API_KEY` cho tiến trình cục bộ rồi bật trên giao diện, truyền `--search` hoặc `search: true`. Mỗi lượt gửi chủ đề và từ gợi ý tìm kiếm tới Brave, tối đa 11 truy vấn có thể tính phí. Dừng khi dịch vụ từ chối quyền, yêu cầu thanh toán hoặc giới hạn tốc độ. Kiểm tra quyền sử dụng và lưu dữ liệu của gói dịch vụ trước khi bật. Google Trends dùng tệp CSV riêng. Chưa có lịch tự động thu thập.
 
 ## Tại sao thay đổi
 
@@ -56,7 +101,10 @@ Ví dụ giả định giá bán 29,99 USD, vốn 14,50 USD. Tỷ lệ vốn là
 
 | Mục đích | MCP | CLI |
 |---|---|---|
-| Tạo lượt từ vấn đề | `discover_needs` với `records` | `discover-needs --file needs.json` |
+| Tìm vấn đề trước khi biết sản phẩm | `discover_market_problems` | `discover-problems --topic "Indoor activities for dogs" --file examples/dog-enrichment.json` |
+| Chọn giả thuyết | `propose_market_solution` | `propose-solution --run-id ID --problem movement --keyword "snuffle mat"` |
+| Đọc danh sách công việc | `get_today_products` → `muse` | `muse-queue --run-id ID` |
+| Nhập vấn đề đã có từ khóa | `discover_needs` với `records` | `discover-needs --file needs.json` |
 | Xem và tìm việc còn thiếu | `get_today_products` | `today --run-id ID` |
 | Lưu toàn bộ bằng chứng mới | `review_market_gap` | `review-gap --run-id ID --candidate KEY --revision N --file review.json --price 29.99` |
 | Gắn Trends | `analyze_trends_csv` | `attach-trends --run-id ID --candidate KEY --csv trends.csv --property shopping` |

@@ -109,6 +109,9 @@ def main():
                     page.select_option("#autopilot-planner-cap", "0")
                     page.click("#autopilot-run")
                 else:
+                    page.click("#autopilot-example")
+                    page.locator("#autopilot-study .gap-problem").first.wait_for(state="visible")
+                    assert page.locator("#autopilot-study a[href*='walmart.com']").count() == 1
                     section.locator(".gap-start summary").click()
                     data = {"segment": "Small US kitchens", "problem": "Lids slide", "keyword": "drawer lid clips",
                             "note": "Tray shifts", "url": "https://example.org/pains/0", "date": date}

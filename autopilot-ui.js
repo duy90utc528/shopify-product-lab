@@ -1,4 +1,4 @@
-/* One-click "Tìm sản phẩm hôm nay" Autopilot UI controller for discovery.html.
+/* Market discovery and research workflow for discovery.html.
  * Strict CSP compliant: textContent / createElement only, zero innerHTML.
  */
 (() => {
@@ -241,6 +241,18 @@ function marketPanel(card) {
     metrics.append(tile);
   }
   box.append(metrics, pills);
+  const task = state.muse?.find(t => t.candidateKey === card.candidateKey);
+  const action = { validate_sample: 'Kiểm mẫu trước khi thử organic', research: 'Xác minh dữ liệu còn thiếu',
+    review_organic: 'Đối soát kết quả organic', stop: 'Dừng, không triển khai' }[task?.action];
+  if (action) box.append(node('p', 'Muse · ' + action, 'quiet'));
+  if (task?.results) {
+    const r = task.results;
+    box.append(node('h4', 'Kiểm chứng organic · ' + r.from + ' → ' + r.to),
+      node('p', 'Phiên truy cập ' + (r.sessions ?? '—') + ' · Đơn báo cáo ' + (r.reportedOrders ?? '—') +
+        ' · Đơn hoàn ' + (r.reportedRefunds ?? '—') + ' · Lãi báo cáo ' + usd(r.reportedProfitUsd)),
+      node('p', 'Sổ đơn hàng · Đã giao và gắn được với nội dung organic ' + (r.deliveredOrganic ?? '—') +
+        (r.needsReconciliation ? ' · Cần đối soát trước khi kết luận.' : ''), 'quiet'));
+  }
   if (g.points) {
     const p = g.points;
     box.append(node('p', 'Khoảng trống ' + p.gap + '/25 · Lợi thế ' + p.advantage + '/25 · Tăng trưởng ' + p.growth +
@@ -624,13 +636,119 @@ function renderCard(card) {
   return article;
 }
 
+function displayStudy(study) {
+  const view = $('study');
+  view.replaceChildren();
+  const online = $('online');
+  online.disabled = !state.searchConfigured;
+  if (online.disabled) online.checked = false;
+  $('availability').textContent = online.disabled
+    ? 'Chưa cấu hình tìm kiếm. Nhập tệp từ Muse hoặc xem ví dụ có nguồn.'
+    : 'Tìm kiếm trực tuyến tùy chọn. Kết quả chỉ là đầu mối nghiên cứu.';
+  if (!study) return;
+  view.append(node('h3', study.topic), node('p', study.unique + ' tín hiệu riêng biệt · ' + study.duplicates +
+    ' trùng · ' + study.discarded + ' bị bỏ qua · ' + study.problems.length + ' vấn đề lặp lại · ' + study.requests + ' lượt gọi API', 'quiet'));
+  const status = { imported: 'đã nhập', not_scanned: 'chưa quét', skipped: 'đã dừng',
+    empty: 'chưa có kết quả', unavailable: 'không truy cập được', ok: 'đã tìm' };
+  const sources = node('div', null, 'gap-pills');
+  const names = { reddit: 'Reddit', facebook: 'Facebook', tiktok: 'TikTok', kickstarter: 'Kickstarter', ali1688: '1688',
+    taobao: 'Taobao', amazon: 'Amazon', walmart: 'Walmart', temu: 'Temu', tiktokShop: 'TikTok Shop', cj: 'CJ' };
+  for (const [k, s] of Object.entries(study.sources)) {
+    const label = (s.count ? s.count + ' · ' : '') + (status[s.status] || s.status);
+    sources.append(node('span', (names[k] || k) + ' · ' + label, 'ap-source-pill'));
+  }
+  view.append(sources);
+  if (!study.trends.length) view.append(node('p', 'Chưa có chuỗi Google Trends để đo tốc độ tăng.', 'quiet'));
+  for (const t of study.trends) {
+    const value = t.accelerating === null ? 'Thiếu kỳ so sánh hoặc dữ liệu yếu' :
+      'Thay đổi 4 tuần ' + t.percent + '% · gia tốc tối thiểu ' + t.lowerAccelerationPp + ' điểm phần trăm';
+    view.append(node('p', t.term + ' · ' + value));
+  }
+  function references(title, rows) {
+    const detail = node('details');
+    detail.append(node('summary', title + ' (' + rows.length + ')'));
+    if (!rows.length) detail.append(node('p', 'Chưa có nguồn phù hợp trong mẫu này.', 'quiet'));
+    const list = node('ul');
+    for (const r of rows) {
+      const item = node('li');
+      item.append(linkNode(r.url, r.source + ' · ' + (r.date || 'chưa rõ ngày')),
+        document.createTextNode(' — ' + [r.title, r.text].filter(Boolean).join(' · ')));
+      if (r.recentLaunch !== undefined) item.append(node('small', r.recentLaunch == null ? ' · Chưa rõ ngày ra mắt' :
+        r.recentLaunch ? ' · Trong 90 ngày' : ' · Ra mắt đã hơn 90 ngày'));
+      if (r.indexOnly) item.append(node('small', ' · Trích đoạn chưa kiểm chứng'));
+      list.append(item);
+    }
+    detail.append(list);
+    return detail;
+  }
+  if (!study.problems.length) view.append(node('p', 'Chưa tìm thấy vấn đề lặp lại trong ít nhất hai bài riêng biệt. Đọc các tín hiệu còn lại hoặc mở rộng mẫu.'));
+  for (const p of study.problems) {
+    const block = node('article', null, 'gap-panel gap-problem');
+    block.append(node('h3', p.label), node('p', p.evidenceCount + ' bài từ ' + p.sourceCount + ' nền tảng · ' + p.complaints + ' lời phàn nàn · ' + p.requests +
+      ' yêu cầu tìm giải pháp · ' + p.recentVerified + ' nguồn Mỹ đã xác minh trong 90 ngày'));
+    block.append(node('p', 'Bài đã xác minh ở Mỹ trong ba kỳ 28 ngày trọn vẹn · ' + p.periods.join(' → '), 'quiet'));
+    if (p.emergingLead) block.append(node('strong', 'Đáng kiểm tra sớm · Số bài trong mẫu tăng qua ba kỳ và có giải pháp ra mắt trong 90 ngày.'));
+    else if (!p.risingSample) block.append(node('p', 'Chưa thấy số bài đã xác minh tăng liên tiếp trong mẫu.'));
+    block.append(node('strong', p.next), references('Vấn đề khách gặp', p.evidence),
+      references('Đầu mối ra mắt sản phẩm', p.launches), references('Đối thủ có tính năng liên quan', p.competitors),
+      references('Đầu mối nguồn hàng', p.suppliers));
+    block.append(node('p', 'Truy vấn gợi ý · ' + p.query, 'quiet'));
+    const form = node('form', null, 'tools');
+    const input = field(form, 'keyword', 'Giả thuyết giải pháp bằng tiếng Anh', 'text', p.solution || '');
+    input.required = true;
+    const go = node('button', 'Chuyển sang kiểm tra cạnh tranh', 'soft');
+    const note = node('p', '', 'quiet');
+    note.setAttribute('role', 'status');
+    form.append(go, note);
+    form.onsubmit = async ev => {
+      ev.preventDefault();
+      go.disabled = true;
+      try {
+        const result = await apiPost('propose-solution', { runId: state.run.runId, problemId: p.id, keyword: input.value });
+        $('filter').value = $('search').value = '';
+        await refresh(result.run.runId);
+        $('cards').scrollIntoView({ block: 'start' });
+      } catch (err) { note.textContent = 'Chưa tạo được thẻ · ' + err.message; }
+      finally { go.disabled = false; }
+    };
+    block.append(form);
+    view.append(block);
+  }
+  if (study.unmatched.length) view.append(references('Đầu mối chưa ghép với vấn đề', study.unmatched));
+}
+
+$('scan-market').onsubmit = async ev => {
+  ev.preventDefault();
+  const example = ev.submitter === $('example');
+  const msg = $('study-status');
+  const source = $('signals').files[0], trend = $('study-trends').files[0];
+  $('discover').disabled = $('example').disabled = true;
+  msg.textContent = 'Đang thu thập và nhóm phản ánh…';
+  try {
+    if (!example && !source && !$('online').checked) throw Error('Chọn tệp tín hiệu hoặc bật nguồn tìm kiếm đã cấu hình.');
+    if (!example && ((source?.size || 0) > 240000 || (trend?.size || 0) > 500000)) throw Error('Tệp vượt giới hạn.');
+    const body = example ? { example: true } : {
+      topic: $('topic').value, search: $('online').checked,
+      signals: source ? JSON.parse(await source.text()) : [], trendCsv: trend ? await trend.text() : ''
+    };
+    const result = await apiPost('discover-problems', body);
+    selectedRunId = result.run.runId;
+    await refresh(selectedRunId);
+    msg.textContent = example ? 'Ví dụ lịch sử dùng phản ánh 2022–2023. Chưa có bằng chứng tăng trưởng hiện tại.' : 'Đã lưu lượt nghiên cứu.';
+    $('online').checked = false;
+  } catch (err) { msg.textContent = err.message; }
+  finally { $('discover').disabled = $('example').disabled = false; }
+};
+
 function renderSources() {
   const wrap = $('sources');
   if (!wrap) return;
   wrap.replaceChildren();
   const src = state.run?.sources;
   const chips = [];
-  if (src?.needs) {
+  if (src?.discovery) {
+    chips.push(['Nghiên cứu nhu cầu', src.discovery.topic]);
+  } else if (src?.needs) {
     chips.push(['Phản ánh do người dùng hoặc Muse nhập', src.needs.count]);
   } else if (src) {
     chips.push(['Diễn đàn Stack Exchange', src.community?.status === 'ok' ? `${src.community.count} cụm nỗi đau` : (src.community?.status || 'chờ')]);
@@ -678,6 +796,7 @@ function renderAll() {
   const runBtn = $('run');
   if (runBtn) runBtn.disabled = !!state.active;
 
+  displayStudy(state.run?.sources?.discovery);
   renderSources();
   renderHistorySelect();
 
@@ -687,7 +806,7 @@ function renderAll() {
     const warn = state.run.summary?.warnings?.length ? ' · Lưu ý: ' + state.run.summary.warnings[0] : '';
     setStatus(`Lượt ${state.run.runDay} (${state.run.runId}): đã đánh giá ${state.run.summary?.totalCandidatesEvaluated ?? state.candidates.length} ứng viên, hiển thị top ${state.candidates.length}.${warn}`, !!state.run.summary?.warnings?.length);
   } else {
-    setStatus('Nhập phản ánh của khách để chạy ngoại tuyến hoặc bấm “Tìm sản phẩm hôm nay” để quét các nguồn đã kết nối.');
+    setStatus('Nhập phản ánh của khách để chạy ngoại tuyến hoặc bấm “Quét danh mục khác” để quét các nguồn đã kết nối.');
   }
 
   const list = $('cards');
@@ -712,7 +831,8 @@ function renderAll() {
   });
 
   if (!visible.length) {
-    list.replaceChildren(node('p', state.candidates.length ? 'Không có thẻ nào khớp bộ lọc.' : 'Chưa có dữ liệu cho lượt này.', 'quiet'));
+    const empty = state.run?.sources?.discovery ? 'Chưa có giả thuyết sản phẩm. Đọc các nguồn ở bước 01 trước khi chọn giải pháp.' : 'Chưa có dữ liệu cho lượt này.';
+    list.replaceChildren(node('p', state.candidates.length ? 'Không có thẻ nào khớp bộ lọc.' : empty, 'quiet'));
     return;
   }
   list.replaceChildren(...visible.map(renderCard));

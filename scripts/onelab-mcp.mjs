@@ -32,6 +32,23 @@ const reviewSchema = {
 };
 export const MCP_TOOLS = [
   {
+    name: 'discover_market_problems',
+    description: 'Start from a US audience or activity, no product keyword. Supply raw public reports, reviews, launches or offers with the source URL. Set usVerified only after confirming a dated US observation. Optional search=true uses up to 11 external Brave queries and requires owner approval for API usage.',
+    annotations: { title: 'Discover market problems', readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+    inputSchema: { type: 'object', additionalProperties: false, required: ['topic'], properties: {
+      topic: str, search: { type: 'boolean', default: false }, trendCsv: str,
+      signals: records({ ...ref, title: str, text: str, kind: { type: 'string', enum: ['review', 'launch', 'discussion', 'offer'] },
+        usVerified: { type: 'boolean' } }, ['url'], 250)
+    } }
+  },
+  {
+    name: 'propose_market_solution',
+    description: 'Create a pending hypothesis for a specific problemId from a study run. English search keyword only. Competitor listings never count as validated evidence.',
+    annotations: { title: 'Propose a solution', readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    inputSchema: { type: 'object', additionalProperties: false, required: ['runId', 'problemId', 'keyword'],
+      properties: { runId: str, problemId: str, keyword: str } }
+  },
+  {
     name: 'discover_needs',
     description: 'Start an offline research run from dated US problems. Repeat the same English keyword, problem and segment for independent reports. HTTPS sources without query strings. No remote requests.',
     annotations: { title: 'Import US needs', readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
@@ -87,7 +104,7 @@ export const MCP_TOOLS = [
   },
   {
     name: 'get_today_products',
-    description: 'Read ranked product cards from the latest (or specified runId/day) autopilot run, including marketGap.status, checks, signals.review, reviewRevision, research signals, confidence, risks, marketing insights, Trends URLs, and saved Muse insights.',
+    description: 'Read ranked product cards from the latest (or specified runId/day) autopilot run, including run.sources.discovery, muse tasks, aggregate linked organic results, marketGap.status, checks, signals.review, reviewRevision, research signals, confidence, risks, marketing insights, Trends URLs, and saved Muse insights.',
     annotations: { title: 'Get Today Ranked Products', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: 'object',
@@ -219,6 +236,10 @@ function readOptionalFile(pathStr, limitBytes) {
 export function createMcpDispatcher(autopilot) {
   async function invokeTool(name, args = {}) {
     switch (name) {
+      case 'discover_market_problems':
+        return await autopilot.discoverProblems(args);
+      case 'propose_market_solution':
+        return autopilot.proposeSolution(args);
       case 'discover_needs':
         return autopilot.discoverNeeds({ records: args.records });
       case 'review_market_gap':

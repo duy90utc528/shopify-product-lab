@@ -6,6 +6,7 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import AutopilotCore from '../autopilot-core.js';
+import { discoverMarket, museQueue } from './market-discovery.mjs';
 import Gap from '../market-gap.js';
 import OrganicBrief from '../organic-brief.js';
 import Opportunity from '../opportunity-core.js';
@@ -80,6 +81,7 @@ export function createAutopilot({
     ).bind(now()).run();
   } catch { /* Table exists after migration 0019. */ }
 
+  let marketBusy = false;
   let activeRun = null;
   let activeProgress = null;
 
@@ -191,6 +193,7 @@ export function createAutopilot({
       databaseFile,
       activeRun: !!activeRun,
       sources: {
+        braveSearch: { configured: !!process.env.BRAVE_SEARCH_API_KEY, optIn: true },
         youtube: { configured: !!caps.youtube, storedVideos: ytEntities },
         plannerApi: { configured: !!caps.google_planner },
         plannerWeb: {
@@ -263,13 +266,13 @@ export function createAutopilot({
       if (intake) {
         db.prepare(`INSERT INTO autopilot_runs
           (run_id, run_day, trigger_kind, status, started_at, finished_at, sources_json, summary_json)
-          VALUES (?, ?, 'needs', 'completed', ?, ?, ?, ?)`)
-          .bind(runId, isoDay(ts), ts, ts, JSON.stringify(intake),
+          VALUES (?, ?, ?, 'completed', ?, ?, ?, ?)`)
+          .bind(runId, isoDay(ts), intake.discovery ? 'discovery' : 'needs', ts, ts, JSON.stringify(intake),
             JSON.stringify({ totalCandidatesEvaluated: cards.length, warnings: [] })).run();
       }
       const summary = JSON.parse(db.prepare('SELECT summary_json FROM autopilot_runs WHERE run_id=?').bind(runId).first().summary_json || '{}');
       db.prepare('UPDATE autopilot_runs SET summary_json=? WHERE run_id=?')
-        .bind(JSON.stringify({ ...summary, ...summarizeCards(cards) }), runId).run();
+        .bind(JSON.stringify({ ...summary, totalCandidatesEvaluated: Math.max(summary.totalCandidatesEvaluated ?? 0, cards.length), ...summarizeCards(cards) }), runId).run();
       db.prepare('DELETE FROM autopilot_candidates WHERE run_id=?').bind(runId).run();
       const stmt = db.prepare(
         `INSERT INTO autopilot_candidates (
@@ -315,6 +318,11 @@ export function createAutopilot({
     const sources = JSON.parse(row.sources_json);
     // Strip internal communityCache from API/UI view to keep response compact.
     const { communityCache: _ignored, ...publicSources } = sources || {};
+    let workspace;
+    if (candidates.some(c => c.opportunityId)) {
+      const saved = db.prepare('SELECT snapshot FROM workspaces WHERE owner_key=?').bind(ownerHash).first();
+      if (saved) workspace = JSON.parse(saved.snapshot);
+    }
     return {
       run: {
         runId: row.run_id,
@@ -327,7 +335,7 @@ export function createAutopilot({
         summary: row.summary_json ? { ...JSON.parse(row.summary_json), ...summarizeCards(candidates) } : null,
         error: row.error_message || null
       },
-      candidates
+      candidates, muse: museQueue(candidates, publicSources.discovery, workspace, isoDay(now()))
     };
   }
 
@@ -366,6 +374,8 @@ export function createAutopilot({
       planner: plannerStatusSnapshot(),
       run: loaded?.run || null,
       candidates: loaded?.candidates || [],
+      muse: loaded?.muse || [],
+      searchConfigured: !!process.env.BRAVE_SEARCH_API_KEY,
       recentRuns
     };
   }
@@ -672,6 +682,46 @@ export function createAutopilot({
     return { card: finalCard, candidates: ranked };
   }
 
+  // Preserve the problem study even when it produces zero product hypotheses.
+  async function discoverProblems(input) {
+    if (marketBusy) return { ok: false, error: 'already_running' };
+    marketBusy = true;
+    try {
+      const discovery = await discoverMarket(input, { today: isoDay(now()), token: process.env.BRAVE_SEARCH_API_KEY, sleep });
+      const runId = 'study_' + randomUUID();
+      persistRunCandidates(runId, [], { discovery });
+      return { ok: true, ...readRun(runId) };
+    } finally { marketBusy = false; }
+  }
+
+  function proposeSolution({ runId, problemId, keyword }) {
+    if (typeof runId !== 'string' || !runId) throw Error('missing_run_id');
+    const run = readRun(runId);
+    const study = run?.run.sources?.discovery;
+    const problem = study?.problems.find(x => x.id === problemId);
+    if (!problem) throw Error('unknown_problem');
+    if (typeof keyword !== 'string') throw Error('invalid_need_keyword');
+    const key = AutopilotCore.cleanSeedKeyword(keyword);
+    if (!key || key !== keyword.toLowerCase().trim() || AutopilotCore.hasSecret(keyword)) throw Error('invalid_need_keyword');
+    if (run.candidates.some(c => c.candidateKey === key)) throw Error('duplicate_solution');
+    if (run.candidates.length >= 20) throw Error('too_many_needs');
+    const complaints = problem.evidence.filter(x => x.usVerified && now() - Date.parse(x.date) < (Gap.policy.problemDays + 1) * DAY_MS).map(x => ({
+      note: (x.text || x.title).slice(0, 240), date: x.date, url: x.url
+    }));
+    const card = AutopilotCore.scoreCandidate({
+      candidateKey: key, primaryKeyword: key, productName: key, sector: 'general',
+      review: { segment: study.topic, problem: problem.label, complaints },
+      pains: [], painSites: [], painThemes: [], videos: []
+    }, 1, isoDay(now()));
+    card.problemId = problem.id;
+    const rows = db.prepare('SELECT * FROM autopilot_candidates WHERE run_id=? ORDER BY rank ASC').bind(runId).all().results;
+    if (rows.length >= 20 || rows.some(row => row.candidate_key === key)) throw Error('review_revision_conflict');
+    const cards = [...rows.map(hydrateCandidateRow), card].sort(AutopilotCore.compareCards);
+    cards.forEach((c, i) => { c.rank = i + 1; });
+    persistRunCandidates(runId, cards, null, rows);
+    return { ok: true, ...readRun(runId) };
+  }
+
   // One intake = one immutable set of candidate identities. No paid lookup, no
   // taxonomy whitelist and no fuzzy merging of different product variants.
   function discoverNeeds({ records }) {
@@ -904,6 +954,8 @@ export function createAutopilot({
   return {
     health,
     runDaily,
+    discoverProblems,
+    proposeSolution,
     discoverNeeds,
     reviewGap,
     getLatest,

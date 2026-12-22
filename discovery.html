@@ -14,8 +14,8 @@
  <header class="disc-head">
   <nav aria-label="Điều hướng"><a href="./">OneLab</a><a href="./opportunity.html">Hồ sơ cơ hội</a><a href="./keyword-lab.html">Keyword Lab</a><a href="./marketing-lab.html">Marketing Lab</a><a href="./organic-brief.html">Organic Brief</a></nav>
   <p class="eyebrow">DISCOVERY / THỊ TRƯỜNG MỸ</p>
-  <h1>Tìm từ ngách đến sản phẩm</h1>
-  <p>Tìm ứng viên để thử bán bằng TikTok, Reels hoặc Shorts. Bắt đầu từ vấn đề khách gặp, kiểm tra nhu cầu tìm kiếm, rồi ghi phản hồi trên social và cảnh demo có thể quay bằng mẫu thật.</p>
+  <h1>Tìm nhu cầu chưa được đáp ứng</h1>
+  <p>Bắt đầu từ nhóm khách và những việc họ thấy khó. Kiểm tra tốc độ tăng nhu cầu và các giải pháp đã có trước khi chọn sản phẩm.</p>
  </header>
  <section class="card" id="disc-shared-social" aria-labelledby="disc-shared-social-title" hidden>
   <h2 id="disc-shared-social-title" tabindex="-1">Bài social vừa gửi</h2>
@@ -59,14 +59,34 @@
   <p class="quiet" id="disc-historical-draft-status" role="status"></p>
  </section>
  <section class="card autopilot-today" id="autopilot-today" aria-labelledby="autopilot-title" hidden>
+  <section class="gap-study">
+   <p class="eyebrow">01 · KHÁM PHÁ NHU CẦU</p>
+   <h2>Khách đang gặp khó khăn gì?</h2>
+   <p class="quiet">Nhập một nhóm khách hoặc hoạt động bằng tiếng Anh. Không cần tên sản phẩm. Dùng dữ liệu do Muse thu thập hoặc tìm trên web khi đã cấu hình.</p>
+   <form id="autopilot-scan-market">
+    <div class="gap-fields">
+     <label>Nhóm khách hoặc hoạt động <input id="autopilot-topic" required maxlength="96" placeholder="Ví dụ · Indoor activities for dogs"></label>
+     <label>Phản ánh và giải pháp · JSON <input id="autopilot-signals" type="file" accept=".json,application/json"></label>
+     <label>Google Trends · CSV theo tuần <input type="file" id="autopilot-study-trends" accept=".csv,text/csv"></label>
+    </div>
+    <p id="autopilot-availability" class="quiet"></p>
+    <label class="check"><input type="checkbox" disabled id="autopilot-online">Tìm trên web qua Brave Search API · tối đa 11 truy vấn, có thể tính phí</label>
+    <div class="tools">
+     <button type="submit" class="primary" id="autopilot-discover">Tìm vấn đề lặp lại</button>
+     <button type="submit" formnovalidate class="soft" id="autopilot-example">Xem ví dụ · Chó lật thảm</button>
+    </div>
+    <p id="autopilot-study-status" role="status" class="quiet"></p>
+   </form>
+   <div id="autopilot-study"></div>
+  </section>
   <div class="row">
    <div>
-    <p class="eyebrow">AUTOPILOT MỸ · ORGANIC SHOPIFY · SẴN SÀNG CHO MUSE</p>
-    <h2 id="autopilot-title">Tìm sản phẩm hôm nay</h2>
+    <p class="eyebrow">02 · KIỂM TRA GIẢI PHÁP</p>
+    <h2 id="autopilot-title">Cạnh tranh, lợi nhuận và kế hoạch kiểm mẫu</h2>
     <p class="quiet">Bắt đầu từ vấn đề của khách hoặc quét các nguồn có sẵn. Điểm tín hiệu giúp chọn việc cần nghiên cứu. Chỉ ứng viên vượt cả 9 điều kiện mới được chấm điểm cơ hội và chuyển sang kiểm mẫu.</p>
    </div>
    <div class="tools">
-    <button id="autopilot-run" type="button" class="primary">Tìm sản phẩm hôm nay</button>
+    <button id="autopilot-run" type="button" class="soft">Quét danh mục khác</button>
    </div>
   </div>
   <details class="gap-start">

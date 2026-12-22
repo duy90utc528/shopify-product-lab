@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "node scripts/preview-worker.mjs",
     "local": "node scripts/preview-worker.mjs --persistent",
+    "demo:discovery": "node scripts/demo-discovery.mjs",
     "demo:gap": "node scripts/demo-market-gap.mjs",
     "doctor": "node scripts/onelab-cli.mjs doctor",
     "autopilot": "node scripts/onelab-cli.mjs run",

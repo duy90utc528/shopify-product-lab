@@ -1213,6 +1213,7 @@ function recomputeCard(card, updates = {}, today) {
     agentInsight: updates.agentInsight !== undefined ? updates.agentInsight : card.agentInsight
   };
   const next = scoreCandidate(merged, card.rank || 1, today);
+  if (card.problemId) next.problemId = card.problemId;
   next.reviewRevision = card.reviewRevision ?? 0;
   if (card.opportunityId) next.opportunityId = card.opportunityId;
   return next;

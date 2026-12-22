@@ -42,6 +42,11 @@ export async function runCli(argv = process.argv.slice(2), { open = openLocalAut
         '  doctor                                        Check runtime, SQLite, API keys & Keyword Planner status',
         '  run [--scopes s1,s2] [--planner N] [--limit N] [--no-youtube]',
         '                                                Run daily multi-source product discovery & scoring',
+        '  discover-problems --topic "..." [--file signals.json] [--csv trends.csv] [--search]',
+        '                                                Mine demand before naming products. --search opts into up to 11 API calls.',
+        '  propose-solution --run-id ID --problem ID --keyword "..."',
+        '                                                Create a research card for a problem, never auto-approve it',
+        '  muse-queue [--run-id ID]                      Show only next actions, blockers and permitted sample checks',
         '  discover-needs --file JSON                    Group US problem records into a new offline run',
         '  review-gap --run-id ID --candidate KEY --revision N --file JSON [--price USD]',
         '                                                Replace market evidence, rerank and check eligibility',
@@ -85,6 +90,21 @@ export async function runCli(argv = process.argv.slice(2), { open = openLocalAut
             if (flags.verbose) process.stderr.write(`[${p.stage}] ${p.message}\n`);
           }
         });
+        break;
+      }
+      case 'discover-problems':
+        out = await ap.discoverProblems({
+          topic: flags.topic, search: flags.search === true,
+          signals: typeof flags.file === 'string' ? JSON.parse(readTextFile(flags.file, 240000)) : [],
+          trendCsv: typeof flags.csv === 'string' ? readTextFile(flags.csv, 500000) : ''
+        });
+        break;
+      case 'propose-solution':
+        out = ap.proposeSolution({ runId: flags['run-id'], problemId: flags.problem, keyword: flags.keyword });
+        break;
+      case 'muse-queue': {
+        const current = ap.getLatest({ runId: flags['run-id'] });
+        out = { ok: !!current.run, runId: current.run?.runId, actions: current.muse };
         break;
       }
       case 'discover-needs':

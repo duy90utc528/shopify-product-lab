@@ -253,3 +253,12 @@
 .ap-card.verdict-skip{border-left-color:#a7442b;opacity:1}
 .ap-card,.gap-drawer,.gap-research,.gap-row,.ap-cards{min-width:0}
 @media(max-width:540px){.gap-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.gap-pills .gap-state{font-size:.72rem}.gap-counts .gap-state{font-size:.79rem;padding:5px 8px}}
+.gap-study{border-bottom:1px solid #ceddd4;margin-bottom:22px;padding:4px 0 18px}
+.gap-study h2,.gap-study h3{margin:4px 0 10px}
+.gap-study form{padding:12px 0}
+.gap-study .gap-fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.gap-problem{margin-top:12px;overflow-wrap:anywhere}
+.gap-problem .tools{align-items:end}
+.gap-problem a{color:#12583e;text-decoration:underline}
+.gap-study #autopilot-study{overflow-wrap:anywhere}
+.gap-study #autopilot-study>details{margin-top:12px}
