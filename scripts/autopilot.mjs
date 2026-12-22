@@ -317,7 +317,7 @@ export function createAutopilot({
     candidates.forEach((c, i) => { c.rank = i + 1; });
     const sources = JSON.parse(row.sources_json);
     // Strip internal communityCache from API/UI view to keep response compact.
-    const { communityCache: _ignored, ...publicSources } = sources || {};
+    const { communityCache: _ignored, dailyIndex: _rawIndex, ...publicSources } = sources || {};
     let workspace;
     if (candidates.some(c => c.opportunityId)) {
       const saved = db.prepare('SELECT snapshot FROM workspaces WHERE owner_key=?').bind(ownerHash).first();

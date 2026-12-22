@@ -2,6 +2,8 @@
 
 ## Market Gap & Emerging Product Discovery Engine
 
+**[Xem kết quả quét công khai ngày 22/12/2026](docs/scans/2026-12-22.md)** · [Cách tự động thu thập hằng ngày](docs/DAILY-MARKET.md). Dùng `npm run market:daily -- --plan` để xem ba chủ đề ban đầu. Mục Discovery hiển thị cả vấn đề lặp lại, nguồn bị hạn chế và giải pháp đã có trên thị trường.
+
 **Khách gặp khó khăn gì, nhu cầu có tăng và còn điều gì đối thủ làm chưa tốt?** Bắt đầu từ nhóm khách hoặc hoạt động. Chỉ chọn sản phẩm sau khi đọc bằng chứng. Thử trên bản cục bộ bằng **Discovery → Xem ví dụ · Chó lật thảm** hoặc chạy `npm run demo:discovery` với Node.js 22.13 trở lên.
 
 - Hai bài cũ cho thấy chó lật thảm. Một sản phẩm Walmart đã quảng bá giác hút. Cần kiểm tra nhu cầu hiện tại và khác biệt thực tế. Kết quả ví dụ là **0 sản phẩm đủ điều kiện kiểm mẫu**.

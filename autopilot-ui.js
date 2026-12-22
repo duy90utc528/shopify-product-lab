@@ -646,9 +646,39 @@ function displayStudy(study) {
     ? 'Chưa cấu hình tìm kiếm. Nhập tệp từ Muse hoặc xem ví dụ có nguồn.'
     : 'Tìm kiếm trực tuyến tùy chọn. Kết quả chỉ là đầu mối nghiên cứu.';
   if (!study) return;
+  if (study.daily) {
+    const d = study.daily;
+    const label = d.channel === 'brave' ? 'Brave Search' : 'Tệp kết quả tìm kiếm';
+    view.append(node('p', 'BÁO CÁO HẰNG NGÀY · ' + d.day + ' · ' + label, 'eyebrow'));
+    const nav = node('div', null, 'tools');
+    for (const r of state.recentRuns.filter(r => r.trigger === 'daily' && r.runDay === d.day)) {
+      const button = node('button', r.summary?.topic || r.runId, 'soft');
+      button.type = 'button';
+      button.disabled = r.runId === state.run.runId;
+      button.onclick = () => { selectedRunId = r.runId; refresh(selectedRunId); };
+      nav.append(button);
+    }
+    view.append(nav);
+  }
   view.append(node('h3', study.topic), node('p', study.unique + ' tín hiệu riêng biệt · ' + study.duplicates +
     ' trùng · ' + study.discarded + ' bị bỏ qua · ' + study.problems.length + ' vấn đề lặp lại · ' + study.requests + ' lượt gọi API', 'quiet'));
-  const status = { imported: 'đã nhập', not_scanned: 'chưa quét', skipped: 'đã dừng',
+  if (study.daily) {
+    const d = study.daily;
+    const detail = node('article', null, 'gap-panel');
+    detail.append(node('h3', 'Hệ thống phát hiện gì?'),
+      node('p', d.newDiscussions + ' thảo luận mới thấy · ' + d.discussions + ' trong mẫu theo dõi · ' + d.dated + ' có thông tin ngày'),
+      node('p', 'Cụm lặp trong các bài có câu hỏi hoặc phàn nàn · ' +
+        (d.terms.map(t => t.word + ' (' + t.mentions + ')').join(' · ') || 'Chưa đủ dữ liệu')));
+    if (d.alternative) detail.append(node('strong', 'Kiểm tra nhu cầu thay thế “' + d.alternative.avoid + '”'),
+      node('p', d.alternative.urls.length + ' bài có cách diễn đạt từ chối hoặc khó sử dụng. Đọc từng nguồn để xác minh.'),
+      ...d.alternative.urls.map((url, i) => linkNode(url, 'Bài ' + (i + 1) + ' ↗ ')));
+    if (d.focus) detail.append(node('p', 'Từ khóa hệ thống tự mở rộng · ' + d.focus));
+    detail.append(node('p', 'Trending Now Mỹ 24 giờ · ' + (d.trend.checked ?
+      d.trend.checked + ' tiêu đề · ' + (d.trend.matched.join(', ') || 'Không trùng khớp') : 'Chưa đọc được'), 'quiet'),
+      node('p', 'Số bài mới thấy phụ thuộc vào phạm vi quét. Cần Trends theo tuần và bằng chứng Mỹ trước khi kết luận.', 'quiet'));
+    view.append(detail);
+  }
+  const status = { restricted: 'hạn chế truy cập', no_usable_rows: 'không có bài hợp lệ', quota: 'hết hạn mức', imported: 'đã nhập', not_scanned: 'chưa quét', skipped: 'đã dừng',
     empty: 'chưa có kết quả', unavailable: 'không truy cập được', ok: 'đã tìm' };
   const sources = node('div', null, 'gap-pills');
   const names = { reddit: 'Reddit', facebook: 'Facebook', tiktok: 'TikTok', kickstarter: 'Kickstarter', ali1688: '1688',
@@ -785,7 +815,7 @@ function renderHistorySelect() {
     const o = document.createElement('option');
     o.value = r.runId;
     const top = r.summary?.topScore != null ? ` · Cơ hội ${r.summary.topScore}/100` : '';
-    o.textContent = `${r.runDay} (${r.trigger})${top} · ${r.status}`;
+    o.textContent = `${r.runDay} (${r.summary?.topic || r.trigger})${top} · ${r.status}`;
     if (r.runId === currentVal) o.selected = true;
     sel.append(o);
   });

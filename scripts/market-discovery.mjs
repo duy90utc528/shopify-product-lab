@@ -9,7 +9,7 @@ import Trends from '../research-trends.js';
 import { isUnsafeText, productName } from './product-signals.mjs';
 
 const DAY = 86400000;
-const sites = {
+export const sites = {
   reddit: 'reddit.com', facebook: 'facebook.com', tiktok: 'tiktok.com',
   kickstarter: 'kickstarter.com', ali1688: '1688.com', taobao: 'taobao.com',
   amazon: 'amazon.com', walmart: 'walmart.com', temu: 'temu.com',
@@ -37,7 +37,7 @@ const clean = (v, n) => (typeof v === 'string' ? v.replace(/<[^>]*>/g, ' ').repl
 const validDay = (d, today) => typeof d === 'string' && /^\d{4}-\d\d-\d\d$/.test(d) &&
   Number.isFinite(Date.parse(d)) && new Date(d).toISOString().slice(0, 10) === d && d <= today;
 
-function canonical(raw) {
+export function canonical(raw) {
   if (typeof raw !== 'string' || raw.length > 1800 || Core.hasSecret(raw)) return null;
   try {
     const u = new URL(raw);
@@ -50,6 +50,11 @@ function canonical(raw) {
       const id = path.match(/\/comments\/([a-z\d]+)/i)?.[1];
       if (id) path = '/comments/' + id.toLowerCase();
     }
+    if (source === 'kickstarter') path = path.replace(/\/(?:faqs|description|comments|posts|rewards)$/i, '');
+    if (source === 'tiktok' && /^\/shop\/pdp\//.test(path)) {
+      const url = Opportunity.reference('https://' + host + path);
+      return url && { source: 'tiktokShop', url };
+    }
     if (source === 'taobao' && /^\d+$/.test(u.searchParams.get('id') || '')) {
       return { source, url: 'https://' + host + path + '?id=' + u.searchParams.get('id') };
     }
@@ -59,25 +64,26 @@ function canonical(raw) {
   } catch { return null; }
 }
 
-function collect(rows, today, indexed = false) {
+export function collect(rows, today, indexed = false) {
   const items = [];
   for (const row of rows) {
     const ref = canonical(row?.url);
     const title = clean(row?.title, 130), text = clean(row?.text, 480);
     const date = indexed ? null : row?.date || null;
+    const indexOnly = indexed || row?.indexOnly === true;
     if (!ref || !(title || text) || !safe(row.text ?? '') || !safe(row.title ?? '') || !safe(text) || !safe(title) || (date && !validDay(date, today))) continue;
     const kind = !indexed && row.kind === 'review' && shops.includes(ref.source) ? 'review'
       : shops.includes(ref.source) ? 'competitor' : supply.includes(ref.source) ? 'supplier'
       : ref.source === 'kickstarter' || (ref.source === 'tiktok' && (row.kind === 'launch' || /\b(?:unboxing|new product|prototype)\b/i.test(title))) ? 'launch'
       : 'discussion';
     items.push({ ...ref, date, title, text, kind,
-      usVerified: !indexed && row.usVerified === true && !!date,
-      indexOnly: indexed });
+      usVerified: !indexOnly && row.usVerified === true && !!date,
+      indexOnly });
   }
   return items;
 }
 
-function dedup(rows) {
+export function dedup(rows) {
   const urls = new Set(), texts = new Set();
   return rows.filter(x => {
     const fingerprint = (x.text || x.title).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
@@ -147,16 +153,17 @@ function mine(rows, topic, today) {
     b.evidence.length - a.evidence.length || b.requests - a.requests || a.id.localeCompare(b.id)).slice(0, 8);
 }
 
-async function searchSite(source, query, token, fetchImpl) {
+export async function searchSite(source, query, token, fetchImpl, freshness = null) {
   const url = new URL('https://api.search.brave.com/res/v1/web/search');
   url.search = new URLSearchParams({ q: 'site:' + sites[source] + ' ' + query, count: '12',
     country: ['ali1688', 'taobao'].includes(source) ? 'all' : 'us', result_filter: 'web' });
+  if (freshness) url.searchParams.set('freshness', freshness);
   const res = await fetchImpl(url, { headers: { 'X-Subscription-Token': token, Accept: 'application/json' },
     redirect: 'error', signal: AbortSignal.timeout(10000) });
   if (!res.ok) return { status: 'http_' + res.status, rows: [] };
   const payload = await res.json();
   if (!Array.isArray(payload?.web?.results)) return { status: 'unavailable', rows: [] };
-  const rows = payload.web.results.slice(0, 12).filter(r => canonical(r.url)?.source === source)
+  const rows = payload.web.results.slice(0, 12).filter(r => canonical(r?.url)?.source === source)
     .map(r => ({ title: r.title, text: r.description, url: r.url }));
   return { status: rows.length ? 'ok' : 'empty', rows };
 }
@@ -205,7 +212,7 @@ export async function discoverMarket(input, { today, token, fetchImpl = fetch, s
     const pick = kind => matches.filter(x => x.kind === kind).slice(0, 10);
     const competitors = pick('competitor');
     const suppliers = pick('supplier');
-    const launches = pick('launch').map(x => ({ ...x, recentLaunch: x.date ? Date.parse(today) - Date.parse(x.date) <= 90 * DAY : null }));
+    const launches = pick('launch').map(x => ({ ...x, recentLaunch: x.date && !x.indexOnly ? Date.parse(today) - Date.parse(x.date) <= 90 * DAY : null }));
     const freshLaunches = launches.filter(x => x.recentLaunch);
     const solution = [...freshLaunches, ...suppliers, ...launches.filter(x => x.recentLaunch == null)]
       .map(x => Core.cleanSeedKeyword(productName(x.title))).find(Boolean) || null;

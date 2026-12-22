@@ -58,7 +58,7 @@ Chạy ngay trong bộ nhớ, không lưu vào dữ liệu cá nhân và không 
 
 Mỗi mục nhập có `url` và `text` hoặc `title`. Dùng `date` dạng YYYY-MM-DD cho ngày bài viết hoặc ngày ra mắt thực tế. Chỉ điền `usVerified: true` khi đã kiểm tra ngày, địa lý và nội dung. Gắn `kind: "review"` cho phản ánh trên sàn và `kind: "launch"` cho video ra mắt. Không đưa thông tin cá nhân, cookie hay bí mật vào tệp. Kết quả tìm từ chỉ mục luôn là đầu mối chưa kiểm chứng. Nên chạy lượt mới bằng dữ liệu đã xác minh để đo tốc độ.
 
-Luồng trực tuyến mặc định tắt. Đặt biến môi trường `BRAVE_SEARCH_API_KEY` cho tiến trình cục bộ rồi bật trên giao diện, truyền `--search` hoặc `search: true`. Mỗi lượt gửi chủ đề và từ gợi ý tìm kiếm tới Brave, tối đa 11 truy vấn có thể tính phí. Dừng khi dịch vụ từ chối quyền, yêu cầu thanh toán hoặc giới hạn tốc độ. Kiểm tra quyền sử dụng và lưu dữ liệu của gói dịch vụ trước khi bật. Google Trends dùng tệp CSV riêng. Chưa có lịch tự động thu thập.
+Luồng trực tuyến mặc định tắt. Đặt biến môi trường `BRAVE_SEARCH_API_KEY` cho tiến trình cục bộ rồi bật trên giao diện, truyền `--search` hoặc `search: true`. Mỗi lượt gửi chủ đề và từ gợi ý tìm kiếm tới Brave, tối đa 11 truy vấn có thể tính phí. Dừng khi dịch vụ từ chối quyền, yêu cầu thanh toán hoặc giới hạn tốc độ. Kiểm tra quyền sử dụng và lưu dữ liệu của gói dịch vụ trước khi bật. Google Trends dùng tệp CSV riêng. Để thu thập theo ngày, dùng [luồng nhiều chủ đề](DAILY-MARKET.md) với hạn mức riêng.
 
 ## Tại sao thay đổi
 

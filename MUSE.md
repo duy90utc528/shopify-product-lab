@@ -83,6 +83,8 @@ Opens loopback server at `http://127.0.0.1:4174` (prints a one-time session laun
 
 ## 5. Daily Autonomous Operating SOP for Muse
 
+Start with [daily activity discovery](docs/DAILY-MARKET.md). Run `node scripts/collect-market.mjs --plan` before selecting any SKU. A public search bridge can provide `--feed` with no API key. Use `--preview` to get follow-up queries before the daily write. Review each topic by runId and read the cited evidence. Keep restricted sources explicit. Never infer US origin from search geography or a launch date from a crawl timestamp.
+
 1. Call `check_health`. Report clearly if `YOUTUBE_API_KEY` or Keyword Planner session is missing/rejected.
 2. Read dated US complaints and collect sources before proposing a solution. Use `discover_market_problems` before choosing a product. Investigate suggested features and contrary listings. Only then call `propose_market_solution`. Use `discover_needs` if independent observations already have a solution keyword. Respect the configured source limits.
 3. Inspect `marketGap.checks` via `get_today_products`. Verify variant, delivered price, shipping time to the same US ZIP and the buyer's reason to choose the shop. Document counterevidence. Missing or inaccessible sources remain unknown.
