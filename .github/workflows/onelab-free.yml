@@ -1,0 +1,44 @@
+name: OneLab Free
+on:
+  schedule:
+    # 05:17 Asia/Ho_Chi_Minh. Off the busy top of the UTC hour.
+    - cron: '17 22 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main, codex/free-autonomous-engine]
+    paths:
+      - .github/workflows/onelab-free.yml
+      - scripts/free-engine/**
+      - test/free-engine.test.mjs
+
+concurrency:
+  group: onelab-free-${{ github.ref }}
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  publish:
+    if: github.repository == 'duy90utc528/shopify-product-lab' && github.event.repository.visibility == 'public'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Validate the free data build offline
+        run: node --test test/free-engine.test.mjs
+      - name: Read previous publication without checking out its files
+        run: bash scripts/free-engine/branch.sh prepare
+      - name: Build the daily OneLab research dataset
+        run: node scripts/free-engine/build.mjs "$RUNNER_TEMP/onelab-publication"
+      - name: Publish only the three generated files
+        if: github.ref == 'refs/heads/main'
+        env:
+          PUBLISH_TOKEN: ${{ github.token }}
+        run: bash scripts/free-engine/branch.sh publish
