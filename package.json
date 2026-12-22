@@ -8,6 +8,7 @@
     "dev": "node scripts/preview-worker.mjs",
     "local": "node scripts/preview-worker.mjs --persistent",
     "market:daily": "node scripts/collect-market.mjs",
+    "demo:evidence": "node scripts/demo-market-evidence.mjs",
     "demo:discovery": "node scripts/demo-discovery.mjs",
     "demo:gap": "node scripts/demo-market-gap.mjs",
     "doctor": "node scripts/onelab-cli.mjs doctor",

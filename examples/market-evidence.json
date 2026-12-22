@@ -1,0 +1,126 @@
+{
+  "day": "2026-12-22",
+  "topics": [
+    {
+      "topic": "walking dogs in winter",
+      "research": {
+        "profile": {
+          "query": "dog paw cleaner",
+          "chinaQuery": "狗狗手动洗脚杯",
+          "requireAll": [
+            [
+              "paw"
+            ],
+            [
+              "cup",
+              "mudbuster"
+            ]
+          ],
+          "exclude": [
+            "bundle",
+            "electric",
+            "automatic",
+            "wipes",
+            "foam",
+            "mat",
+            "tray"
+          ]
+        },
+        "series": [
+          {
+            "query": "dog paw cleaner",
+            "geo": "US",
+            "metric": "searches",
+            "start": "2025-11",
+            "values": [
+              9100,
+              9100,
+              11000,
+              11000,
+              9100,
+              6100,
+              5000,
+              3300,
+              2700,
+              3300,
+              4100,
+              5000
+            ],
+            "url": "https://www.kwstrends.com/keywords/us/dog-paw-cleaner"
+          },
+          {
+            "url": "https://www.asinsight.com/market-analysis/US/dog-paw-cleaner",
+            "metric": "amazonTop50Units",
+            "query": "dog paw cleaner",
+            "geo": "US",
+            "start": "2025-08",
+            "values": [
+              194500,
+              189100,
+              185900,
+              198800,
+              181700,
+              217100,
+              217800,
+              206900,
+              212100,
+              129000,
+              236300,
+              228100
+            ]
+          }
+        ],
+        "pages": [
+          {
+            "day": "2026-12-22",
+            "url": "https://www.loyalbondpet.com/products/pet-paw-cleaner-cup",
+            "title": "Pingyang Changbao · Pet paw cleaner cup",
+            "text": "1688: detail.1688.com/offer/1048466218870.html. MOQ 1 pc. Purchase price S ¥5.50 / M ¥7.50 + ¥5 domestic shipping"
+          },
+          {
+            "day": "2026-12-22",
+            "url": "https://www.taouq.com/id-X3WdqVehGtXaPAYWVrIVmOCBtg-k5v00GfRMoVWd59S3/",
+            "title": "爪爪仓库 · 狗狗手动洗脚杯",
+            "text": "券后价格17.8 在售价格19.8 下单商城淘宝"
+          },
+          {
+            "day": "2026-12-22",
+            "url": "https://shop.tiktok.com/us/pdp/portable-dog-paw-washer-by-pet-n-pet-soft-bristles-travel-size-mess-free-clean/1731228925526709136",
+            "title": "Pet N Pet portable dog paw washer cup",
+            "units": 1,
+            "text": "-20%$17.04$21.30 $7.48 shipping on this order"
+          },
+          {
+            "day": "2026-12-22",
+            "url": "https://shop.tiktok.com/us/pdp/1732928944661172712",
+            "title": "Reversible silicone dog paw cleaning cup",
+            "units": 1,
+            "text": "$4.44 $7.99 shipping on this order"
+          }
+        ],
+        "offers": [
+          {
+            "day": "2026-12-22",
+            "url": "https://www.walmart.com/ip/535601352",
+            "title": "Dexas MudBuster dog paw washer petite light gray",
+            "priceUsd": 8.69,
+            "units": 1
+          },
+          {
+            "day": "2026-12-22",
+            "url": "https://www.amazon.com/dp/B01N64DCPR",
+            "sourceUrl": "https://www.xydc.com/opendata/asin-research/US/B01N64DCPR",
+            "title": "Dexas MudBuster dog paw cleaner medium blue",
+            "priceUsd": 14.99,
+            "units": 1
+          },
+          {
+            "day": "2026-12-22",
+            "url": "https://www.temu.com/professional-7-in-1-dog-paw-cleaner-for-dogs-and-cats--1-portable-paw-washer-1-bath-brush-2-dog-toothbrushes-3-absorbent-towels-fits--to-2-inches-wide-small-black-metal-material-g-605765557417176.html",
+            "title": "Dog paw cleaner cup bundle with brush and towels"
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -636,6 +636,80 @@ function renderCard(card) {
   return article;
 }
 
+function dailyEvidencePanel(data) {
+  const panel = node('article', null, 'gap-panel');
+  const names = {ali1688:'1688', taobao:'Taobao', amazon:'Amazon', walmart:'Walmart', temu:'Temu', tiktokShop:'TikTok Shop', trends:'Google Trends'};
+  const money = (c,unit='$') => c == null ? 'chưa rõ' : unit + (c/100).toFixed(2);
+  const pc = v => v == null ? 'chưa đủ dữ liệu' : (v > 0 ? '+' : '') + v.toLocaleString('vi-VN') + '%';
+  panel.append(node('h3', 'Đối chiếu sau khi tìm vấn đề' + (data.query ? ' · ' + data.query : '')));
+  if (data.chinaQuery) panel.append(node('p','Từ khóa tìm nguồn hàng · ' + data.chinaQuery,'quiet'));
+  const stock = node('details');
+  stock.append(node('summary','Lịch sử thu thập · ba kỳ 28 ngày đã kết thúc'));
+  for (const [site,sample] of Object.entries(data.sample)) {
+    stock.append(node('p',site + ' · số ngày đọc được ' + sample.coverage.join(' / ') +
+      (sample.periods ? ' · số URL mới thấy ' + sample.periods.totals.map(n => n ?? '—').join(' / ') +
+        ' · ' + pc(sample.periods.changePct) : ' · chưa đủ hai kỳ')));
+  }
+  stock.append(node('p','Mẫu phụ thuộc phạm vi tìm kiếm. Mức thay đổi này chỉ mô tả các liên kết mới thấy.','quiet'));
+  panel.append(stock);
+  for (const s of data.series) {
+    const label = s.metric === 'searches' ? 'Lượt tìm kiếm ước tính tại Mỹ' : 'Số sản phẩm bán ước tính của 50 tin Amazon Mỹ';
+    const line = node('p');
+    line.append(linkNode(s.url,label + ' ↗'), document.createTextNode(' · ' + s.start + ' → ' + s.end +
+      ' · tháng cuối ' + s.last.toLocaleString('vi-VN') + ' · so với tháng trước ' + pc(s.changePct) +
+      ' · ba tháng gần nhất so với ba tháng trước ' + pc(s.threeMonths.changePct) +
+      ' · so với đỉnh ' + pc(s.peakGapPct) + ' · cách ngày quét ' + s.ageDays + ' ngày'));
+    panel.append(line);
+  }
+  if (!data.series.length && !data.weekly) panel.append(node('p','Chưa có lịch sử tìm kiếm cho truy vấn này.','quiet'));
+  if (data.weekly?.stale) panel.append(node('p','Chuỗi Trends đã cũ. Cần cập nhật tuần mới.'));
+  const suppliers = node('details');
+  suppliers.append(node('summary','Nguồn hàng · ' + data.suppliers.length + ' lựa chọn'));
+  for (const s of data.suppliers) {
+    const line = node('p');
+    line.append(linkNode(s.sourceUrl || s.url,names[s.site] + ' · ' + s.title + ' ↗'),
+      document.createTextNode(' · ' + (s.variant || 'chưa rõ cỡ') + ' · ' + money(s.priceFen,'¥') +
+        (s.promoFen ? ' · ưu đãi ' + money(s.promoFen,'¥') : '') +
+        ' · tối thiểu ' + (s.moq ?? 'chưa rõ') + ' · phí nội địa ' + money(s.domesticFen,'¥') +
+        (s.onePcDomesticFen ? ' · một chiếc gồm phí nội địa ' + money(s.onePcDomesticFen,'¥') : '') +
+        (s.fresh ? '' : ' · giá cũ') + (s.origin === 'reported' ? ' · nguồn trung gian ' : ' ')));
+    if (s.sourceUrl && s.url) line.append(linkNode(s.url, 'Mở trên sàn ↗'));
+    suppliers.append(line);
+  }
+  panel.append(suppliers, node('p','Giá tại Trung Quốc chưa gồm chi phí giao tới Mỹ. Cần báo giá cùng mẫu cho ba ZIP.','quiet'));
+  const c = data.competition;
+  const offers = node('details');
+  offers.append(node('summary', 'So sánh trên bốn sàn · ' + c.offers.length + ' tin'));
+  const labels = {same:'cùng mẫu', similar:'cùng loại theo tiêu đề', other:'khác loại hoặc bộ', unknown:'chưa khớp'};
+  for (const [site,summary] of Object.entries(c.coverage)) {
+    offers.append(node('h4',names[site] + ' · ' + summary.listings + ' tin · ' + summary.confirmed + ' đã xác nhận cùng mẫu và ZIP'));
+    if (summary.askingRangeCents) {
+      const [min,max] = summary.askingRangeCents;
+      offers.append(node('p','Giá niêm yết trong mẫu, chưa kiểm tra cùng mẫu và vận chuyển · ' + money(min) +
+        (min === max ? '' : ' – ' + money(max)), 'quiet'));
+    }
+    for (const row of c.offers.filter(r => r.site === site)) {
+      const line = node('p');
+      line.append(linkNode(row.sourceUrl || row.url,row.title + ' ↗'),
+        document.createTextNode((row.variant ? ' · ' + row.variant : '') + ' · ' + labels[row.match] + ' · hàng ' + money(row.priceCents) +
+          ' · giao ' + money(row.shippingCents) + ' · tổng ' + money(row.totalCents) +
+          (row.zip ? ' · ZIP ' + row.zip : '') + (row.days ? ' · ' + row.days + ' ngày' : '') +
+          (!row.current ? ' · giá cũ' : '') + (row.origin === 'reported' ? ' · nguồn trung gian' :
+            row.origin === 'indexed' ? ' · trích đoạn' : '') + (row.verdict === 'undercut' ? ' · đối thủ có lợi thế' : '')));
+      offers.append(line);
+    }
+  }
+  if (c.lowestCents != null) panel.append(node('p','Tổng hàng và giao thấp nhất trong mẫu tham khảo ' + money(c.lowestCents) +
+    ' · nếu bán bằng mức này, vốn giao tối đa ' + money(c.landedLimitCents) + ' theo ngưỡng ' + c.maxLandedPct + '%.'));
+  panel.append(offers, node('strong',c.decision === 'undercut' ? 'Có đối thủ cùng mẫu, giá và thời gian giao bằng hoặc tốt hơn.' :
+    c.decision === 'review' ? 'Đã có đối chiếu cùng ZIP. Tiếp tục kiểm tra độ phủ và chi phí.' : 'Chưa đủ bằng chứng để kết luận lợi thế cạnh tranh.'));
+  for (const [k,v] of Object.entries(data.providers)) if (v !== 'ok') {
+    panel.append(node('p', names[k] + ' · ' + (v === 'missing_key' ? 'chưa cấu hình khóa' : v === 'empty' ? 'chưa có dữ liệu' : 'chưa đọc được dữ liệu hợp lệ'), 'quiet'));
+  }
+  if (data.skippedPages) panel.append(node('p',data.skippedPages + ' trang chưa nhận diện được định dạng.','quiet'));
+  return panel;
+}
+
 function displayStudy(study) {
   const view = $('study');
   view.replaceChildren();
@@ -677,6 +751,7 @@ function displayStudy(study) {
       d.trend.checked + ' tiêu đề · ' + (d.trend.matched.join(', ') || 'Không trùng khớp') : 'Chưa đọc được'), 'quiet'),
       node('p', 'Số bài mới thấy phụ thuộc vào phạm vi quét. Cần Trends theo tuần và bằng chứng Mỹ trước khi kết luận.', 'quiet'));
     view.append(detail);
+    if (d.evidence) view.append(dailyEvidencePanel(d.evidence));
   }
   const status = { restricted: 'hạn chế truy cập', no_usable_rows: 'không có bài hợp lệ', quota: 'hết hạn mức', imported: 'đã nhập', not_scanned: 'chưa quét', skipped: 'đã dừng',
     empty: 'chưa có kết quả', unavailable: 'không truy cập được', ok: 'đã tìm' };

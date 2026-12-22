@@ -2,6 +2,8 @@
 
 ## Market Gap & Emerging Product Discovery Engine
 
+**[Nhu cầu, nguồn hàng và cạnh tranh ngày 22/12/2026](docs/scans/2026-12-22-evidence.md)** · [Cách đo và chạy hằng ngày](docs/MARKET-EVIDENCE.md). Chạy `npm run demo:evidence` để xem hai chuỗi lịch sử, giá 1688/Taobao và năm tin bán trên bốn sàn. Bản thử đọc dữ liệu công khai đã lưu và không cần khóa.
+
 **[Xem kết quả quét công khai ngày 22/12/2026](docs/scans/2026-12-22.md)** · [Cách tự động thu thập hằng ngày](docs/DAILY-MARKET.md). Dùng `npm run market:daily -- --plan` để xem ba chủ đề ban đầu. Mục Discovery hiển thị cả vấn đề lặp lại, nguồn bị hạn chế và giải pháp đã có trên thị trường.
 
 **Khách gặp khó khăn gì, nhu cầu có tăng và còn điều gì đối thủ làm chưa tốt?** Bắt đầu từ nhóm khách hoặc hoạt động. Chỉ chọn sản phẩm sau khi đọc bằng chứng. Thử trên bản cục bộ bằng **Discovery → Xem ví dụ · Chó lật thảm** hoặc chạy `npm run demo:discovery` với Node.js 22.13 trở lên.

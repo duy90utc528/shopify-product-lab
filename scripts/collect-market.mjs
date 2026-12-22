@@ -30,6 +30,7 @@ export async function collectOnce({ directory = localDataDirectory(), feed, prev
   if (feed === null) throw Error('invalid_daily_feed');
   if (preview) {
     if (!feed) throw Error('preview_needs_feed');
+    if (options.keys) throw Error('preview_offline_only');
     const result = await dailyDiscovery({ feed, today: feed.day, now, ...options });
     return { day: result.day, preview: true, reports: result.reports.map(r => summary(r.study)) };
   }
@@ -48,9 +49,13 @@ export async function collectOnce({ directory = localDataDirectory(), feed, prev
     const cached = dailyRows(db, day);
     if (cached.length) return { day, cached: true, requests: 0,
       reports: cached.map(r => summary(JSON.parse(r.sources_json).discovery, r.run_id)) };
-    const old = db.prepare("SELECT run_day,json_extract(sources_json,'$.dailyIndex') AS observations,json_extract(sources_json,'$.discovery.topic') AS topic FROM autopilot_runs WHERE trigger_kind='daily' AND run_day>=? AND run_day<? ORDER BY run_day DESC")
+    const old = db.prepare(`SELECT run_day,
+      json_extract(sources_json,'$.dailyIndex') AS observations,
+      json_extract(sources_json,'$.discovery.daily.sources') AS channels,
+      json_extract(sources_json,'$.discovery.topic') AS topic
+      FROM autopilot_runs WHERE trigger_kind='daily' AND run_day>=? AND run_day<? ORDER BY run_day DESC`)
       .bind(dayOf(now - 89 * 86400000), day).all().results;
-    const history = old.map(r => ({ topic: r.topic, day: r.run_day, rows: JSON.parse(r.observations) || [] }));
+    const history = old.map(r => ({ topic: r.topic, day: r.run_day, sources: JSON.parse(r.channels) || {}, rows: JSON.parse(r.observations) || [] }));
     const result = await dailyDiscovery({ today: day, feed, history, now, ...options });
     const reports = result.reports.map(({study}, i) => summary(study, 'market_' + day + '_' + (i + 1)));
     db.transaction(() => {
@@ -59,7 +64,8 @@ export async function collectOnce({ directory = localDataDirectory(), feed, prev
         VALUES (?,?,'daily',?,?,?,?,?)`);
       for (const [i, {study,rows,daily}] of result.reports.entries()) {
         const incomplete = Object.values(daily.sources).some(s => !['ok','empty'].includes(s.status) ||
-          (s.followup && !['ok','empty'].includes(s.followup))) || daily.trend.status !== 'ok';
+          (s.followup && !['ok','empty'].includes(s.followup))) || daily.trend.status !== 'ok' ||
+          Object.values(daily.evidence.providers).some(status => !['ok','empty'].includes(status));
         const info = { totalCandidatesEvaluated: 0, topic: study.topic, warnings: incomplete ? ['Có nguồn chưa đọc được.'] : [] };
         const dailyIndex = rows.filter(r => r.kind === 'discussion');
         insert.bind(reports[i].runId, day, incomplete ? 'partial' : 'completed', now - i, now,
@@ -89,6 +95,17 @@ async function main(args) {
   const watch = args.includes('--watch'), preview = args.includes('--preview');
   const live = args.includes('--search'), input = args.includes('--feed');
   if (live === input || (watch && !live) || (preview && live)) throw Error('choose_--search_or_--feed');
+  const connect = args.includes('--connect');
+  if (connect && !live) throw Error('connect_requires_search');
+  const keys = connect ? { SERPAPI_KEY: process.env.SERPAPI_KEY, ONEBOUND_KEY: process.env.ONEBOUND_KEY,
+    ONEBOUND_SECRET: process.env.ONEBOUND_SECRET } : undefined;
+  let profiles;
+  if (args.includes('--profiles')) {
+    const path = get('--profiles');
+    if (statSync(path).size > 50000) throw Error('profiles_too_large');
+    try { profiles = JSON.parse(readFileSync(path, 'utf8')); } catch { throw Error('invalid_profiles'); }
+    if (!profiles || typeof profiles !== 'object' || Array.isArray(profiles)) throw Error('invalid_profiles');
+  }
   const token = live ? process.env.BRAVE_SEARCH_API_KEY : undefined;
   if (live && !token) throw Error('search_key_missing');
   const directory = args.includes('--data-dir') ? get('--data-dir') : localDataDirectory();
@@ -100,9 +117,11 @@ async function main(args) {
   }
   for (;;) {
     try {
-      const output = await collectOnce({directory, feed, preview, token, topics});
+      const output = await collectOnce({directory, feed, preview, token, topics, profiles, keys});
       console.log(JSON.stringify(output, null, 2));
-      if (!watch && !output.reports.some(r => Object.values(r.sources).some(s => ['ok','empty','no_usable_rows'].includes(s.status)))) process.exitCode = 2;
+      const scanned = r => r.evidence?.series.length || r.evidence?.weekly || r.evidence?.suppliers.length ||
+        r.evidence?.competition.offers.length || Object.values(r.sources).some(s => ['ok','empty','no_usable_rows'].includes(s.status));
+      if (!watch && !output.reports.some(scanned)) process.exitCode = 2;
     } catch (err) {
       if (!watch) throw err;
       console.error('Daily collection failed', dayOf(Date.now()), err.message);

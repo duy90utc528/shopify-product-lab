@@ -2,6 +2,8 @@
 
 Đọc [kết quả thực tế ngày 22/12/2026](scans/2026-12-22.md) để thấy đầu vào, cách truy vấn thay đổi và những bằng chứng khiến một phương án phải dừng.
 
+[Đo tăng trưởng, kết nối 1688/Taobao và so sánh cạnh tranh](MARKET-EVIDENCE.md) hướng dẫn bổ sung `research` vào từng chủ đề, sử dụng `--profiles` và bật tùy chọn `--connect` khi đã có khóa.
+
 ## Hai cách chạy
 
 | Cách chạy | Nguồn và nơi nhận kết quả |

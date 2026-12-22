@@ -4,6 +4,7 @@ import { parseSearchPages } from './public-search-feed.mjs';
 import { setTimeout as delay } from 'node:timers/promises';
 import { canonical, collect, dedup, discoverMarket, searchSite, sites } from './market-discovery.mjs';
 import { mineContexts, alternativeTest } from './problem-mining.mjs';
+import { profile, marketEvidence } from './market-evidence.mjs';
 import Core from '../autopilot-core.js';
 import { isUnsafeText } from './product-signals.mjs';
 
@@ -114,7 +115,7 @@ function makeProblem(entry, level, leads) {
 }
 
 export async function dailyDiscovery({ feed, topics = activities, today, token, fetchImpl = fetch,
-  history = [], sleep = delay, now = Date.now() } = {}) {
+  history = [], profiles = {}, keys, sleep = delay, now = Date.now() } = {}) {
   if (!trustedDay(today)) throw Error('invalid_daily_date');
   if (feed !== undefined) {
     if (!feed || feed.day !== today || !Array.isArray(feed.topics) || feed.topics.some(t => !t || typeof t !== 'object') || (feed.trending && !Array.isArray(feed.trending))) throw Error('invalid_daily_feed');
@@ -178,13 +179,23 @@ export async function dailyDiscovery({ feed, topics = activities, today, token, 
     entry.priority = (recurring?.priority ?? Math.min(8, entry.groups[0]?.priority || 0)) + (entry.alternative ? 5 : 0);
     entry.marketQuery = entry.focus && entry.groups.length ? entry.focus + ' alternatives' : null;
   }
+  // Apply follow-up profiles only after activity discovery and ranking inputs.
+  for (const e of entries) {
+    const input = feed?.topics[e.index].research;
+    e.plan = profile(input?.profile ?? profiles[e.topic] ?? (e.focus ? { query:e.focus.slice(0,100).trim() } : null));
+    if (input && !e.plan) throw Error('missing_market_profile');
+  }
   const ranked = entries.slice().sort((a,b) => b.priority - a.priority || a.index - b.index);
   const due = ranked.filter(x => x.marketQuery).slice(0, 2);
   for (const e of ranked) {
     e.marketDue = due.includes(e);
     // The bridge may already have captured additional sites in an earlier pass.
     if (!e.marketDue && !(feed && comparison.some(k => feed.topics[e.index].sources?.[k]))) continue;
-    for (const site of comparison) e.current.push(...await lookup(e, site, e.marketQuery));
+    for (const site of comparison) {
+      const custom = feed?.topics[e.index].research?.profile || profiles[e.topic];
+      const q = custom ? (['ali1688','taobao'].includes(site) && e.plan.chinaQuery || e.plan.query) : e.marketQuery;
+      e.current.push(...await lookup(e, site, q));
+    }
   }
 
   const reports = [];
@@ -202,6 +213,12 @@ export async function dailyDiscovery({ feed, topics = activities, today, token, 
         matched: trendTitles.filter(t => t === compact(e.topic) || (t.split(' ').length >= 2 &&
           matchWords({ title: t, text: '' }, terms.map(g => g.word)) && matchWords({ title: t, text: '' }, compact(e.topic).split(' ').filter(w => w.length >= 4)))) },
       sources: e.sources, channel: feed ? 'bridge' : 'brave' };
+    daily.evidence = await marketEvidence({topic:e.topic, day:today, history, leads,
+      input:feed?.topics[e.index].research, plan:e.plan, keys:e.marketDue ? keys : undefined, fetchImpl});
+    if (daily.evidence.weekly) {
+      const {values, ...measurement} = daily.evidence.weekly;
+      study.trends.push(measurement);
+    }
     study.problems.unshift(...terms.map((_, i) => makeProblem(e, i, leads)));
     const used = new Set(study.problems.flatMap(p => [...p.evidence,...p.launches,...p.suppliers,...p.competitors].map(r => r.url)));
     study.unmatched = signals.filter(r => !used.has(r.url)).slice(0,20);
@@ -211,6 +228,8 @@ export async function dailyDiscovery({ feed, topics = activities, today, token, 
     study.daily = daily;
     study.requests = feed ? 0 : Object.values(e.sources).reduce((n,m) => n + Number(m.status !== 'skipped') +
       Number(!!m.followup && m.followup !== 'skipped'), 0);
+    study.requests += daily.evidence.requests;
+    requests += daily.evidence.requests;
     study.collected = Object.values(e.sources).reduce((n,m) => n + m.received, 0);
     study.unique = rows.length;
     study.duplicates = e.current.length - rows.length;
