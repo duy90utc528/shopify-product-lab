@@ -106,7 +106,7 @@ async function serveAutopilot(req, res, url) {
   if (!String(req.headers['content-type'] || '').startsWith('application/json')) {
     return reply(415, { error: 'invalid_content_type' });
   }
-  const limit = action === 'attach-trends' ? 750 * 1024 : 65536;
+  const limit = ['attach-trends', 'discover-needs', 'review-gap'].includes(action) ? 750 * 1024 : 65536;
   const bytes = await localRequestBody(req, limit);
   if (!bytes) return reply(400, { error: 'invalid_body' });
   let body;
@@ -130,6 +130,11 @@ async function serveAutopilot(req, res, url) {
       }
       autopilot.runDaily(opts).catch(() => {});
       return reply(202, { ok: true, started: true, progress: autopilot.getLatest().progress });
+    }
+    if (action === 'discover-needs') return reply(200, autopilot.discoverNeeds({ records: body?.records }));
+    if (action === 'review-gap') {
+      const result = autopilot.reviewGap(body);
+      return reply(result.ok ? 200 : result.error === 'review_revision_conflict' ? 409 : 422, result);
     }
     if (action === 'attach-trends') {
       const result = autopilot.attachTrends({

@@ -40,7 +40,12 @@ Free Keyword Planner US setup (no paid API):
 }
 ```
 
+Read [the market review policy](docs/MARKET-GAP.md) first. A ranking is research triage. Never select a fixed number of products to test.
+
 Available MCP tools (with read/write annotations):
+
+- `discover_needs` *(write)* — group dated, independently verified US complaints by solution keyword into a local run. No external calls.
+- `review_market_gap` *(write)* — replace the full review after reading signals.review and reviewRevision. Report every blocker and preserve earlier evidence.
 - `check_health` *(read)* — inspect Node, SQLite, API keys, and Keyword Planner session health.
 - `run_daily_autopilot` *(write)* — collect Stack Exchange pains + YouTube Shorts US + Google Taxonomy + Google Trending RSS + Keyword Planner US, score 0–100, generate deterministic evaluation & marketing insights, and persist to SQLite.
 - `get_today_products` *(read)* — fetch ranked product cards, score breakdown, evidence links, Trends URLs, and saved agent insights.
@@ -48,7 +53,7 @@ Available MCP tools (with read/write annotations):
 - `analyze_trends_csv` *(write)* — attach Google Trends 12-month weekly CSV and/or Related Queries (Rising) + test retail price to a card and recalculate 4-week momentum + 0–100 score.
 - `generate_organic_brief` *(read)* — build Shopify SEO draft + blog outline + 4 video clips × 3 channels (Facebook Reels, TikTok, YouTube Shorts) + UTM CSV + Markdown.
 - `save_agent_insight` *(write)* — write Muse Spark's deep marketing insights, custom hooks, scripts, objections, and next actions directly back onto the product card in SQLite.
-- `list_opportunities` *(read)* / `create_opportunity` *(write)* — promote winning products into OneLab's Opportunity workbench.
+- `list_opportunities` *(read)* / `create_opportunity` *(write)* — promote eligible candidates into OneLab's Opportunity workbench.
 
 ## 3. Direct Shell CLI (Alternative to MCP)
 
@@ -58,8 +63,7 @@ node scripts/onelab-cli.mjs run --planner 5 --limit 10
 node scripts/onelab-cli.mjs today
 node scripts/onelab-cli.mjs attach-trends --candidate "reusable pet hair roller" --csv multiTimeline.csv --property shopping --price 29
 node scripts/onelab-cli.mjs save-insight --candidate "reusable pet hair roller" --file muse-insight.json
-node scripts/onelab-cli.mjs brief --candidate "reusable pet hair roller" --format markdown
-node scripts/onelab-cli.mjs promote --candidate "reusable pet hair roller" --price 29
+npm run demo:gap
 ```
 
 ## 4. Browser UI (Optional visual dashboard)
@@ -72,11 +76,11 @@ Opens loopback server at `http://127.0.0.1:4174` (prints a one-time session laun
 ## 5. Daily Autonomous Operating SOP for Muse
 
 1. Call `check_health`. Report clearly if `YOUTUBE_API_KEY` or Keyword Planner session is missing/rejected.
-2. Call `run_daily_autopilot` (`limit: 10`, `maxPlannerLookups: 5`).
-3. Review the top 3–5 ranked cards from `get_today_products`.
-4. For the strongest 2–3 cards, open their `trendsUrls.shopping12m` and `trendsUrls.shopping90dRising` links in Chromium (when accessible without CAPTCHA), download the weekly CSV, and call `analyze_trends_csv` to lock in the 4-week momentum verdict (`alive` / `steady` / `cooling` / `spike`).
-5. Synthesize deep marketing insights (emotional triggers, objection handlers, 3-second visual hooks, and 3-channel short-form scripts) and persist them to each top card with `save_agent_insight`.
-6. Call `generate_organic_brief` for the top winner(s) and `create_opportunity` when ready for supplier quoting & sample testing.
+2. Read dated US complaints and collect sources before proposing a solution. Use `discover_needs` for independent observations or `run_daily_autopilot` for research leads. Respect the configured source limits.
+3. Inspect `marketGap.checks` via `get_today_products`. Verify variant, delivered price, shipping time to the same US ZIP and the buyer's reason to choose the shop. Document counterevidence. Missing or inaccessible sources remain unknown.
+4. Attach the exact US weekly Web or Shopping Trends series via `analyze_trends_csv`. Save the complete review using `review_market_gap`, with runId, candidateKey, revision from reviewRevision, priceUsd and review. Re-read on revision conflict.
+5. Exclude `reject` and list missing proof for `pending`. Only `eligible` can enter sample validation. Use marketGap.score for relative order and keep the shortlist empty if no card qualifies.
+6. Only then prepare a draft brief or create an opportunity. Never interpret eligibility as sales, approval to buy samples or permission to publish.
 
 ## 6. Hard Rules
 

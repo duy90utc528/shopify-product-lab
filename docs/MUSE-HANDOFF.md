@@ -7,7 +7,7 @@ Tài liệu này dùng để giao toàn bộ thư mục `onelab` cho **Meta Muse
 - **Runtime duy nhất:** `Node.js >= 22.13.0` (dùng sẵn `node:sqlite`, không cần `npm install`, không cần Docker).
 - **1 kho dữ liệu chung:** `~/.onelab/workspace.sqlite` (hoặc tùy chỉnh bằng biến `ONELAB_LOCAL_DATA_DIR`).
 - **3 cửa điều khiển dùng chung 1 lõi:**
-  1. **MCP Server `stdio`:** `node scripts/onelab-mcp.mjs` (Muse gọi trực tiếp 9 tool chuẩn JSON-RPC 2.0 có phân quyền Đọc / Ghi).
+  1. **MCP Server `stdio`:** `node scripts/onelab-mcp.mjs` (Muse gọi trực tiếp 11 tool chuẩn JSON-RPC 2.0 có phân quyền Đọc / Ghi).
   2. **JSON CLI:** `node scripts/onelab-cli.mjs <command>` (Muse gọi trực tiếp qua shell nếu không nối MCP).
   3. **Giao diện web local:** `npm run local` → `http://127.0.0.1:4174/discovery.html` (xem thẻ sản phẩm, thả Trends CSV, đọc insight do chính Muse ghi ngược vào SQLite).
 
@@ -43,13 +43,10 @@ Anh có thể gửi nguyên đoạn dưới đây cho Muse sau khi chép repo `o
 ```text
 Đọc tệp MUSE.md trong thư mục onelab.
 1. Kiểm tra môi trường bằng `node scripts/onelab-cli.mjs doctor` (hoặc MCP tool `check_health`).
-2. Chạy quét sản phẩm Mỹ hôm nay bằng `run_daily_autopilot` (hoặc `node scripts/onelab-cli.mjs run --planner 5 --limit 10`).
-3. Đọc danh sách sản phẩm xếp hạng bằng `get_today_products`.
-4. Với top 3 sản phẩm điểm cao nhất:
-   - Mở link Google Trends US (Google Shopping 12 tháng & Rising 90 ngày) có sẵn trong `trendsUrls`, tải CSV nếu truy cập bình thường không gặp CAPTCHA, rồi gắn vào thẻ bằng `analyze_trends_csv` để chốt đà 4 tuần.
-   - Phân tích sâu insight marketing (nỗi đau, rào cản mua, 3 hook hình ảnh 3 giây đầu, kịch bản ngắn cho Facebook Reels / TikTok traffic free / YouTube Shorts) và lưu ngược vào chính thẻ sản phẩm trong OneLab bằng `save_agent_insight`.
-   - Xuất trọn gói SEO + Multi-channel Organic Brief bằng `generate_organic_brief`.
-5. Báo cáo lại cho tôi top 3 sản phẩm kèm điểm minh bạch, độ tin cậy, lý do đáng thử, rủi ro và kế hoạch quay tuần này. Tuyệt đối không bịa doanh số hay số liệu khi thiếu nguồn.
+2. Đọc docs/MARKET-GAP.md. Nhập phản ánh có nguồn bằng discover_needs hoặc dùng run_daily_autopilot để tìm đầu mối nghiên cứu.
+3. Gọi get_today_products. Kiểm tra nhu cầu chưa được đáp ứng, so đối thủ cùng ZIP và xác minh báo giá cùng SKU. Gắn Trends đúng từ khóa bằng analyze_trends_csv.
+4. Dùng review_market_gap để lưu bằng chứng, đọc lại kết quả và báo cáo lý do loại hoặc dữ liệu còn thiếu.
+5. Chỉ chuẩn bị kiểm mẫu hoặc nội dung nháp cho marketGap.status = eligible. Nếu không có ứng viên đạt, báo 0 và dừng. Không tự đặt hàng hay đăng bài.
 ```
 
 ## 5. Bảo toàn dữ liệu & Sao lưu

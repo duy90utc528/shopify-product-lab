@@ -42,6 +42,9 @@ export async function runCli(argv = process.argv.slice(2), { open = openLocalAut
         '  doctor                                        Check runtime, SQLite, API keys & Keyword Planner status',
         '  run [--scopes s1,s2] [--planner N] [--limit N] [--no-youtube]',
         '                                                Run daily multi-source product discovery & scoring',
+        '  discover-needs --file JSON                    Group US problem records into a new offline run',
+        '  review-gap --run-id ID --candidate KEY --revision N --file JSON [--price USD]',
+        '                                                Replace market evidence, rerank and check eligibility',
         '  today [--day YYYY-MM-DD] [--run-id ID]        Print ranked product cards & marketing insights',
         '  planner --keyword "..." [--candidate KEY]     Query US Keyword Planner (optional attach to candidate)',
         '  attach-trends --candidate KEY [--csv FILE] [--rising FILE] [--property shopping|web|youtube] [--price USD]',
@@ -81,6 +84,18 @@ export async function runCli(argv = process.argv.slice(2), { open = openLocalAut
           onProgress: p => {
             if (flags.verbose) process.stderr.write(`[${p.stage}] ${p.message}\n`);
           }
+        });
+        break;
+      }
+      case 'discover-needs':
+      case 'review-gap': {
+        if (typeof flags.file !== 'string') throw Error('missing_file');
+        const payload = JSON.parse(readTextFile(flags.file, 750 * 1024));
+        if (command === 'discover-needs') out = ap.discoverNeeds({ records: payload });
+        else out = ap.reviewGap({
+          runId: flags['run-id'], candidateKey: flags.candidate,
+          review: payload, revision: typeof flags.revision === 'string' ? Number(flags.revision) : null,
+          priceUsd: typeof flags.price === 'string' ? Number(flags.price) : undefined
         });
         break;
       }

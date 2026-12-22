@@ -6,6 +6,7 @@
 <script defer src="./supplier-request.js"></script>
 <script defer src="./tiktok-shop-watch.js"></script>
 <script defer src="./product-radar.js"></script>
+<script defer src="./market-gap.js"></script>
 <script defer src="./autopilot-core.js"></script>
 <script defer src="./autopilot-ui.js"></script>
 </head><body>
@@ -62,12 +63,24 @@
    <div>
     <p class="eyebrow">AUTOPILOT MỸ · ORGANIC SHOPIFY · SẴN SÀNG CHO MUSE</p>
     <h2 id="autopilot-title">Tìm sản phẩm hôm nay</h2>
-    <p class="quiet">Tự động gom nỗi đau Stack Exchange, YouTube Shorts US, Google Taxonomy, đối chiếu Keyword Planner Mỹ, chấm điểm ưu tiên 0–100 kèm đánh giá &amp; marketing insight. Thiếu nguồn chấm 0 và hạ độ tin cậy.</p>
+    <p class="quiet">Bắt đầu từ vấn đề của khách hoặc quét các nguồn có sẵn. Điểm tín hiệu giúp chọn việc cần nghiên cứu. Chỉ ứng viên vượt cả 9 điều kiện mới được chấm điểm cơ hội và chuyển sang kiểm mẫu.</p>
    </div>
    <div class="tools">
     <button id="autopilot-run" type="button" class="primary">Tìm sản phẩm hôm nay</button>
    </div>
   </div>
+  <details class="gap-start">
+   <summary>+ Bắt đầu từ vấn đề của khách Mỹ</summary>
+   <form id="autopilot-intake">
+    <p class="quiet">Ghi một phản ánh có nguồn và giả thuyết giải pháp. Dùng từ khóa riêng cho từng biến thể. Có thể thêm phản ánh khác trên thẻ.</p>
+    <div id="autopilot-need-fields" class="gap-fields"></div>
+    <div class="tools">
+     <label>Hoặc nhập lô JSON thay cho biểu mẫu <input type="file" accept=".json,application/json" id="autopilot-needs-file"></label>
+     <button id="autopilot-create-needs" type="submit" class="primary">Tạo lượt nghiên cứu</button>
+    </div>
+    <p id="autopilot-intake-status" role="status" class="quiet"></p>
+   </form>
+  </details>
   <div class="tools ap-controls">
    <label class="check"><input id="autopilot-scope-home" type="checkbox" checked>Sắp xếp nhà cửa</label>
    <label class="check"><input id="autopilot-scope-pet" type="checkbox" checked>Dọn lông &amp; thú cưng</label>
@@ -85,14 +98,14 @@
   </div>
   <p id="autopilot-status" class="ap-status" role="status"></p>
   <div id="autopilot-sources" class="ap-sources"></div>
+  <div id="autopilot-counts" class="gap-counts"></div>
   <div class="tools ap-filters">
    <label>Lọc kết luận
     <select id="autopilot-filter">
      <option value="">Tất cả sản phẩm</option>
-     <option value="test_now">Nên test ngay</option>
-     <option value="need_demand">Thiếu dữ liệu nhu cầu Mỹ</option>
-     <option value="check_more">Kiểm tra thêm</option>
-     <option value="skip">Bỏ qua</option>
+     <option value="eligible">Đủ điều kiện kiểm mẫu</option>
+     <option value="pending">Chờ xác minh</option>
+     <option value="reject">Loại khỏi vòng thử</option>
     </select>
    </label>
    <label>Tìm sản phẩm <input id="autopilot-search" type="search" maxlength="80" placeholder="vd: pet hair, lid, drawer…"></label>

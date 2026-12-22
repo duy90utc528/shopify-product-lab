@@ -5,13 +5,14 @@
 (function(root){
 'use strict';
 
-const SCHEMA = 'onelab-autopilot/v1';
+const Gap = typeof module !== 'undefined' ? require('./market-gap.js') : root.OneLabMarketGap;
+const SCHEMA = 'onelab-autopilot/v2';
 const WEIGHTS = Object.freeze({ demand: 30, pain: 20, video: 20, trends: 15, organicFit: 15 });
 const VERDICT_LABELS = Object.freeze({
-  test_now: 'Nên test ngay',
-  check_more: 'Kiểm tra thêm',
+  test_now: 'Đủ điều kiện kiểm mẫu',
+  check_more: 'Chờ xác minh',
   need_demand: 'Thiếu dữ liệu nhu cầu Mỹ',
-  skip: 'Bỏ qua'
+  skip: 'Loại khỏi vòng thử'
 });
 const CONFIDENCE_LABELS = Object.freeze({
   high: 'Độ tin cậy cao',
@@ -561,9 +562,8 @@ function normalizePlannerEvidence(keyword, report, readOn = null, source = 'goog
   if (!rows.length) {
     return { status: 'not_reported', source, readOn, period: report.period || null, monthlyVolume: null, months: [], ideas: [] };
   }
-  const exact = rows.find(r => slugify(r.keyword) === target) ||
-    rows.find(r => slugify(r.keyword).includes(target) || target.includes(slugify(r.keyword))) ||
-    rows[0];
+  // Related terms are useful ideas, never the measured volume of the requested term.
+  const exact = rows.find(r => slugify(r.keyword) === target);
   const vol = Number.isSafeInteger(exact?.monthlyVolume) ? exact.monthlyVolume
     : (Number.isSafeInteger(exact?.volume) ? exact.volume : null);
   const months = Array.isArray(exact?.monthly)
@@ -577,11 +577,11 @@ function normalizePlannerEvidence(keyword, report, readOn = null, source = 'goog
   })).filter(r => r.keyword && !hasSecret(r.keyword));
 
   return {
-    status: vol !== null || ideas.some(i => i.volume !== null) ? 'ok' : 'not_reported',
+    status: vol !== null ? 'ok' : 'not_reported',
     source,
     readOn: readOn || (report.runAt ? String(report.runAt).slice(0, 10) : null),
     period: Array.isArray(report.period) && report.period.length === 2 ? report.period.map(String) : null,
-    matchedKeyword: exact ? lower(exact.keyword, 80) : target,
+    matchedKeyword: exact ? lower(exact.keyword, 80) : null,
     monthlyVolume: vol,
     months,
     ideas
@@ -890,7 +890,7 @@ function scoreOrganicFit(candidate) {
   };
 }
 
-function buildInsights(candidate, breakdown, totalScore, confidence, verdict) {
+function buildInsights(candidate, breakdown, verdict, marketGap) {
   const cluster = candidate.cluster || matchCluster(candidate.primaryKeyword);
   const priceBand = cluster?.priceBand || [20, 42];
   const whyTest = [];
@@ -944,7 +944,7 @@ function buildInsights(candidate, breakdown, totalScore, confidence, verdict) {
   const stopConditions = [
     'Đăng tối thiểu 10 clip mẫu thật (đổi 3 góc hook) qua Reels, TikTok và Shorts: nếu tỷ lệ bấm link hồ sơ < 1,5% hoặc giữ chân 3 giây đầu < 25% → đổi góc hoặc dừng.',
     'Khi trang sản phẩm đạt 150 phiên truy cập organic đúng từ khóa/video nhưng 0 lượt thêm giỏ hàng → kiểm lại giá, ảnh thật và ưu đãi trước khi nhập thêm hàng.',
-    'Nếu báo giá giao tận tay US (landed + phí cổng + hoàn trả) ăn quá 65% giá bán dự kiến → không chạy.'
+    'Dừng nếu vốn hàng gồm vận chuyển và thuế vượt 35% giá bán tại bất kỳ ZIP nào đã kiểm tra.'
   ];
 
   // Marketing Insights ("eyes marketing inside")
@@ -1045,13 +1045,11 @@ function buildInsights(candidate, breakdown, totalScore, confidence, verdict) {
     rising: candidate.rising || []
   };
 
-  const summary = verdict === 'test_now'
-    ? `Đạt ${totalScore}/100 (${CONFIDENCE_LABELS[confidence]}): đủ cả nhu cầu tìm kiếm Mỹ lẫn bằng chứng thực tế để lập Organic Brief và quay mẫu thử ngay.`
-    : verdict === 'need_demand'
-    ? `Đạt ${totalScore}/100 (${CONFIDENCE_LABELS[confidence]}): tín hiệu nỗi đau/video và độ hợp organic tốt, nhưng đang thiếu Keyword Planner Mỹ (0/30) để chốt volume trước khi đặt mẫu.`
-    : verdict === 'check_more'
-    ? `Đạt ${totalScore}/100 (${CONFIDENCE_LABELS[confidence]}): có cơ sở đáng theo dõi; nên bổ sung CSV Google Trends 12 tháng và kiểm tra kỹ biên lãi thực tế.`
-    : `Đạt ${totalScore}/100 (${CONFIDENCE_LABELS[confidence]}): chưa đủ tín hiệu an toàn hoặc chạm yếu tố rủi ro — ưu tiên sản phẩm xếp trên.`;
+  const summary = marketGap.next;
+  if (candidate.review?.problem) {
+    organicBriefSeed.audience = candidate.review.segment || buyerTrigger;
+    organicBriefSeed.pains = [candidate.review.problem, ...candidate.review.complaints.map(x => x.note)];
+  }
 
   return {
     evaluation: {
@@ -1093,7 +1091,9 @@ function buildInsights(candidate, breakdown, totalScore, confidence, verdict) {
 /**
  * Scores a single merged candidate and builds the full UI/API/MCP product card.
  */
-function scoreCandidate(candidate, rank = 1) {
+function scoreCandidate(candidate, rank = 1, today = new Date().toISOString().slice(0, 10)) {
+  const review = Gap.normalizeReview(candidate.review ?? {}, today, hasSecret);
+  candidate = { ...candidate, review };
   const demand = scoreDemand(candidate.planner);
   const pain = scorePain(candidate);
   const video = scoreVideo(candidate);
@@ -1112,17 +1112,14 @@ function scoreCandidate(candidate, rank = 1) {
       ? 'medium'
       : 'low';
 
-  let verdict;
-  if (organicFit.restricted) verdict = 'skip';
-  else if (trends.available && trends.verdict === 'cooling' && score < 55) verdict = 'skip';
-  else if (score >= 65 && confidence === 'high') verdict = 'test_now';
-  else if (!demand.available && score >= 30) verdict = 'need_demand';
-  else if (score >= 42) verdict = 'check_more';
-  else verdict = 'skip';
-
-  const { evaluation, marketingInsights, organicBriefSeed } = buildInsights(candidate, breakdown, score, confidence, verdict);
+  const marketGap = Gap.assess(candidate, organicFit.restricted, today);
+  const verdict = marketGap.status === 'reject' ? 'skip'
+    : marketGap.status === 'eligible' ? 'test_now'
+    : !candidate.trends ? 'need_demand' : 'check_more';
+  const { evaluation, marketingInsights, organicBriefSeed } = buildInsights(candidate, breakdown, verdict, marketGap);
 
   const evidenceLinks = [
+    ...review.complaints.map(x => ({ kind: 'complaint', label: 'Phản ánh US', title: x.note, url: x.url })),
     ...candidate.pains.slice(0, 4).filter(p => p.url).map(p => ({ kind: 'community', label: p.site || 'Stack Exchange', title: p.title, url: p.url })),
     ...(candidate.videos || []).slice(0, 4).filter(v => v.url).map(v => ({ kind: 'youtube', label: v.channel || 'YouTube US', title: v.title, url: v.url })),
     ...(candidate.radarBonus || []).slice(0, 2).filter(r => r.url).map(r => ({ kind: r.source, label: r.source, title: r.title, url: r.url }))
@@ -1130,6 +1127,7 @@ function scoreCandidate(candidate, rank = 1) {
 
   return {
     schema: SCHEMA,
+    reviewRevision: 0,
     rank,
     candidateKey: candidate.candidateKey,
     productName: candidate.productName,
@@ -1138,7 +1136,8 @@ function scoreCandidate(candidate, rank = 1) {
     sectorLabel: SECTOR_LABELS[candidate.sector] || SECTOR_LABELS.general,
     score,
     maxScore: 100,
-    scoreLabel: 'Điểm ưu tiên thử (không phải dự báo doanh số)',
+    scoreLabel: 'Điểm tín hiệu nghiên cứu',
+    marketGap,
     confidence,
     confidenceLabel: CONFIDENCE_LABELS[confidence],
     verdict,
@@ -1151,6 +1150,7 @@ function scoreCandidate(candidate, rank = 1) {
     evidenceLinks,
     // Keep raw normalized signals so recomputeCard can re-score deterministically when Trends CSV or price is attached.
     signals: {
+      review,
       planner: candidate.planner || null,
       trends: candidate.trends || null,
       rising: Array.isArray(candidate.rising) ? candidate.rising : [],
@@ -1174,22 +1174,24 @@ function scoreCandidate(candidate, rank = 1) {
 /**
  * Ranks a list of extracted candidates, returning top N full scored cards.
  */
-function rankCandidates(candidates, { limit = 10 } = {}) {
-  const scored = (Array.isArray(candidates) ? candidates : []).map(c => scoreCandidate(c, 0));
-  const confRank = { high: 3, medium: 2, low: 1 };
-  scored.sort((a, b) =>
-    b.score - a.score ||
-    confRank[b.confidence] - confRank[a.confidence] ||
-    (b.breakdown.pain.score + b.breakdown.video.score) - (a.breakdown.pain.score + a.breakdown.video.score) ||
-    a.candidateKey.localeCompare(b.candidateKey)
-  );
-  return scored.slice(0, Math.max(1, Math.min(20, limit))).map((card, i) => ({ ...card, rank: i + 1 }));
+function compareCards(a, b) {
+  const order = { eligible: 0, pending: 1, reject: 2 };
+  const problems = c => c.signals.review.complaints.length + c.signals.pains.length;
+  return order[a.marketGap.status] - order[b.marketGap.status] ||
+    (b.marketGap.score ?? 0) - (a.marketGap.score ?? 0) ||
+    Number(!!problems(b)) - Number(!!problems(a)) ||
+    b.score - a.score || problems(b) - problems(a) || a.candidateKey.localeCompare(b.candidateKey);
+}
+
+function rankCandidates(candidates, { limit = 10, today } = {}) {
+  const scored = (Array.isArray(candidates) ? candidates : []).map(c => scoreCandidate(c, 0, today));
+  return scored.sort(compareCards).slice(0, Math.max(1, Math.min(20, limit))).map((card, i) => ({ ...card, rank: i + 1 }));
 }
 
 /**
  * Re-scores an existing stored card after attaching Trends CSV, Rising queries, retail price, Keyword Planner, or Muse insight.
  */
-function recomputeCard(card, updates = {}) {
+function recomputeCard(card, updates = {}, today) {
   if (!card || typeof card !== 'object' || !card.signals) throw Error('invalid_card');
   const cluster = matchCluster(card.primaryKeyword);
   const priceUsd = updates.priceUsd !== undefined
@@ -1203,13 +1205,15 @@ function recomputeCard(card, updates = {}) {
     sector: card.sector,
     cluster,
     ...card.signals,
+    review: updates.review ?? card.signals.review,
     planner: updates.planner !== undefined ? updates.planner : card.signals.planner,
     trends: updates.trends !== undefined ? updates.trends : card.signals.trends,
     rising: updates.rising !== undefined ? updates.rising : card.signals.rising,
     priceUsd,
     agentInsight: updates.agentInsight !== undefined ? updates.agentInsight : card.agentInsight
   };
-  const next = scoreCandidate(merged, card.rank || 1);
+  const next = scoreCandidate(merged, card.rank || 1, today);
+  next.reviewRevision = card.reviewRevision ?? 0;
   if (card.opportunityId) next.opportunityId = card.opportunityId;
   return next;
 }
@@ -1296,6 +1300,7 @@ const api = Object.freeze({
   extractCandidates,
   normalizePlannerEvidence,
   scoreCandidate,
+  compareCards,
   rankCandidates,
   recomputeCard,
   normalizeAgentInsight,

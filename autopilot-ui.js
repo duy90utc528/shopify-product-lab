@@ -147,6 +147,189 @@ function renderMuseInsight(insight) {
   return box;
 }
 
+// Evidence editor. All user text is written via textContent/value.
+function field(container, key, label, type = 'text', value = '') {
+  const wrap = node('label', label);
+  const el = node(Array.isArray(type) ? 'select' : 'input');
+  el.name = key;
+  if (Array.isArray(type)) {
+    for (const [v, title] of [['', 'Chưa rõ'], ...type]) el.append(new Option(title, v));
+  } else {
+    el.type = type;
+    if (type === 'number') {
+      el.min = key === 'variableUsd' ? '0' : key === 'days' ? '1' : '0.01';
+      el.step = key === 'days' ? '1' : '0.01';
+    }
+    if (key === 'zip') { el.pattern = '[0-9]{5}'; el.inputMode = 'numeric'; }
+    if (type === 'url') el.placeholder = 'https://…';
+  }
+  el.value = value ?? '';
+  wrap.append(el);
+  container.append(wrap);
+  return el;
+}
+
+function readFields(wrap) {
+  const record = {};
+  for (const el of wrap.querySelectorAll('input,select')) {
+    if (el.disabled || !el.value.trim()) continue;
+    record[el.name] = el.type === 'number' ? el.valueAsNumber : el.value.trim();
+  }
+  return record;
+}
+
+const siteOptions = Object.keys(OneLabMarketGap.markets).map(k => [k, OneLabMarketGap.markets[k]]);
+const sameOptions = [['same', 'Tương đương'], ['different', 'Khác tính năng'], ['absent', 'Chưa tìm thấy']];
+const rowFields = {
+  complaints: [['note', 'Phản ánh của khách Mỹ'], ['url', 'Nguồn', 'url'], ['date', 'Ngày đăng', 'date']],
+  comparisons: [['site', 'Sàn', siteOptions], ['match', 'Đánh giá', sameOptions], ['note', 'Bằng chứng / truy vấn đã kiểm tra'],
+    ['priceUsd', 'Giá tới tay ($)', 'number'], ['days', 'Giao (ngày)', 'number'], ['zip', 'ZIP'],
+    ['url', 'Liên kết trên sàn', 'url'], ['date', 'Ngày xem', 'date']],
+  quotes: [['zip', 'ZIP'], ['landedUsd', 'Vốn giao ($)', 'number'], ['days', 'Giao (ngày)', 'number'],
+    ['url', 'Nguồn báo giá', 'url'], ['date', 'Ngày báo giá', 'date']]
+};
+
+function rowEditor(form, title, key, rows) {
+  const container = node('div', null, 'gap-rows');
+  const add = node('button', '+ Thêm dòng', 'soft');
+  add.type = 'button';
+  const append = (data = {}) => {
+    const line = node('div', null, 'gap-fields gap-row');
+    const controls = {};
+    for (const [name, label, type] of rowFields[key]) controls[name] = field(line, name, label, type, data[name]);
+    const remove = node('button', 'Xóa dòng', 'text');
+    remove.type = 'button';
+    remove.onclick = () => { line.remove(); add.disabled = false; };
+    if (controls.match) {
+      const toggle = () => {
+        for (const k of ['priceUsd', 'days', 'zip']) controls[k].disabled = controls.match.value === 'absent';
+      };
+      controls.match.onchange = toggle;
+      toggle();
+    }
+    line.append(remove);
+    container.append(line);
+    add.disabled = container.children.length >= 20;
+  };
+  add.onclick = () => append();
+  rows.forEach(append);
+  form.append(node('h4', title), container, add);
+  return () => [...container.children].map(readFields).filter(row => Object.keys(row).length);
+}
+
+function marketPanel(card) {
+  const g = card.marketGap, e = g.economics;
+  const box = node('div', null, 'gap-panel gap-' + g.status);
+  const usd = n => n == null ? '—' : '$' + n.toFixed(2);
+  const pills = node('div', null, 'gap-pills');
+  const labels = { risk: 'Rủi ro', advantage: 'Lợi thế', supply: 'Nguồn hàng', landed: 'Vốn giao',
+    margin: 'Lợi nhuận', competition: 'Đối thủ', gap: 'Nhu cầu', organic: 'Organic', growth: 'Xu hướng' };
+  const tasks = node('ul');
+  const states = { pass: 'Đạt', pending: 'Thiếu', reject: 'Loại' };
+  for (const c of g.checks) {
+    pills.append(node('span', labels[c.id] + ' · ' + states[c.state], 'gap-state gap-' + c.state));
+    if (c.state !== 'pass') tasks.append(node('li', c.message));
+  }
+  const metrics = node('div', null, 'gap-metrics');
+  for (const [label, value] of [
+    ['Điểm cơ hội', g.score == null ? 'Chưa chấm' : g.score + ' / 100'],
+    ['Trần vốn 35%', usd(e.maxCostUsd)], ['Vốn cao nhất · ' + e.zipCount + ' ZIP', usd(e.worstLandedUsd)],
+    ['Vốn / giá bán', e.landedPct == null ? '—' : e.landedPct + '%'], ['Lãi đóng góp / đơn', usd(e.contributionUsd)]
+  ]) {
+    const tile = node('div');
+    tile.append(node('span', label), node('strong', value));
+    metrics.append(tile);
+  }
+  box.append(metrics, pills);
+  if (g.points) {
+    const p = g.points;
+    box.append(node('p', 'Khoảng trống ' + p.gap + '/25 · Lợi thế ' + p.advantage + '/25 · Tăng trưởng ' + p.growth +
+      '/15 · Lãi ' + p.profit + '/15 · Organic ' + p.organic + '/10 · Mở rộng ' + p.scale + '/10', 'quiet'));
+  }
+  if (tasks.children.length) {
+    const detail = node('details');
+    detail.append(node('summary', 'Xem ' + tasks.children.length + ' điều kiện chưa đạt'), tasks);
+    box.append(detail);
+  }
+  const drawer = node('details', null, 'gap-drawer');
+  drawer.append(node('summary', 'Kiểm tra thị trường và giá vốn'));
+  box.append(drawer);
+  drawer.addEventListener('toggle', () => {
+    if (!drawer.open || drawer.querySelector('form')) return;
+    const form = node('form'), r = card.signals.review;
+    const main = node('div', null, 'gap-fields');
+    form.append(node('p', 'Chỉ ghi dữ kiện đã kiểm tra tại Mỹ. Dùng URL HTTPS tới trang cụ thể, bỏ phần sau dấu ? và #. Để trống nếu chưa biết.', 'quiet'), main);
+    const inputs = [
+      ['segment', 'Nhóm khách hàng'], ['problem', 'Vấn đề chưa được giải quyết'], ['sku', 'Mã SKU và biến thể'],
+      ['priceUsd', 'Giá bán gồm giao hàng ($)', 'number'], ['variableUsd', 'Phí và dự phòng khác / đơn ($)', 'number'],
+      ['edge', 'Lợi thế mua hàng', [['verified', 'Đã kiểm chứng'], ['none', 'Không có']]],
+      ['reason', 'Lý do mua từ cửa hàng'], ['proofUrl', 'Nguồn chứng minh lợi thế', 'url'],
+      ['organicPlan', 'Cách tiếp cận organic'], ['organicUrl', 'Nguồn xác minh kênh', 'url'],
+      ['supply', 'Nguồn cung', [['ready', 'Ổn định'], ['blocked', 'Không đáp ứng']]],
+      ['risk', 'An toàn và sở hữu trí tuệ', [['clear', 'Đã rà soát'], ['blocked', 'Có rủi ro lớn']]],
+      ['riskNote', 'Kết quả rà soát'], ['reviewedOn', 'Ngày xác minh', 'date']
+    ];
+    for (const [key, label, type] of inputs) field(main, key, label, type, key === 'priceUsd' ? card.priceUsd : r[key]);
+    const complaints = rowEditor(form, 'Phản ánh tại Mỹ · 2 nguồn trong 90 ngày', 'complaints', r.complaints);
+    const comparisons = rowEditor(form, 'Đối chiếu Amazon, Walmart, Temu và TikTok Shop · cùng ZIP trong 30 ngày', 'comparisons', r.comparisons);
+    const quotes = rowEditor(form, 'Báo giá cùng SKU · gồm hàng, vận chuyển và thuế cho 3 ZIP trong 30 ngày', 'quotes', r.quotes);
+    const save = node('button', 'Lưu và đánh giá lại', 'primary');
+    const msg = node('p', '', 'quiet');
+    msg.setAttribute('role', 'status');
+    const footer = node('div', null, 'tools');
+    footer.append(save, msg);
+    form.append(footer);
+    form.onsubmit = async ev => {
+      ev.preventDefault();
+      const { priceUsd, ...review } = readFields(main);
+      Object.assign(review, { complaints: complaints(), comparisons: comparisons(), quotes: quotes() });
+      save.disabled = true;
+      try {
+        const result = await apiPost('review-gap', { runId: state.run.runId, candidateKey: card.candidateKey,
+          revision: card.reviewRevision, priceUsd: priceUsd ?? null, review });
+        state.candidates = result.candidates;
+        $('filter').value = '';
+        renderAll();
+        setStatus(card.primaryKeyword + ' · ' + result.card.verdictLabel + ' · ' + result.card.marketGap.next);
+        [...$('cards').children].find(c => c.dataset.candidateKey === card.candidateKey)?.scrollIntoView({ block: 'start' });
+      } catch (err) {
+        msg.textContent = err.message === 'review_revision_conflict' ? 'Thẻ đã thay đổi. Tải lại để xem bản mới.' :
+          'Chưa lưu. Kiểm tra lại thông tin và các dòng chưa đủ dữ liệu (' + err.message + ').';
+      } finally { save.disabled = false; }
+    };
+    drawer.append(form);
+  });
+  return box;
+}
+
+function setupIntake() {
+  const form = $('intake'), wrap = $('need-fields');
+  for (const [key, label, type] of [
+    ['segment', 'Nhóm khách Mỹ'], ['problem', 'Vấn đề lặp lại'], ['keyword', 'Từ khóa giải pháp (tiếng Anh)'],
+    ...rowFields.complaints
+  ]) field(wrap, key, label, type);
+  form.onsubmit = async ev => {
+    ev.preventDefault();
+    const file = $('needs-file').files[0];
+    const msg = $('intake-status');
+    $('create-needs').disabled = true;
+    try {
+      if (file?.size > 750 * 1024) throw Error('Tệp vượt quá 750 KB.');
+      const records = file ? JSON.parse(await file.text()) : [readFields(wrap)];
+      const result = await apiPost('discover-needs', { records });
+      selectedRunId = result.run.runId;
+      $('filter').value = $('search').value = '';
+      form.reset();
+      form.closest('details').open = false;
+      msg.textContent = '';
+      await refresh(selectedRunId);
+    } catch (err) {
+      msg.textContent = 'Kiểm tra 6 trường, từ khóa chỉ gồm chữ cái tiếng Anh, số và khoảng trắng, URL HTTPS không có tham số. ' + err.message;
+    } finally { $('create-needs').disabled = false; }
+  };
+}
+setupIntake();
+
 function renderCard(card) {
   const article = node('article', null, 'ap-card verdict-' + card.verdict);
   article.dataset.candidateKey = card.candidateKey;
@@ -170,13 +353,15 @@ function renderCard(card) {
   const scoreBox = node('div', null, 'ap-score-box');
   scoreBox.append(
     node('div', String(card.score), 'ap-score-num'),
-    node('div', '/ 100 điểm ưu tiên', 'ap-score-sub')
+    node('div', '/ 100 tín hiệu', 'ap-score-sub')
   );
   head.append(titleWrap, scoreBox);
   article.append(head);
 
   // Evaluation summary
   article.append(node('p', card.evaluation?.summary || '', 'ap-summary'));
+
+  article.append(marketPanel(card));
 
   // 5-pillar transparent score breakdown
   const pillars = node('div', null, 'ap-pillars');
@@ -195,9 +380,9 @@ function renderCard(card) {
 
   // Column 1: Evaluation
   const evalCol = node('div', null, 'ap-panel');
-  evalCol.append(node('h4', 'Đánh giá khả năng triển khai'));
+  evalCol.append(node('h4', 'Chất lượng tín hiệu'));
   if (card.evaluation?.whyTest?.length) {
-    evalCol.append(node('p', 'Vì sao đáng thử:', 'ap-subhead'));
+    evalCol.append(node('p', 'Dữ liệu đã thu thập', 'ap-subhead'));
     const ul = node('ul');
     card.evaluation.whyTest.forEach(item => ul.append(node('li', item)));
     evalCol.append(ul);
@@ -224,7 +409,7 @@ function renderCard(card) {
   // Column 2: Marketing Insights ("Eyes marketing inside")
   const mktCol = node('div', null, 'ap-panel');
   const mi = card.marketingInsights || {};
-  mktCol.append(node('h4', 'Marketing Insight (Eyes Marketing Inside)'));
+  mktCol.append(node('h4', 'Giả thuyết nội dung'));
   if (mi.buyerTrigger) {
     const p = node('p');
     p.append(node('strong', 'Khoảnh khắc khách muốn mua: '), document.createTextNode(mi.buyerTrigger));
@@ -279,7 +464,9 @@ function renderCard(card) {
   mktCol.append(evDetails);
 
   grid.append(evalCol, mktCol);
-  article.append(grid);
+  const details = node('details', null, 'gap-research');
+  details.append(node('summary', 'Nguồn, tín hiệu và giả thuyết nội dung'), grid);
+  article.append(details);
 
   // Two-way Muse Spark insight block (when Muse has written back into SQLite)
   if (card.agentInsight) {
@@ -293,10 +480,23 @@ function renderCard(card) {
   const actions = node('div', null, 'tools ap-actions');
   const briefBtn = node('button', 'Lập Organic Brief', 'primary');
   briefBtn.type = 'button';
-  briefBtn.addEventListener('click', () => openOrganicBrief(card, cardStatus));
+  briefBtn.disabled = card.marketGap.status !== 'eligible';
+  briefBtn.addEventListener('click', async () => {
+    const runId = state.run.runId;
+    try {
+      const current = await apiGet('runId=' + encodeURIComponent(runId));
+      const latest = current.candidates.find(c => c.candidateKey === card.candidateKey);
+      if (latest?.marketGap.status !== 'eligible') {
+        cardStatus.textContent = latest?.marketGap.next || 'Tải lại thẻ để kiểm tra.';
+        return;
+      }
+      openOrganicBrief(latest, cardStatus);
+    } catch (err) { cardStatus.textContent = err.message; }
+  });
 
   const promoBtn = node('button', card.opportunityId ? 'Mở Hồ sơ cơ hội' : 'Tạo Hồ sơ cơ hội', 'soft');
   promoBtn.type = 'button';
+  promoBtn.disabled = !card.opportunityId && card.marketGap.status !== 'eligible';
   promoBtn.addEventListener('click', async () => {
     if (card.opportunityId) {
       globalThis.open('./opportunity.html?case=' + encodeURIComponent(card.opportunityId), '_blank', 'noopener,noreferrer');
@@ -430,7 +630,9 @@ function renderSources() {
   wrap.replaceChildren();
   const src = state.run?.sources;
   const chips = [];
-  if (src) {
+  if (src?.needs) {
+    chips.push(['Phản ánh do người dùng hoặc Muse nhập', src.needs.count]);
+  } else if (src) {
     chips.push(['Diễn đàn Stack Exchange', src.community?.status === 'ok' ? `${src.community.count} cụm nỗi đau` : (src.community?.status || 'chờ')]);
     chips.push(['YouTube Shorts US', src.youtube?.status === 'ok' ? `${(src.youtube.storedVideos || 0) + (src.youtube.fetchedVideos || 0)} video` : (src.youtube?.status || 'chờ')]);
     chips.push(['Google Taxonomy US', src.taxonomy?.status === 'ok' ? `${src.taxonomy.count} nhóm hàng` : (src.taxonomy?.status || 'chờ')]);
@@ -464,7 +666,7 @@ function renderHistorySelect() {
   state.recentRuns.forEach(r => {
     const o = document.createElement('option');
     o.value = r.runId;
-    const top = r.summary?.topScore != null ? ` · Top ${r.summary.topScore}/100` : '';
+    const top = r.summary?.topScore != null ? ` · Cơ hội ${r.summary.topScore}/100` : '';
     o.textContent = `${r.runDay} (${r.trigger})${top} · ${r.status}`;
     if (r.runId === currentVal) o.selected = true;
     sel.append(o);
@@ -485,21 +687,32 @@ function renderAll() {
     const warn = state.run.summary?.warnings?.length ? ' · Lưu ý: ' + state.run.summary.warnings[0] : '';
     setStatus(`Lượt ${state.run.runDay} (${state.run.runId}): đã đánh giá ${state.run.summary?.totalCandidatesEvaluated ?? state.candidates.length} ứng viên, hiển thị top ${state.candidates.length}.${warn}`, !!state.run.summary?.warnings?.length);
   } else {
-    setStatus('Bấm “Tìm sản phẩm hôm nay” để tự động gom nỗi đau thực tế, video YouTube Mỹ, danh mục Google, đối chiếu Keyword Planner và chấm điểm 0–100.');
+    setStatus('Nhập phản ánh của khách để chạy ngoại tuyến hoặc bấm “Tìm sản phẩm hôm nay” để quét các nguồn đã kết nối.');
   }
 
   const list = $('cards');
   if (!list) return;
+  const counts = $('counts');
+  counts.replaceChildren();
+  if (state.candidates.length) {
+    for (const [id, label] of [['eligible', 'Kiểm mẫu'], ['pending', 'Chờ xác minh'], ['reject', 'Đã loại']]) {
+      const count = state.candidates.filter(c => c.marketGap.status === id).length;
+      const item = node('button', label + '  ·  ' + count, 'gap-state gap-' + id);
+      item.type = 'button';
+      item.onclick = () => { $('filter').value = $('filter').value === id ? '' : id; renderAll(); };
+      counts.append(item);
+    }
+  }
   const filter = $('filter')?.value || '';
   const query = ($('search')?.value || '').trim().toLowerCase();
   const visible = (state.candidates || []).filter(c => {
-    if (filter && c.verdict !== filter) return false;
+    if (filter && c.marketGap.status !== filter) return false;
     if (query && !`${c.productName} ${c.primaryKeyword} ${c.sectorLabel}`.toLowerCase().includes(query)) return false;
     return true;
   });
 
   if (!visible.length) {
-    list.replaceChildren(node('p', state.candidates.length ? 'Không có thẻ nào khớp bộ lọc.' : 'Chưa có thẻ sản phẩm nào. Bấm “Tìm sản phẩm hôm nay” để bắt đầu.', 'quiet'));
+    list.replaceChildren(node('p', state.candidates.length ? 'Không có thẻ nào khớp bộ lọc.' : 'Chưa có dữ liệu cho lượt này.', 'quiet'));
     return;
   }
   list.replaceChildren(...visible.map(renderCard));

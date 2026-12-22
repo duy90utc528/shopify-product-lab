@@ -4,6 +4,10 @@
 
 Bàn điều hành tiếng Việt để chọn, kiểm chứng và vận hành **một sản phẩm Shopify tại Mỹ**. V2 bổ sung không gian riêng trên đám mây, kiểm soát phiên bản lưu và hồ sơ thử thật. V1 vẫn có trên nhánh `main` trong lúc V2 được nghiệm thu.
 
+## Market Gap & Emerging Product Discovery Engine
+
+Mở **Discovery → Bắt đầu từ vấn đề của khách Mỹ** trong bản local hoặc chạy `npm run demo:gap` để xem ba tình huống mô phỏng ngoại tuyến. [Quy tắc sàng lọc và hướng dẫn Muse](docs/MARKET-GAP.md) giải thích cách nhập phản ánh, kiểm đối thủ, so báo giá cùng SKU cho 3 ZIP và đọc kết quả. Chỉ `marketGap.status === 'eligible'` mới cho phép chuyển thẻ Autopilot sang hồ sơ kiểm mẫu và Organic Brief. Điểm tín hiệu cũ chỉ dùng để nghiên cứu.
+
 ## V4: phát hiện ứng viên trước khi vào Keyword Lab
 
 Bấm **Tìm nhóm sản phẩm** trong Market Radar để đọc nhóm sắp xếp nhà cửa từ Google Merchant taxonomy, không cần keyword hoặc khóa. Đây là phân loại, không phải dữ liệu bán. Đối chiếu eBay Mỹ là một nút riêng chỉ mở khi được cấp quyền. FastMoss vẫn là nguồn bổ sung, không phải điều kiện dùng app. Xem [thiết kế và tiến độ](docs/ARCHITECTURE-AND-DELIVERY.md).
