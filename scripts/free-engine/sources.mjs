@@ -1,15 +1,16 @@
 // The free build never imports commercial providers. No URL from a feed is fetched.
 import {setTimeout as pause} from 'node:timers/promises';
 
-export const forums = ['diy','pets','parenting','bicycles','cooking','gardening','outdoors','travel','crafts','lifehacks'];
+export const forums = ['diy','pets','parenting','bicycles','cooking','gardening','outdoors','travel','crafts','lifehacks','woodworking','photo','coffee'];
 const feeds = {
   trends:'https://trends.google.com/trending/rss?geo=US',
   recalls:'https://www.cpsc.gov/Newsroom/CPSC-RSS-Feed/Recalls-RSS',
+  products:'https://www.yankodesign.com/feed/',
   campaigns:'https://www.yankodesign.com/tag/crowdfunding/feed/',
   offers:'https://www.dealnews.com/?rss=1&sort=time'
 };
-const pages = 4;
-export const maxRequests = forums.length * pages + Object.keys(feeds).length;
+const pages = 6, questionBudget = 36;
+export const maxRequests = questionBudget + Object.keys(feeds).length;
 const DAY = 86400000;
 const offset = 7 * 3600000;
 export const dayOf = n => new Date(n + offset).toISOString().slice(0,10);
@@ -62,15 +63,16 @@ export function rssItems(xml, source, now) {
   for (const [,item] of xml.matchAll(/<item\b[^>]*>([\s\S]*?)<\/item>/gi)) {
     const title = clean(item.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i)?.[1] || '');
     const t = Date.parse(clean(item.match(/<pubDate>(.*?)<\/pubDate>/i)?.[1] || ''));
-    const days = {trends:1,offers:7,recalls:90,campaigns:90}[source];
+    const days = {trends:1,offers:7,recalls:90,campaigns:90,products:30}[source];
     if (!title || !days || !Number.isFinite(t) || t > now || now - t > days * DAY) continue;
     const row = {site:source,title,date:dayOf(t)};
-    if (source === 'campaigns') {
-      const m = item.match(/https:\/\/www\.kickstarter\.com\/projects\/([a-z0-9_-]{1,80})\/([a-z0-9_-]{1,140})(?=[\s/"'?#<&])/i);
+    if (source === 'campaigns' || source === 'products') {
+      const m = item.match(/https?:\/\/(?:www\.)?kickstarter\.com\/projects\/([a-z0-9_-]{1,80})\/([a-z0-9_-]{1,140})(?=[\s/"'?#<&])/i);
       if (m) row.project = m[1] + '/' + m[2];
     }
     if (source === 'offers') {
-      const merchants = ['amazon','walmart','temu','tiktok shop'].filter(k=>(' '+clean(item).toLowerCase()+' '+title.toLowerCase()).includes(k));
+      const merchantWords = ' '+clean(item).toLowerCase().replace(/[^a-z]+/g,' ')+' ';
+      const merchants = ['amazon','walmart','temu','tiktok shop'].filter(k=>merchantWords.includes(' '+k+' '));
       row.merchant = merchants.length === 1 ? merchants[0] : null;
       const prices = [...title.matchAll(/\$(\d{1,4}(?:\.\d{1,2})?)(?![\d.,])/g)];
       if (prices.length===1 && !/\b(?:off|save|coupon|from|to|credit|minimum|up to|rebate)\b|%|[-–]\s*\$/i.test(title)) {
@@ -89,6 +91,7 @@ export async function collectFree({previous={}, now=Date.now(), get=fetch, sleep
   for (const site of [...forums, ...Object.keys(feeds)]) {
     const forum = forums.includes(site);
     const info = sources[site] = {status:'unavailable',count:0};
+    if (forum && requests >= questionBudget) { info.status='budget'; continue; }
     if (forum && stopped) { info.status='backoff'; continue; }
     try {
       if (!forum) {
@@ -123,7 +126,7 @@ export async function collectFree({previous={}, now=Date.now(), get=fetch, sleep
         if (!Array.isArray(data?.items) || data.items.length>100 || typeof data.has_more!=='boolean' ||
             (data.has_more && !data.items.length)) throw Error('invalid_page');
         items.push(...data.items);
-        if (data.has_more && page<pages && !stopped) continue;
+        if (data.has_more && page<pages && requests<questionBudget && !stopped) continue;
         const result = questions(items,site,from,day);
         // A partial day at a page boundary is not a day with complete coverage.
         const since = data.has_more ? shift(dayOf(items.at(-1).creation_date*1000),1) : from;

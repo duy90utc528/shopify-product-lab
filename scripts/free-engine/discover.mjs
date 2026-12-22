@@ -1,11 +1,17 @@
 // Discovery happens before any supplier or retail query. No SKU or product seeds.
+import {proposal} from './products.mjs';
 import {forums, shift} from './sources.mjs';
 
 export const channels = {diy:'Nhà cửa',pets:'Thú cưng',parenting:'Chăm con',bicycles:'Xe đạp',
-  cooking:'Nấu ăn',gardening:'Làm vườn',outdoors:'Dã ngoại',travel:'Du lịch',crafts:'Thủ công',lifehacks:'Sinh hoạt'};
+  cooking:'Nấu ăn',gardening:'Làm vườn',outdoors:'Dã ngoại',travel:'Du lịch',crafts:'Thủ công',lifehacks:'Sinh hoạt',
+  woodworking:'Làm mộc',photo:'Nhiếp ảnh',coffee:'Pha cà phê'};
 export const themes = {
+  air:['Mất áp suất',/\b(tubeless|tire|tyre|inflate|inflation|psi|valve)\b.*\b(leak\w*|flat|deflat\w*|pressure|sealant)\b|\b(leak\w*|flat|pressure|sealant)\b.*\b(tubeless|tires?|tyres?|valves?)\b/,
+    'Xác minh điểm mất áp và cách người đi xe phát hiện sự cố. Chưa đánh giá được độ an toàn.','pressure check','气压检测'],
   clean:['Khó vệ sinh',/\b(clean(?:ing)?|stain\w*|mou?ld\w*|smell\w*|odor\w*|dirt\w*|dust\w*|greas\w*|wash\w*|residue|sticky|grime|debris)\b/,
     'Thử bề mặt dễ tháo rửa và đo thời gian vệ sinh so với cách hiện tại.','easy clean','易清洗'],
+  preserve:['Bảo quản sau khi mở',/\b(stor(?:age|e|ing)|packaging|preserv\w*|stale|fresh|airtight|container\w*)\b/,
+    'Đo số lần mở, đóng và lấy nguyên liệu. Kiểm tra khó khăn do bao bì hay do cách sử dụng.','resealable container','密封收纳'],
   space:['Cất giữ và sắp xếp',/\b(stor(?:e|ing|age)|organiz\w*|organis\w*|closet|clutter|space|narrow|compact|fold\w*|packing|shelves|shelf)\b/,
     'Thử cấu trúc gập hoặc xếp chồng, đo diện tích chiếm chỗ và thời gian lấy ra.','compact storage','折叠收纳'],
   water:['Rò nước hoặc ẩm',/\b(leak\w*|drip\w*|moi?sture|waterproof\w*|wet|condensation|damp\w*|drying|drainage|spill\w*|splash\w*)\b/,
@@ -34,7 +40,11 @@ export function signals(rows) {
     seen.add(s);
     const tags = [...new Set(r.tags.filter(t=>t.length>2 && !generic.has(t) && !exclude.test(normalize(t))))];
     if (!tags.length) continue;
-    const needs = Object.keys(themes).filter(k=>themes[k][1].test(s)).slice(0,2);
+    const needs = Object.keys(themes).filter(k=>themes[k][1].test(s) &&
+      (k!=='preserve' || ['cooking','coffee'].includes(r.site)) &&
+      (k!=='air' || r.site==='bicycles')).slice(0,2);
+    if (needs.includes('air') && needs.includes('water')) needs.splice(needs.indexOf('water'),1);
+    if (needs.includes('preserve') && needs.includes('space')) needs.splice(needs.indexOf('space'),1);
     if (!needs.length) continue;
     out.push({site:r.site, id:r.id, date:r.date, tags, needs, friction:concern.test(s)});
   }
@@ -73,7 +83,7 @@ const matches = (r,tag) => (' '+normalize(r.title)+' ').includes(' '+normalize(t
 function context(rows,tag) {
   const match = source => rows.filter(r=>r.site===source && matches(r,tag));
   const offers=match('offers');
-  const projects=match('campaigns').filter(r=>r.project).map(r=>r.project);
+  const projects=[...match('campaigns'),...match('products')].filter(r=>r.project).map(r=>r.project);
   return {trends:match('trends').length,recalls:match('recalls').length, projects:[...new Set(projects)].slice(0,3),
     offers:offers.length, prices:offers.filter(r=>r.cents && r.merchant).map(r=>({site:r.merchant,cents:r.cents})).slice(0,6)};
 }
@@ -92,7 +102,7 @@ export function discover(history,scan) {
           if (!/^[a-z][a-z-]{1,34}$/.test(tag) || !Object.hasOwn(themes,need) || !Number.isSafeInteger(item.id)) throw Error('invalid_history');
           const key = [site,tag,need].join('/');
           if (!groups.has(key)) groups.set(key,{site,tag,need,items:[]});
-          groups.get(key).items.push({site,date,id:item.id,friction:item.friction});
+          groups.get(key).items.push({site,date,id:item.id,friction:item.friction,tags:item.tags});
         }
       }
     }
@@ -103,9 +113,11 @@ export function discover(history,scan) {
     if (current.length<2) continue;
     const friction = current.filter(r=>r.friction).length;
     const windows = Object.fromEntries([7,30,90].map(n=>[n,measure(day,Object.keys(days[site]),items.map(i=>i.date),n)]));
-    const priority = 3*windows[7].current + 2*windows[30].current + current.length + 2*friction;
+    const general = ['leak','leaks','smell','noise','water','cleaning','installation','storage','damage','moisture','repair','waterproofing'].includes(tag);
+    const priority = (general ? 0.25 : 1) * (3*windows[7].current + 2*windows[30].current + current.length + 2*friction);
     const [label,,test,phrase,zh] = themes[need];
-    ranked.push({site,tag,need,label,test,friction,windows,priority,
+    const related = [...new Set(current.flatMap(r=>r.tags))].filter(t=>t!==tag).slice(0,6);
+    ranked.push({site,tag,need,label,test,friction,windows,priority,related,general,
       query:normalize(tag)+' '+phrase,chinaQuery:normalize(tag)+' '+zh,
       context:context(scan.rows,tag), evidence:current.slice(0,5).map(r=>({date:r.date,url:link(r)}))});
   }
@@ -113,6 +125,7 @@ export function discover(history,scan) {
   const leads=[], used=new Set();
   for (const group of ranked) {
     if (group.evidence.filter(r=>!used.has(r.url)).length<2 || leads.filter(x=>x.site===group.site).length>=2) continue;
+    group.product=proposal(group);
     leads.push(group);
     group.evidence.forEach(r=>used.add(r.url));
     if (leads.length===5) break;
