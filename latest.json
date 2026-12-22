@@ -1,0 +1,466 @@
+{
+  "version": 1,
+  "day": "2026-12-22",
+  "through": "2026-12-21",
+  "requests": 25,
+  "questions": 999,
+  "recent": 105,
+  "sources": {
+    "diy": {
+      "status": "ok",
+      "count": 455,
+      "since": "2026-06-25"
+    },
+    "pets": {
+      "status": "ok",
+      "count": 20,
+      "since": "2026-06-25"
+    },
+    "parenting": {
+      "status": "ok",
+      "count": 13,
+      "since": "2026-06-25"
+    },
+    "bicycles": {
+      "status": "ok",
+      "count": 124,
+      "since": "2026-06-25"
+    },
+    "cooking": {
+      "status": "ok",
+      "count": 92,
+      "since": "2026-06-25"
+    },
+    "gardening": {
+      "status": "ok",
+      "count": 53,
+      "since": "2026-06-25"
+    },
+    "outdoors": {
+      "status": "ok",
+      "count": 15,
+      "since": "2026-06-25"
+    },
+    "travel": {
+      "status": "ok",
+      "count": 133,
+      "since": "2026-06-25"
+    },
+    "crafts": {
+      "status": "ok",
+      "count": 12,
+      "since": "2026-06-25"
+    },
+    "lifehacks": {
+      "status": "ok",
+      "count": 16,
+      "since": "2026-06-25"
+    },
+    "woodworking": {
+      "status": "ok",
+      "count": 26,
+      "since": "2026-06-25"
+    },
+    "photo": {
+      "status": "ok",
+      "count": 37,
+      "since": "2026-06-25"
+    },
+    "coffee": {
+      "status": "ok",
+      "count": 3,
+      "since": "2026-06-25"
+    },
+    "trends": {
+      "status": "ok",
+      "count": 10
+    },
+    "recalls": {
+      "status": "ok",
+      "count": 40
+    },
+    "products": {
+      "status": "ok",
+      "count": 16
+    },
+    "campaigns": {
+      "status": "ok",
+      "count": 1
+    },
+    "offers": {
+      "status": "ok",
+      "count": 50
+    }
+  },
+  "campaigns": [],
+  "markets": {
+    "amazon": {
+      "mentions": 10,
+      "priced": 7
+    },
+    "walmart": {
+      "mentions": 5,
+      "priced": 2
+    },
+    "temu": {
+      "mentions": 0,
+      "priced": 0
+    },
+    "tiktok shop": {
+      "mentions": 0,
+      "priced": 0
+    }
+  },
+  "leads": [
+    {
+      "site": "crafts",
+      "tag": "painting",
+      "need": "clean",
+      "label": "Khó vệ sinh",
+      "test": "Thử bề mặt dễ tháo rửa và đo thời gian vệ sinh so với cách hiện tại.",
+      "friction": 2,
+      "windows": {
+        "7": {
+          "prior": 0,
+          "current": 0,
+          "covered": [
+            7,
+            7
+          ],
+          "pct": null
+        },
+        "30": {
+          "prior": 1,
+          "current": 0,
+          "covered": [
+            30,
+            30
+          ],
+          "pct": null
+        },
+        "90": {
+          "prior": 0,
+          "current": 2,
+          "covered": [
+            90,
+            90
+          ],
+          "pct": null
+        }
+      },
+      "priority": 6,
+      "related": [
+        "technique-selection",
+        "paint-brushes",
+        "stained-glass"
+      ],
+      "general": false,
+      "query": "painting easy clean",
+      "chinaQuery": "painting 易清洗",
+      "context": {
+        "trends": 0,
+        "recalls": 0,
+        "projects": [],
+        "offers": 0,
+        "prices": []
+      },
+      "evidence": [
+        {
+          "date": "2026-10-28",
+          "url": "https://crafts.stackexchange.com/questions/13703"
+        },
+        {
+          "date": "2026-10-20",
+          "url": "https://crafts.stackexchange.com/questions/13694"
+        }
+      ],
+      "product": {
+        "id": "idea-crafts-painting-clean",
+        "name": "Đế silicone rửa cọ có rãnh",
+        "audience": "Người vẽ tại nhà",
+        "demo": "So hai cây cọ bám cùng lượng màu nước, một cây dùng cốc, một cây dùng đế rửa.",
+        "query": "silicone paint brush cleaning pad",
+        "cn": "硅胶油画笔清洗垫",
+        "price": 14.9,
+        "art": "pad",
+        "match": "tag",
+        "risk": "Cần đọc bài gốc, xác nhận đúng công dụng và thử mẫu trước khi bán."
+      }
+    },
+    {
+      "site": "woodworking",
+      "tag": "refinishing",
+      "need": "clean",
+      "label": "Khó vệ sinh",
+      "test": "Thử bề mặt dễ tháo rửa và đo thời gian vệ sinh so với cách hiện tại.",
+      "friction": 2,
+      "windows": {
+        "7": {
+          "prior": 0,
+          "current": 0,
+          "covered": [
+            7,
+            7
+          ],
+          "pct": null
+        },
+        "30": {
+          "prior": 2,
+          "current": 0,
+          "covered": [
+            30,
+            30
+          ],
+          "pct": null
+        },
+        "90": {
+          "prior": 0,
+          "current": 2,
+          "covered": [
+            90,
+            90
+          ],
+          "pct": null
+        }
+      },
+      "priority": 6,
+      "related": [
+        "finishing",
+        "staining"
+      ],
+      "general": false,
+      "query": "refinishing easy clean",
+      "chinaQuery": "refinishing 易清洗",
+      "context": {
+        "trends": 0,
+        "recalls": 0,
+        "projects": [],
+        "offers": 0,
+        "prices": []
+      },
+      "evidence": [
+        {
+          "date": "2026-11-17",
+          "url": "https://woodworking.stackexchange.com/questions/16138"
+        },
+        {
+          "date": "2026-10-29",
+          "url": "https://woodworking.stackexchange.com/questions/16126"
+        }
+      ],
+      "product": null
+    },
+    {
+      "site": "diy",
+      "tag": "thermostat",
+      "need": "handling",
+      "label": "Khó thao tác",
+      "test": "Quan sát công đoạn gây kẹt hoặc tốn sức và so sánh với một dụng cụ hỗ trợ thao tác.",
+      "friction": 2,
+      "windows": {
+        "7": {
+          "prior": 0,
+          "current": 0,
+          "covered": [
+            7,
+            7
+          ],
+          "pct": null
+        },
+        "30": {
+          "prior": 1,
+          "current": 0,
+          "covered": [
+            30,
+            30
+          ],
+          "pct": null
+        },
+        "90": {
+          "prior": 0,
+          "current": 2,
+          "covered": [
+            90,
+            90
+          ],
+          "pct": null
+        }
+      },
+      "priority": 6,
+      "related": [
+        "heating",
+        "water-heater"
+      ],
+      "general": false,
+      "query": "thermostat easy handling",
+      "chinaQuery": "thermostat 省力工具",
+      "context": {
+        "trends": 0,
+        "recalls": 0,
+        "projects": [],
+        "offers": 0,
+        "prices": []
+      },
+      "evidence": [
+        {
+          "date": "2026-11-03",
+          "url": "https://diy.stackexchange.com/questions/333623"
+        },
+        {
+          "date": "2026-10-21",
+          "url": "https://diy.stackexchange.com/questions/333466"
+        }
+      ],
+      "product": null
+    },
+    {
+      "site": "bicycles",
+      "tag": "tubeless",
+      "need": "air",
+      "label": "Mất áp suất",
+      "test": "Xác minh điểm mất áp và cách người đi xe phát hiện sự cố. Chưa đánh giá được độ an toàn.",
+      "friction": 2,
+      "windows": {
+        "7": {
+          "prior": 0,
+          "current": 0,
+          "covered": [
+            7,
+            7
+          ],
+          "pct": null
+        },
+        "30": {
+          "prior": 0,
+          "current": 0,
+          "covered": [
+            30,
+            30
+          ],
+          "pct": null
+        },
+        "90": {
+          "prior": 0,
+          "current": 2,
+          "covered": [
+            90,
+            90
+          ],
+          "pct": null
+        }
+      },
+      "priority": 6,
+      "related": [],
+      "general": false,
+      "query": "tubeless pressure check",
+      "chinaQuery": "tubeless 气压检测",
+      "context": {
+        "trends": 0,
+        "recalls": 0,
+        "projects": [],
+        "offers": 0,
+        "prices": []
+      },
+      "evidence": [
+        {
+          "date": "2026-10-08",
+          "url": "https://bicycles.stackexchange.com/questions/100806"
+        },
+        {
+          "date": "2026-10-08",
+          "url": "https://bicycles.stackexchange.com/questions/100802"
+        }
+      ],
+      "product": {
+        "id": "idea-bicycles-tubeless-air",
+        "name": "Bộ bơm keo lốp không săm có vạch chia",
+        "audience": "Người tự chăm xe đạp",
+        "demo": "So lượng keo vương trên khay khi rót tay và dùng ống định lượng. Kiểm tra loại van tương thích.",
+        "query": "tubeless sealant injector kit",
+        "cn": "自行车真空胎补胎液注射器",
+        "price": 16.9,
+        "art": "bike",
+        "match": "tag",
+        "risk": "Cần đọc bài gốc, xác nhận đúng công dụng và thử mẫu trước khi bán."
+      }
+    },
+    {
+      "site": "diy",
+      "tag": "washing-machine",
+      "need": "clean",
+      "label": "Khó vệ sinh",
+      "test": "Thử bề mặt dễ tháo rửa và đo thời gian vệ sinh so với cách hiện tại.",
+      "friction": 2,
+      "windows": {
+        "7": {
+          "prior": 0,
+          "current": 0,
+          "covered": [
+            7,
+            7
+          ],
+          "pct": null
+        },
+        "30": {
+          "prior": 0,
+          "current": 0,
+          "covered": [
+            30,
+            30
+          ],
+          "pct": null
+        },
+        "90": {
+          "prior": 4,
+          "current": 2,
+          "covered": [
+            90,
+            90
+          ],
+          "pct": -50
+        }
+      },
+      "priority": 6,
+      "related": [
+        "leak",
+        "noise",
+        "washer",
+        "appliances"
+      ],
+      "general": false,
+      "query": "washing machine easy clean",
+      "chinaQuery": "washing machine 易清洗",
+      "context": {
+        "trends": 0,
+        "recalls": 0,
+        "projects": [],
+        "offers": 0,
+        "prices": []
+      },
+      "evidence": [
+        {
+          "date": "2026-10-20",
+          "url": "https://diy.stackexchange.com/questions/333450"
+        },
+        {
+          "date": "2026-10-03",
+          "url": "https://diy.stackexchange.com/questions/332301"
+        }
+      ],
+      "product": {
+        "id": "idea-diy-washing-machine-clean",
+        "name": "Bộ chổi khe hẹp kèm đầu thay",
+        "audience": "Người gặp vấn đề với washing-machine",
+        "demo": "Thử bề mặt dễ tháo rửa và đo thời gian vệ sinh so với cách hiện tại.",
+        "query": "crevice cleaning kit",
+        "cn": "缝隙清洁刷",
+        "price": 14.9,
+        "art": "brush",
+        "match": "theme",
+        "risk": "Cần đọc bài gốc, xác nhận đúng công dụng và thử mẫu trước khi bán."
+      }
+    }
+  ],
+  "eligible": 0,
+  "activeDays": 1
+}
