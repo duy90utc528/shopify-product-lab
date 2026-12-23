@@ -1,8 +1,16 @@
 # OneLab · Product Discovery & Daily Autopilot
 
-> **Dành cho AI Agent / Meta Muse:** Đọc ngay [MUSE.md](MUSE.md) (English agent runbook) và [docs/MUSE-HANDOFF.md](docs/MUSE-HANDOFF.md) (hướng dẫn cài đặt & vận hành trên Linux VM). Không cần `npm install` (`0 dependencies`, yêu cầu `Node >= 22.13.0`). Kiểm tra nhanh bằng `npm run doctor`, chạy quét sản phẩm Mỹ hôm nay bằng `npm run autopilot`, hoặc gắn MCP `stdio` server qua `node scripts/onelab-mcp.mjs`.
+## Market Gap & Emerging Product Discovery Engine
 
-Bàn điều hành tiếng Việt để chọn, kiểm chứng và vận hành **một sản phẩm Shopify tại Mỹ**. V2 bổ sung không gian riêng trên đám mây, kiểm soát phiên bản lưu và hồ sơ thử thật. V1 vẫn có trên nhánh `main` trong lúc V2 được nghiệm thu.
+**[Nhu cầu, nguồn hàng và cạnh tranh ngày 22/12/2026](docs/scans/2026-12-22-evidence.md)** · [Cách đo và chạy hằng ngày](docs/MARKET-EVIDENCE.md). Chạy `npm run demo:evidence` để xem hai chuỗi lịch sử, giá 1688/Taobao và năm tin bán trên bốn sàn. Bản thử đọc dữ liệu công khai đã lưu và không cần khóa.
+
+**[Xem kết quả quét công khai ngày 22/12/2026](docs/scans/2026-12-22.md)** · [Cách tự động thu thập hằng ngày](docs/DAILY-MARKET.md). Dùng `npm run market:daily -- --plan` để xem ba chủ đề ban đầu. Mục Discovery hiển thị cả vấn đề lặp lại, nguồn bị hạn chế và giải pháp đã có trên thị trường.
+
+**Khách gặp khó khăn gì, nhu cầu có tăng và còn điều gì đối thủ làm chưa tốt?** Bắt đầu từ nhóm khách hoặc hoạt động. Chỉ chọn sản phẩm sau khi đọc bằng chứng. Thử trên bản cục bộ bằng **Discovery → Xem ví dụ · Chó lật thảm** hoặc chạy `npm run demo:discovery` với Node.js 22.13 trở lên.
+
+- Hai bài cũ cho thấy chó lật thảm. Một sản phẩm Walmart đã quảng bá giác hút. Cần kiểm tra nhu cầu hiện tại và khác biệt thực tế. Kết quả ví dụ là **0 sản phẩm đủ điều kiện kiểm mẫu**.
+- [Sơ đồ, dữ liệu đầu vào và 9 điều kiện](docs/MARKET-GAP.md) giải thích cách dùng tệp do Muse thu thập, tìm kiếm web tùy chọn và CSV Trends. Chạy `npm run demo:gap` để thử ba tình huống mô phỏng. Cả hai bản thử đều ngoại tuyến.
+- [Quy trình cho Muse](MUSE.md) và [cài đặt trên Linux VM](docs/MUSE-HANDOFF.md) dùng chung dữ liệu với bản cục bộ. Chỉ `marketGap.status === 'eligible'` mới cho phép chuyển thẻ Autopilot sang hồ sơ kiểm mẫu hoặc Organic Brief.
 
 ## V4: phát hiện ứng viên trước khi vào Keyword Lab
 

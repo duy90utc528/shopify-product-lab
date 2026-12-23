@@ -1,9 +1,10 @@
+import { marketReview } from '../test-support/gap-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { once } from 'node:events';
-import { copyFileSync, existsSync, mkdtempSync, readdirSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs';
+import { rmSync, copyFileSync, existsSync, mkdtempSync, readdirSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -504,5 +505,45 @@ test('loopback Planner reports when the current session was accepted or rejected
     await local.stop();
     for (const name of readdirSync(directory)) unlinkSync(join(directory, name));
     rmdirSync(directory);
+  }
+});
+
+test('local market gap endpoints enforce auth, stale revisions and the eligibility decision', async () => {
+  const folder = mkdtempSync(join(tmpdir(), 'onelab-gap-http-'));
+  const server = launchLocal(folder, await unusedPort());
+  try {
+    const link = await server.ready;
+    const cookie = (await redeem(link)).headers.get('set-cookie').split(';', 1)[0];
+    const instance = (await request(link, '/api/workspace', cookie)).headers.get('x-onelab-workspace-instance');
+    const post = (action, body, id = instance) => fetch(link.origin + '/_local/autopilot?action=' + action, {
+      method: 'POST', body: JSON.stringify(body),
+      headers: { cookie, origin: link.origin, 'content-type': 'application/json', 'x-onelab-workspace-instance': id }
+    });
+    const study = await (await post('discover-problems', { example: true })).json();
+    assert.equal(study.run.sources.discovery.problems[0].competitors[0].source, 'walmart');
+    assert.equal(study.muse[0].action, 'investigate');
+    const draft = await (await post('propose-solution', {
+      runId: study.run.runId, problemId: 'movement', keyword: 'snuffle mat'
+    })).json();
+    assert.equal(draft.candidates[0].marketGap.status, 'pending');
+    assert.equal(draft.muse[0].action, 'research');
+    const review = marketReview(new Date().toISOString().slice(0, 10));
+    const records = review.complaints.map(r => ({ ...r, problem: review.problem, segment: review.segment, keyword: 'drawer lid clips' }));
+    assert.equal((await post('discover-needs', { records }, 'outdated')).status, 412);
+    const start = await (await post('discover-needs', { records })).json();
+    assert.equal(start.run.summary.counts.pending, 1);
+    const ref = { runId: start.run.runId, candidateKey: records[0].keyword };
+    assert.equal((await post('brief', ref)).status, 422);
+    const input = { ...ref, review, priceUsd: 20, revision: 0 };
+    const result = await (await post('review-gap', input)).json();
+    assert.equal(result.card.marketGap.status, 'reject');
+    assert.equal((await post('review-gap', input)).status, 409);
+    const latest = await (await request(link, '/_local/autopilot', cookie)).json();
+    assert.equal(latest.run.summary.counts.reject, 1);
+    assert.equal((await post('promote', ref)).status, 422);
+    assert.equal((await post('brief', ref)).status, 422);
+  } finally {
+    await server.stop();
+    rmSync(folder, { recursive: true, force: true });
   }
 });

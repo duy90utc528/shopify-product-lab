@@ -2,6 +2,8 @@
 Runs against a disposable ONELAB_LOCAL_DATA_DIR and ephemeral loopback port — never touches live workspace.sqlite.
 """
 import json
+import datetime
+import shutil
 import os
 import re
 import socket
@@ -25,8 +27,7 @@ def free_port():
 
 def build_trends_csv(term):
     lines = ["Category: All categories", "", f"Week,{term}: (United States)"]
-    import datetime
-    start = datetime.date(2026, 1, 4)
+    start = datetime.datetime.now(datetime.timezone.utc).date() - datetime.timedelta(weeks=48)
     for i in range(48):
         d = (start + datetime.timedelta(days=7 * i)).isoformat()
         val = 74 if i >= 44 else 40
@@ -87,7 +88,7 @@ def main():
                 assert exc.code in (401, 403), f"Expected 401/403, got {exc.code}"
 
             with sync_playwright() as p:
-                browser = p.chromium.launch(headless=True)
+                browser = p.chromium.launch(headless=True, executable_path=shutil.which("chromium"))
                 ctx = browser.new_context(viewport={"width": 1280, "height": 900})
                 page = ctx.new_page()
                 errors = []
@@ -101,14 +102,25 @@ def main():
                 section = page.locator("#autopilot-today")
                 section.wait_for(state="visible", timeout=10000)
 
-                # Select planner cap 0 for deterministic fast live run (Stack Exchange + Taxonomy + Trending RSS)
-                page.select_option("#autopilot-planner-cap", "0")
-                page.click("#autopilot-run")
-
-                # Wait until ranked cards render
+                # Deterministic offline input unless the optional live scan is explicitly selected.
+                date = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+                live = "--live" in sys.argv
+                if live:
+                    page.select_option("#autopilot-planner-cap", "0")
+                    page.click("#autopilot-run")
+                else:
+                    page.click("#autopilot-example")
+                    page.locator("#autopilot-study .gap-problem").first.wait_for(state="visible")
+                    assert page.locator("#autopilot-study a[href*='walmart.com']").count() == 1
+                    section.locator(".gap-start summary").click()
+                    data = {"segment": "Small US kitchens", "problem": "Lids slide", "keyword": "drawer lid clips",
+                            "note": "Tray shifts", "url": "https://example.org/pains/0", "date": date}
+                    for k, v in data.items():
+                        section.locator(f'#autopilot-need-fields [name="{k}"]').fill(v)
+                    page.click("#autopilot-create-needs")
                 page.locator(".ap-card").first.wait_for(state="visible", timeout=45000)
                 card_count = page.locator(".ap-card").count()
-                assert card_count >= 3, f"Expected >=3 product cards, got {card_count}"
+                assert card_count >= (3 if live else 1), f"Missing product cards: {card_count}"
 
                 first_card = page.locator(".ap-card").first
                 cand_key = first_card.get_attribute("data-candidate-key")
@@ -163,6 +175,35 @@ def main():
                 score_after = int(page.locator(f'.ap-card[data-candidate-key="{cand_key}"] .ap-score-num').inner_text().strip())
                 assert score_after >= score_before + 15, f"Expected score jump >=15, got {score_before} -> {score_after}"
 
+                # Strong trend evidence alone must not unlock actions.
+                assert target_card.locator('button:has-text("Tạo Hồ sơ cơ hội")').is_disabled()
+                assert target_card.locator('button:has-text("Lập Organic Brief")').is_disabled()
+                review = json.loads(subprocess.check_output(
+                    ["node", "--input-type=module", "-e",
+                     "import {marketReview} from './test-support/gap-fixture.mjs'; console.log(JSON.stringify(marketReview(process.argv[1])))", date],
+                    cwd=ROOT, text=True))
+                drawer = target_card.locator(".gap-drawer")
+                drawer.locator("summary").click()
+                def fill_fields(container, values):
+                    for key, val in values.items():
+                        el = container.locator(f'[name="{key}"]')
+                        if key in ["risk", "supply", "edge", "site", "match"]:
+                            el.select_option(str(val))
+                        else:
+                            el.fill(str(val))
+                fill_fields(drawer.locator("form > .gap-fields"), {k:v for k,v in review.items() if not isinstance(v, list)})
+                for idx, kind in enumerate(["complaints", "comparisons", "quotes"]):
+                    rows = drawer.locator(".gap-rows").nth(idx)
+                    for j, record in enumerate(review[kind]):
+                        if rows.locator(".gap-row").count() <= j:
+                            drawer.get_by_text("+ Thêm dòng", exact=True).nth(idx).click()
+                        fill_fields(rows.locator(".gap-row").nth(j), record)
+                drawer.get_by_text("Lưu và đánh giá lại", exact=True).click()
+                target_card.locator(".gap-eligible").first.wait_for(state="visible", timeout=10000)
+                assert target_card.locator('button:has-text("Lập Organic Brief")').is_enabled()
+                page.reload(wait_until="networkidle")
+                target_card.locator(".gap-eligible").first.wait_for(state="visible", timeout=10000)
+
                 # Test 1-click "Tạo Hồ sơ cơ hội"
                 target_card = page.locator(f'.ap-card[data-candidate-key="{cand_key}"]')
                 target_card.locator('button:has-text("Tạo Hồ sơ cơ hội")').click()
@@ -178,7 +219,8 @@ def main():
                 assert primary_val == cand_key, f"Expected pre-filled primary '{cand_key}', got '{primary_val}'"
                 brief_page.close()
 
-                # Mobile 390px overflow check
+                # Mobile 390px overflow check with the whole evidence form open.
+                target_card.locator(".gap-drawer summary").click()
                 page.set_viewport_size({"width": 390, "height": 844})
                 page.wait_for_timeout(300)
                 overflow = page.evaluate("() => document.documentElement.scrollWidth - window.innerWidth")

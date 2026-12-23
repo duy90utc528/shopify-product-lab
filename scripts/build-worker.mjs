@@ -39,7 +39,7 @@ const mime = {
   'opportunity.html': 'text/html', 'opportunity.css': 'text/css',
   'opportunity-core.js': 'text/javascript', 'opportunity.js': 'text/javascript', 'supplier-request.js': 'text/javascript',
   'organic-brief.html': 'text/html', 'organic-brief.css': 'text/css', 'organic-brief.js': 'text/javascript', 'organic-brief-page.js': 'text/javascript',
-  'autopilot-core.js': 'text/javascript', 'autopilot-ui.js': 'text/javascript'
+  'market-gap.js': 'text/javascript', 'autopilot-core.js': 'text/javascript', 'autopilot-ui.js': 'text/javascript'
 };
 function read(file) {
   const path = join(root, file);

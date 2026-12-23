@@ -1,3 +1,4 @@
+import { marketReview } from '../test-support/gap-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
@@ -175,7 +176,7 @@ test('AutopilotCore merges variants, scores transparently, and lowers confidence
   assert.ok(card.marketingInsights.visualHooks.length === 3);
   assert.ok(card.marketingInsights.channelPriority.length === 4);
 
-  // Add Planner US niche volume (720/mo, 6 steady months, 5 ideas) + Trends alive + $29 retail price -> test_now + high confidence!
+  // Add Planner US niche volume (720/mo, 6 steady months, 5 ideas) + Trends alive + $29 retail price -> high signal confidence only.
   const planner = AutopilotCore.normalizePlannerEvidence('reusable pet hair roller', {
     rows: [
       { keyword: 'reusable pet hair roller', monthlyVolume: 720, monthly: [1, 2, 3, 4, 5, 6].map(m => ({ month: `2026-0${m}`, volume: 700 })) },
@@ -195,7 +196,9 @@ test('AutopilotCore merges variants, scores transparently, and lowers confidence
   assert.equal(updated.breakdown.trends.score, 15);
   assert.equal(updated.breakdown.organicFit.score, 15);
   assert.equal(updated.confidence, 'high');
-  assert.equal(updated.verdict, 'test_now');
+  assert.equal(updated.verdict, 'check_more');
+  assert.equal(updated.marketGap.status, 'pending');
+  assert.equal(updated.marketGap.score, null);
   assert.ok(updated.score >= 85);
 });
 
@@ -284,6 +287,13 @@ test('Migration 0019 passes copyLocalSnapshot verification and full Autopilot or
   assert.equal(insightRes.ok, true);
   assert.equal(insightRes.card.agentInsight.agentName, 'Muse Spark');
 
+  const ref = { runId: runRes.run.runId, candidateKey: top.candidateKey };
+  assert.equal(ap.generateBrief(ref).error, 'market_gap_pending');
+  assert.equal((await ap.createOpportunity(ref)).error, 'market_gap_pending');
+  const reviewed = ap.reviewGap({ ...ref, review: marketReview(), revision: insightRes.card.reviewRevision });
+  assert.equal(reviewed.card.marketGap.status, 'eligible');
+  assert.equal(reviewed.card.verdict, 'test_now');
+  assert.equal((await ap.createOpportunity({ ...ref, priceUsd: 12 })).error, 'review_price_changed');
   // Generate full Organic Brief from the scored card (including Muse painAngle)
   const briefRes = ap.generateBrief({ runId: runRes.run.runId, candidateKey: top.candidateKey });
   assert.equal(briefRes.ok, true);
@@ -392,6 +402,16 @@ test('JSON CLI executes doctor, run, save-insight, and markdown brief cleanly', 
   assert.equal(saved.exitCode, 0);
   assert.equal(saved.json.card.agentInsight.executiveTake, 'Test CLI writeback.');
 
+  const blocked = await runCli(['brief', '--candidate', key], { open });
+  assert.equal(blocked.exitCode, 1);
+  const reviewFile = join(dir, 'review.json'), csv = join(dir, 'trends.csv');
+  writeFileSync(reviewFile, JSON.stringify(marketReview()));
+  writeFileSync(csv, sampleTrendsCsv(key));
+  const review = await runCli(['review-gap', '--candidate', key, '--run-id', runOut.json.run.runId,
+    '--revision', '0', '--file', reviewFile, '--price', '29'], { open });
+  assert.equal(review.json.card.marketGap.status, 'pending');
+  const tr = await runCli(['attach-trends', '--candidate', key, '--csv', csv], { open });
+  assert.equal(tr.json.card.marketGap.status, 'eligible');
   const md = await runCli(['brief', '--candidate', key, '--format', 'markdown'], { open });
   assert.equal(md.exitCode, 0);
   assert.match(md.text, /Organic Brief|Shopify/i);

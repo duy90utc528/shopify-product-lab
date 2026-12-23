@@ -6,6 +6,8 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import AutopilotCore from '../autopilot-core.js';
+import { discoverMarket, museQueue } from './market-discovery.mjs';
+import Gap from '../market-gap.js';
 import OrganicBrief from '../organic-brief.js';
 import Opportunity from '../opportunity-core.js';
 import Trends from '../research-trends.js';
@@ -79,6 +81,7 @@ export function createAutopilot({
     ).bind(now()).run();
   } catch { /* Table exists after migration 0019. */ }
 
+  let marketBusy = false;
   let activeRun = null;
   let activeProgress = null;
 
@@ -190,6 +193,7 @@ export function createAutopilot({
       databaseFile,
       activeRun: !!activeRun,
       sources: {
+        braveSearch: { configured: !!process.env.BRAVE_SEARCH_API_KEY, optIn: true },
         youtube: { configured: !!caps.youtube, storedVideos: ytEntities },
         plannerApi: { configured: !!caps.google_planner },
         plannerWeb: {
@@ -227,13 +231,48 @@ export function createAutopilot({
     if (row.price_usd != null) card.priceUsd = row.price_usd;
     if (row.opportunity_id) card.opportunityId = row.opportunity_id;
     card.rank = row.rank;
-    card.trendsUrls = AutopilotCore.googleTrendsUrls(card.primaryKeyword);
-    return card;
+    // Never trust a cached verdict (including v1 test_now). Recheck freshness on read.
+    const current = AutopilotCore.recomputeCard(card, {}, isoDay(now()));
+    current.reviewRevision = card.reviewRevision ?? 0;
+    current.trendsUrls = AutopilotCore.googleTrendsUrls(current.primaryKeyword);
+    return current;
   }
 
-  function persistRunCandidates(runId, cards) {
+  function summarizeCards(cards) {
+    const counts = { pending: 0, eligible: 0, reject: 0 };
+    const confidenceCounts = { high: 0, medium: 0, low: 0 };
+    for (const c of cards) {
+      counts[c.marketGap.status]++;
+      confidenceCounts[c.confidence]++;
+    }
+    return {
+      returned: cards.length, confidenceCounts, counts,
+      topScore: cards[0]?.marketGap.score ?? null,
+      topProduct: counts.eligible ? cards[0].productName : null
+    };
+  }
+
+  function persistRunCandidates(runId, cards, intake = null, previousRows = null) {
     const ts = now();
     db.transaction(() => {
+      if (previousRows) {
+        // Muse and the browser can write from different processes. Compare the
+        // entire read set inside BEGIN IMMEDIATE before replacing the ranking.
+        const current = db.prepare('SELECT card_json FROM autopilot_candidates WHERE run_id=? ORDER BY rank ASC').bind(runId).all().results;
+        if (current.length !== previousRows.length || current.some((r, i) => r.card_json !== previousRows[i].card_json)) {
+          throw Error('review_revision_conflict');
+        }
+      }
+      if (intake) {
+        db.prepare(`INSERT INTO autopilot_runs
+          (run_id, run_day, trigger_kind, status, started_at, finished_at, sources_json, summary_json)
+          VALUES (?, ?, ?, 'completed', ?, ?, ?, ?)`)
+          .bind(runId, isoDay(ts), intake.discovery ? 'discovery' : 'needs', ts, ts, JSON.stringify(intake),
+            JSON.stringify({ totalCandidatesEvaluated: cards.length, warnings: [] })).run();
+      }
+      const summary = JSON.parse(db.prepare('SELECT summary_json FROM autopilot_runs WHERE run_id=?').bind(runId).first().summary_json || '{}');
+      db.prepare('UPDATE autopilot_runs SET summary_json=? WHERE run_id=?')
+        .bind(JSON.stringify({ ...summary, totalCandidatesEvaluated: Math.max(summary.totalCandidatesEvaluated ?? 0, cards.length), ...summarizeCards(cards) }), runId).run();
       db.prepare('DELETE FROM autopilot_candidates WHERE run_id=?').bind(runId).run();
       const stmt = db.prepare(
         `INSERT INTO autopilot_candidates (
@@ -274,9 +313,16 @@ export function createAutopilot({
     const candRows = db.prepare(
       'SELECT * FROM autopilot_candidates WHERE run_id=? ORDER BY rank ASC'
     ).bind(runId).all().results;
+    const candidates = candRows.map(hydrateCandidateRow).sort(AutopilotCore.compareCards);
+    candidates.forEach((c, i) => { c.rank = i + 1; });
     const sources = JSON.parse(row.sources_json);
     // Strip internal communityCache from API/UI view to keep response compact.
-    const { communityCache: _ignored, ...publicSources } = sources || {};
+    const { communityCache: _ignored, dailyIndex: _rawIndex, ...publicSources } = sources || {};
+    let workspace;
+    if (candidates.some(c => c.opportunityId)) {
+      const saved = db.prepare('SELECT snapshot FROM workspaces WHERE owner_key=?').bind(ownerHash).first();
+      if (saved) workspace = JSON.parse(saved.snapshot);
+    }
     return {
       run: {
         runId: row.run_id,
@@ -286,10 +332,10 @@ export function createAutopilot({
         startedAt: new Date(row.started_at).toISOString(),
         finishedAt: row.finished_at ? new Date(row.finished_at).toISOString() : null,
         sources: publicSources,
-        summary: row.summary_json ? JSON.parse(row.summary_json) : null,
+        summary: row.summary_json ? { ...JSON.parse(row.summary_json), ...summarizeCards(candidates) } : null,
         error: row.error_message || null
       },
-      candidates: candRows.map(hydrateCandidateRow)
+      candidates, muse: museQueue(candidates, publicSources.discovery, workspace, isoDay(now()))
     };
   }
 
@@ -315,12 +361,21 @@ export function createAutopilot({
       summary: r.summary_json ? JSON.parse(r.summary_json) : null
     }));
     const loaded = targetId ? readRun(targetId) : null;
+    for (const item of recentRuns) {
+      if (item.runId === targetId) item.summary = loaded?.run.summary ?? null;
+      else if (item.summary && (!item.summary.counts || item.runDay !== isoDay(now()))) {
+        delete item.summary.counts;
+        item.summary.topProduct = item.summary.topScore = null;
+      }
+    }
     return {
       active: !!activeRun,
       progress: activeProgress,
       planner: plannerStatusSnapshot(),
       run: loaded?.run || null,
       candidates: loaded?.candidates || [],
+      muse: loaded?.muse || [],
+      searchConfigured: !!process.env.BRAVE_SEARCH_API_KEY,
       recentRuns
     };
   }
@@ -561,13 +616,11 @@ export function createAutopilot({
 
       // 8. Final transparent 0-100 scoring, evaluation & marketing insights
       reportStep('score', 'Chấm điểm minh bạch 0–100, sinh đánh giá và marketing insight…');
-      const ranked = AutopilotCore.rankCandidates(candidates, { limit: cardLimit }).map(card => ({
+      const ranked = AutopilotCore.rankCandidates(candidates, { limit: cardLimit, today: runDay }).map(card => ({
         ...card,
         trendsUrls: AutopilotCore.googleTrendsUrls(card.primaryKeyword)
       }));
 
-      const confidenceCounts = { high: 0, medium: 0, low: 0 };
-      for (const c of ranked) confidenceCounts[c.confidence] = (confidenceCounts[c.confidence] || 0) + 1;
       const warnings = [];
       if (sources.planner.status === 'auth_required' || sources.planner.status === 'not_configured') {
         warnings.push('Thiếu Keyword Planner Mỹ (0/30 điểm nhu cầu) — kết nối lại để mở khóa điểm đầy đủ và nâng độ tin cậy.');
@@ -577,10 +630,7 @@ export function createAutopilot({
       }
       const summary = {
         totalCandidatesEvaluated: candidates.length,
-        returned: ranked.length,
-        topScore: ranked[0]?.score ?? 0,
-        topProduct: ranked[0]?.productName ?? null,
-        confidenceCounts,
+        ...summarizeCards(ranked),
         warnings
       };
       const finalStatus = ranked.length > 0 && warnings.length === 0 ? 'completed' : 'partial';
@@ -619,19 +669,97 @@ export function createAutopilot({
     return { runId: rid, row, card: hydrateCandidateRow(row) };
   }
 
-  function rerankAndSave(runId, updatedCard) {
+  function rerankAndSave(runId, updatedCard, original) {
     const rows = db.prepare('SELECT * FROM autopilot_candidates WHERE run_id=? ORDER BY rank ASC').bind(runId).all().results;
-    const confRank = { high: 3, medium: 2, low: 1 };
+    if (rows.find(r => r.candidate_key === updatedCard.candidateKey)?.card_json !== original.card_json) {
+      throw Error('review_revision_conflict');
+    }
     const cards = rows.map(r => r.candidate_key === updatedCard.candidateKey ? updatedCard : hydrateCandidateRow(r));
-    cards.sort((a, b) =>
-      b.score - a.score ||
-      confRank[b.confidence] - confRank[a.confidence] ||
-      a.candidateKey.localeCompare(b.candidateKey)
-    );
+    cards.sort(AutopilotCore.compareCards);
     const ranked = cards.map((c, i) => ({ ...c, rank: i + 1, trendsUrls: AutopilotCore.googleTrendsUrls(c.primaryKeyword) }));
-    persistRunCandidates(runId, ranked);
+    persistRunCandidates(runId, ranked, null, rows);
     const finalCard = ranked.find(c => c.candidateKey === updatedCard.candidateKey);
     return { card: finalCard, candidates: ranked };
+  }
+
+  // Preserve the problem study even when it produces zero product hypotheses.
+  async function discoverProblems(input) {
+    if (marketBusy) return { ok: false, error: 'already_running' };
+    marketBusy = true;
+    try {
+      const discovery = await discoverMarket(input, { today: isoDay(now()), token: process.env.BRAVE_SEARCH_API_KEY, sleep });
+      const runId = 'study_' + randomUUID();
+      persistRunCandidates(runId, [], { discovery });
+      return { ok: true, ...readRun(runId) };
+    } finally { marketBusy = false; }
+  }
+
+  function proposeSolution({ runId, problemId, keyword }) {
+    if (typeof runId !== 'string' || !runId) throw Error('missing_run_id');
+    const run = readRun(runId);
+    const study = run?.run.sources?.discovery;
+    const problem = study?.problems.find(x => x.id === problemId);
+    if (!problem) throw Error('unknown_problem');
+    if (typeof keyword !== 'string') throw Error('invalid_need_keyword');
+    const key = AutopilotCore.cleanSeedKeyword(keyword);
+    if (!key || key !== keyword.toLowerCase().trim() || AutopilotCore.hasSecret(keyword)) throw Error('invalid_need_keyword');
+    if (run.candidates.some(c => c.candidateKey === key)) throw Error('duplicate_solution');
+    if (run.candidates.length >= 20) throw Error('too_many_needs');
+    const complaints = problem.evidence.filter(x => x.usVerified && now() - Date.parse(x.date) < (Gap.policy.problemDays + 1) * DAY_MS).map(x => ({
+      note: (x.text || x.title).slice(0, 240), date: x.date, url: x.url
+    }));
+    const card = AutopilotCore.scoreCandidate({
+      candidateKey: key, primaryKeyword: key, productName: key, sector: 'general',
+      review: { segment: study.topic, problem: problem.label, complaints },
+      pains: [], painSites: [], painThemes: [], videos: []
+    }, 1, isoDay(now()));
+    card.problemId = problem.id;
+    const rows = db.prepare('SELECT * FROM autopilot_candidates WHERE run_id=? ORDER BY rank ASC').bind(runId).all().results;
+    if (rows.length >= 20 || rows.some(row => row.candidate_key === key)) throw Error('review_revision_conflict');
+    const cards = [...rows.map(hydrateCandidateRow), card].sort(AutopilotCore.compareCards);
+    cards.forEach((c, i) => { c.rank = i + 1; });
+    persistRunCandidates(runId, cards, null, rows);
+    return { ok: true, ...readRun(runId) };
+  }
+
+  // One intake = one immutable set of candidate identities. No paid lookup, no
+  // taxonomy whitelist and no fuzzy merging of different product variants.
+  function discoverNeeds({ records }) {
+    if (!Array.isArray(records) || !records.length || records.length > 200) throw Error('invalid_needs_batch');
+    const groups = new Map();
+    for (const row of records) {
+      if (!row || typeof row.keyword !== 'string' || Object.keys(row).some(k =>
+        !['keyword', 'problem', 'segment', 'note', 'date', 'url'].includes(k))) throw Error('invalid_need');
+      const key = AutopilotCore.cleanSeedKeyword(row.keyword);
+      if (!key || AutopilotCore.hasSecret(row.keyword) ||
+          key !== row.keyword.trim().toLowerCase().replace(/\s+/g, ' ')) throw Error('invalid_need_keyword');
+      const group = groups.get(key) || { problem: row.problem, segment: row.segment, complaints: [] };
+      if (group.problem !== row.problem || group.segment !== row.segment) throw Error('ambiguous_need_keyword');
+      group.complaints.push({ date: row.date, url: row.url, note: row.note });
+      groups.set(key, group);
+    }
+    if (groups.size > 20) throw Error('too_many_needs');
+    const inputs = Array.from(groups, ([key, review]) => ({
+      candidateKey: key, primaryKeyword: key, productName: key, sector: 'general',
+      review, pains: [], painSites: [], painThemes: [], videos: []
+    }));
+    const cards = AutopilotCore.rankCandidates(inputs, { limit: 20, today: isoDay(now()) });
+    if (cards.some(c => !c.signals.review.problem || !c.signals.review.segment)) throw Error('missing_need_context');
+    const runId = 'gap_' + randomUUID();
+    persistRunCandidates(runId, cards, { needs: { count: records.length } });
+    return { ok: true, ...readRun(runId) };
+  }
+
+  function reviewGap({ runId, candidateKey, review, priceUsd, revision }) {
+    if (typeof runId !== 'string' || !runId) return { ok: false, error: 'missing_run_id' };
+    const target = resolveTarget(runId, candidateKey);
+    if (!target) return { ok: false, error: 'candidate_not_found' };
+    if (revision !== target.card.reviewRevision) return { ok: false, error: 'review_revision_conflict' };
+    if (!review) throw Error('invalid_market_review');
+    if (priceUsd != null) Gap.usd(priceUsd);
+    const updated = AutopilotCore.recomputeCard(target.card, { review, priceUsd }, isoDay(now()));
+    updated.reviewRevision = revision + 1;
+    return { ok: true, runId: target.runId, ...rerankAndSave(target.runId, updated, target.row) };
   }
 
   function attachTrends({ runId = null, candidateKey, csvText = '', risingText = '', property = 'shopping', priceUsd = undefined }) {
@@ -643,12 +771,15 @@ export function createAutopilot({
       const analyzed = Trends.analyze(String(csvText), isoDay(now()));
       const want = target.card.primaryKeyword;
       const stripGeo = s => s.replace(/\s*:\s*\((?:United States|US)\)\s*$|\s+\((?:United States|US)\)\s*$/i, '').trim().toLowerCase();
-      const term = analyzed.terms.find(t => stripGeo(t.label) === want) || analyzed.terms[0];
+      const term = analyzed.terms.find(t => stripGeo(t.label) === want);
+      if (!term) return { ok: false, error: 'trend_keyword_mismatch', message: 'CSV không khớp từ khóa trên thẻ.' };
+      if (!['web', 'shopping', 'youtube'].includes(property)) return { ok: false, error: 'invalid_trends_property' };
       const m = Trends.momentum(analyzed, term);
       updates.trends = {
         ...m,
+        minChangePct: term.change?.[0] ?? null,
         term: stripGeo(term.label),
-        property: ['web', 'shopping', 'youtube'].includes(property) ? property : 'shopping'
+        property
       };
     }
     if (risingText && String(risingText).trim()) {
@@ -656,15 +787,27 @@ export function createAutopilot({
       updates.rising = parsed.rising;
     }
     if (priceUsd !== undefined) {
-      updates.priceUsd = priceUsd === '' || priceUsd === null ? null : Number(priceUsd);
+      updates.priceUsd = priceUsd === '' || priceUsd === null ? null : Gap.usd(priceUsd);
     }
 
-    const updated = AutopilotCore.recomputeCard(target.card, updates);
-    const saved = rerankAndSave(target.runId, updated);
+    const changedPrice = updates.priceUsd !== undefined && updates.priceUsd !== target.card.priceUsd;
+    if (changedPrice && target.card.signals.review.reviewedOn) {
+      updates.review = { ...target.card.signals.review, reviewedOn: null };
+    }
+    const updated = AutopilotCore.recomputeCard(target.card, updates, isoDay(now()));
+    if (changedPrice) updated.reviewRevision++;
+    const saved = rerankAndSave(target.runId, updated, target.row);
     return { ok: true, runId: target.runId, ...saved };
   }
 
   async function lookupPlanner({ keyword, runId = null, candidateKey = null }) {
+    if (candidateKey) {
+      const expected = resolveTarget(runId, candidateKey);
+      if (!expected || expected.card.primaryKeyword !== String(keyword || '').trim().toLowerCase()) {
+        return { ok: false, error: 'planner_keyword_mismatch' };
+      }
+      runId = expected.runId;
+    }
     if (typeof reloadPlanner === 'function') reloadPlanner();
     const caps = (await callWorker('/api/research/capabilities')).data || {};
     const provider = caps.google_planner ? 'google_planner' : (caps.google_planner_web ? 'google_planner_web' : null);
@@ -687,8 +830,8 @@ export function createAutopilot({
     if (candidateKey) {
       const target = resolveTarget(runId, candidateKey);
       if (target) {
-        const updated = AutopilotCore.recomputeCard(target.card, { planner });
-        const saved = rerankAndSave(target.runId, updated);
+        const updated = AutopilotCore.recomputeCard(target.card, { planner }, isoDay(now()));
+        const saved = rerankAndSave(target.runId, updated, target.row);
         return { ok: true, provider, planner, runId: target.runId, ...saved };
       }
     }
@@ -699,18 +842,23 @@ export function createAutopilot({
     const target = resolveTarget(runId, candidateKey);
     if (!target) return { ok: false, error: 'candidate_not_found' };
     const normalized = AutopilotCore.normalizeAgentInsight(insight);
-    const updated = AutopilotCore.recomputeCard(target.card, { agentInsight: normalized });
-    const saved = rerankAndSave(target.runId, updated);
+    const updated = AutopilotCore.recomputeCard(target.card, { agentInsight: normalized }, isoDay(now()));
+    const saved = rerankAndSave(target.runId, updated, target.row);
     return { ok: true, runId: target.runId, ...saved };
+  }
+
+  function blocked(card) {
+    return { ok: false, error: 'market_gap_' + card.marketGap.status, message: card.marketGap.next, marketGap: card.marketGap };
   }
 
   function generateBrief({ runId = null, candidateKey = null, input = null } = {}) {
     let briefInput = input;
     let card = null;
-    if (!briefInput && candidateKey) {
+    if (candidateKey) {
       const target = resolveTarget(runId, candidateKey);
       if (!target) return { ok: false, error: 'candidate_not_found' };
       card = target.card;
+      if (card.marketGap.status !== 'eligible') return blocked(card);
       briefInput = { ...card.organicBriefSeed };
       if (card.agentInsight?.painAngle) {
         briefInput.pains = [card.agentInsight.painAngle, ...(briefInput.pains || [])].slice(0, 8);
@@ -738,6 +886,10 @@ export function createAutopilot({
     const target = resolveTarget(runId, candidateKey);
     if (!target) return { ok: false, error: 'candidate_not_found' };
     const card = target.card;
+    if (card.marketGap.status !== 'eligible') return blocked(card);
+    if (priceUsd != null && priceUsd !== card.priceUsd) return { ok: false, error: 'review_price_changed' };
+    if (card.opportunityId) return { ok: true, id: card.opportunityId, url: './opportunity.html?case=' + card.opportunityId, card };
+    const review = card.signals.review;
     const today = isoDay(now());
     const id = randomUUID();
     const base = Opportunity.defaults();
@@ -745,7 +897,12 @@ export function createAutopilot({
     // Only keep URLs accepted by Opportunity.observationReference (HTTPS without query string).
     const obs = [];
     const seenUrls = new Set();
+    for (const p of review.complaints.filter(x => Date.parse(today) - Date.parse(x.date) <= Gap.policy.problemDays * DAY_MS).slice(0, 4)) {
+      obs.push({ ...p, kind: 'pain' });
+      seenUrls.add(p.url);
+    }
     for (const p of card.signals?.pains || []) {
+      if (obs.length >= 4) break;
       const ref = Opportunity.observationReference(p.url);
       if (!ref || seenUrls.has(ref)) continue;
       seenUrls.add(ref);
@@ -759,19 +916,21 @@ export function createAutopilot({
       if (obs.length >= 4) break;
     }
 
-    const price = Number.isFinite(Number(priceUsd)) && Number(priceUsd) > 0
-      ? Math.round(Number(priceUsd) * 100) / 100
-      : (card.priceUsd ?? card.evaluation?.suggestedPriceBandUsd?.min ?? null);
-
+    const alt = review.comparisons.find(c => c.match !== 'absent' &&
+      Date.parse(today) - Date.parse(c.date) <= Gap.policy.offerDays * DAY_MS);
     const data = {
       ...base,
       title: String(title || card.productName).trim().slice(0, 100),
-      segment: String(card.marketingInsights?.buyerTrigger || card.sectorLabel).trim().slice(0, 180),
-      problem: String(card.evaluation?.summary || card.marketingInsights?.buyerTrigger || '').trim().slice(0, 600),
-      keyword: String(card.primaryKeyword).trim().slice(0, 80),
-      hypothesis: String((card.evaluation?.whyTest || []).join(' ')).trim().slice(0, 650),
-      gap: String(card.marketingInsights?.competitorVideoGap || '').trim().slice(0, 460),
-      price,
+      segment: review.segment,
+      problem: review.problem,
+      keyword: card.primaryKeyword,
+      hypothesis: review.reason,
+      gap: review.reason,
+      alternative: alt?.note.slice(0, 220) || '',
+      alternativeUrl: alt?.url || '',
+      alternativeDate: alt?.date || '',
+      supplierSku: review.sku,
+      price: card.priceUsd,
       observations: obs
     };
 
@@ -782,7 +941,7 @@ export function createAutopilot({
     if (!res.ok) return { ok: false, status: res.status, error: res.data?.error || 'create_opportunity_failed' };
 
     const updatedCard = { ...card, opportunityId: id };
-    const saved = rerankAndSave(target.runId, updatedCard);
+    const saved = rerankAndSave(target.runId, updatedCard, target.row);
     return {
       ok: true,
       id,
@@ -795,6 +954,10 @@ export function createAutopilot({
   return {
     health,
     runDaily,
+    discoverProblems,
+    proposeSolution,
+    discoverNeeds,
+    reviewGap,
     getLatest,
     attachTrends,
     lookupPlanner,

@@ -1,5 +1,5 @@
 // Loopback launchers are excluded from the hosted Worker bundle.
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { execFileSync, spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { createHash, randomBytes } from 'node:crypto';
@@ -106,7 +106,7 @@ async function serveAutopilot(req, res, url) {
   if (!String(req.headers['content-type'] || '').startsWith('application/json')) {
     return reply(415, { error: 'invalid_content_type' });
   }
-  const limit = action === 'attach-trends' ? 750 * 1024 : 65536;
+  const limit = ['attach-trends', 'discover-problems', 'discover-needs', 'review-gap'].includes(action) ? 750 * 1024 : 65536;
   const bytes = await localRequestBody(req, limit);
   if (!bytes) return reply(400, { error: 'invalid_body' });
   let body;
@@ -130,6 +130,20 @@ async function serveAutopilot(req, res, url) {
       }
       autopilot.runDaily(opts).catch(() => {});
       return reply(202, { ok: true, started: true, progress: autopilot.getLatest().progress });
+    }
+    if (action === 'discover-problems') {
+      const input = body?.example === true ? {
+        topic: 'Indoor activities for dogs',
+        signals: JSON.parse(readFileSync(new URL('../examples/dog-enrichment.json', import.meta.url), 'utf8'))
+      } : body;
+      const result = await autopilot.discoverProblems(input);
+      return reply(result.ok ? 200 : 409, result);
+    }
+    if (action === 'propose-solution') return reply(200, autopilot.proposeSolution(body));
+    if (action === 'discover-needs') return reply(200, autopilot.discoverNeeds({ records: body?.records }));
+    if (action === 'review-gap') {
+      const result = autopilot.reviewGap(body);
+      return reply(result.ok ? 200 : result.error === 'review_revision_conflict' ? 409 : 422, result);
     }
     if (action === 'attach-trends') {
       const result = autopilot.attachTrends({

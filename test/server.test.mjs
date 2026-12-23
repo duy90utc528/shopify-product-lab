@@ -19,7 +19,7 @@ const worker = (await import('data:text/javascript;base64,' + Buffer.from(compil
 const files = ['index.html', 'app.js', 'styles.css', 'core.js', 'workspace-instance.js', 'pilot-us-2026-12.json',
   'research-trends.html', 'research-trends.js', 'keyword-lab.html', 'keyword-lab.js', 'planner-response.js',
   'keyword-lab.css', 'marketing-lab.html', 'marketing-lab.js', 'marketing-lab.css', 'discovery.html', 'discovery.js', 'discovery.css', 'discovery-pilot.js',
-  'discovery-engine.js', 'discovery-session.js', 'discovery-sample.json', 'radar.js', 'catalog-radar.js', 'community-radar.js', 'tiktok-shop-watch.js', 'product-radar.js', 'demand-crosscheck.js', 'planner-inbox.js','opportunity.html','opportunity.css','opportunity-core.js','opportunity.js','supplier-request.js','organic-brief.html','organic-brief.css','organic-brief.js','organic-brief-page.js','autopilot-core.js','autopilot-ui.js'];
+  'discovery-engine.js', 'discovery-session.js', 'discovery-sample.json', 'radar.js', 'catalog-radar.js', 'community-radar.js', 'tiktok-shop-watch.js', 'product-radar.js', 'demand-crosscheck.js', 'planner-inbox.js','opportunity.html','opportunity.css','opportunity-core.js','opportunity.js','supplier-request.js','organic-brief.html','organic-brief.css','organic-brief.js','organic-brief-page.js','market-gap.js','autopilot-core.js','autopilot-ui.js'];
 const pilot = () => JSON.parse(readFileSync(join(root, 'pilot-us-2026-12.json'), 'utf8'));
 function legacy() {
   const p = Lab.draftProduct('Giá đỡ', 'STAND-001');

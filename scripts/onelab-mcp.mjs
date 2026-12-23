@@ -9,7 +9,61 @@ import { openLocalAutopilot } from './autopilot.mjs';
 
 const SERVER_INFO = { name: 'onelab-autopilot', version: '1.0.0' };
 
+const str = { type: 'string' };
+const num = { type: 'number', minimum: 0 };
+const ref = { url: str, date: str };
+const records = (properties, required, maxItems = 20) => ({
+  type: 'array', maxItems, items: { type: 'object', properties, required, additionalProperties: false }
+});
+const offer = { ...ref, zip: str, days: { type: 'integer', minimum: 1 } };
+const reviewSchema = {
+  type: 'object', additionalProperties: false, properties: {
+    segment: str, problem: str, reviewedOn: str, reason: str, proofUrl: str, organicPlan: str, organicUrl: str,
+    riskNote: str, sku: str, variableUsd: num,
+    edge: { type: 'string', enum: ['verified', 'none'] },
+    risk: { type: 'string', enum: ['clear', 'blocked'] }, supply: { type: 'string', enum: ['ready', 'blocked'] },
+    complaints: records({ ...ref, note: str }, ['url', 'date', 'note']),
+    comparisons: records({ ...offer, note: str, priceUsd: num,
+      site: { type: 'string', enum: ['amazon', 'walmart', 'temu', 'tiktok'] },
+      match: { type: 'string', enum: ['same', 'different', 'absent'] }
+    }, ['site', 'match', 'date', 'note', 'url']),
+    quotes: records({ ...offer, landedUsd: num }, ['zip', 'url', 'date', 'days', 'landedUsd'])
+  }
+};
 export const MCP_TOOLS = [
+  {
+    name: 'discover_market_problems',
+    description: 'Start from a US audience or activity, no product keyword. Supply raw public reports, reviews, launches or offers with the source URL. Set usVerified only after confirming a dated US observation. Optional search=true uses up to 11 external Brave queries and requires owner approval for API usage.',
+    annotations: { title: 'Discover market problems', readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+    inputSchema: { type: 'object', additionalProperties: false, required: ['topic'], properties: {
+      topic: str, search: { type: 'boolean', default: false }, trendCsv: str,
+      signals: records({ ...ref, title: str, text: str, kind: { type: 'string', enum: ['review', 'launch', 'discussion', 'offer'] },
+        usVerified: { type: 'boolean' } }, ['url'], 250)
+    } }
+  },
+  {
+    name: 'propose_market_solution',
+    description: 'Create a pending hypothesis for a specific problemId from a study run. English search keyword only. Competitor listings never count as validated evidence.',
+    annotations: { title: 'Propose a solution', readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    inputSchema: { type: 'object', additionalProperties: false, required: ['runId', 'problemId', 'keyword'],
+      properties: { runId: str, problemId: str, keyword: str } }
+  },
+  {
+    name: 'discover_needs',
+    description: 'Start an offline research run from dated US problems. Repeat the same English keyword, problem and segment for independent reports. HTTPS sources without query strings. No remote requests.',
+    annotations: { title: 'Import US needs', readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    inputSchema: { type: 'object', additionalProperties: false, required: ['records'], properties: {
+      records: records({ ...ref, keyword: str, problem: str, segment: str, note: str },
+        ['url', 'date', 'note', 'keyword', 'problem', 'segment'], 200)
+    } }
+  },
+  {
+    name: 'review_market_gap',
+    description: 'Replace signals.review from get_today_products using reviewRevision. Keep all evidence. Use YYYY-MM-DD and clean HTTPS sources. Compare identical ZIP, all-in prices and shipping days. Report missing evidence as pending. Never invent records.',
+    annotations: { title: 'Review market gap', readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false },
+    inputSchema: { type: 'object', additionalProperties: false, required: ['runId', 'candidateKey', 'revision', 'review'],
+      properties: { runId: str, candidateKey: str, revision: { type: 'integer', minimum: 0 }, priceUsd: num, review: reviewSchema } }
+  },
   {
     name: 'check_health',
     description: 'Check OneLab runtime health: Node version, SQLite path, YOUTUBE_API_KEY, Google Keyword Planner session status, and stored counts.',
@@ -50,7 +104,7 @@ export const MCP_TOOLS = [
   },
   {
     name: 'get_today_products',
-    description: 'Read ranked product cards from the latest (or specified runId/day) autopilot run, including 0-100 score breakdown, confidence, risks, marketing insights, Trends URLs, and saved Muse insights.',
+    description: 'Read ranked product cards from the latest (or specified runId/day) autopilot run, including run.sources.discovery, muse tasks, aggregate linked organic results, marketGap.status, checks, signals.review, reviewRevision, research signals, confidence, risks, marketing insights, Trends URLs, and saved Muse insights.',
     annotations: { title: 'Get Today Ranked Products', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: 'object',
@@ -98,7 +152,7 @@ export const MCP_TOOLS = [
   },
   {
     name: 'generate_organic_brief',
-    description: 'Generate a complete Shopify SEO + multi-channel organic marketing brief (Shopify SEO title/meta/FAQ/CSV, blog outline, 4 clips x 3 channels Facebook Reels / TikTok / YouTube Shorts with UTM CSV, and Markdown) for a ranked product.',
+    description: 'Generate a complete Shopify SEO + multi-channel organic marketing brief (Shopify SEO title/meta/FAQ/CSV, blog outline, 4 clips x 3 channels Facebook Reels / TikTok / YouTube Shorts with UTM CSV, and Markdown) only for a marketGap eligible candidate.',
     annotations: { title: 'Generate Multi-Channel Organic Brief', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: 'object',
@@ -156,7 +210,7 @@ export const MCP_TOOLS = [
   },
   {
     name: 'create_opportunity',
-    description: 'Promote a ranked autopilot product candidate into an Opportunity dossier in OneLab SQLite.',
+    description: 'Promote a marketGap eligible autopilot product candidate into an Opportunity dossier in OneLab SQLite.',
     annotations: { title: 'Promote Candidate to Opportunity', readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     inputSchema: {
       type: 'object',
@@ -182,6 +236,14 @@ function readOptionalFile(pathStr, limitBytes) {
 export function createMcpDispatcher(autopilot) {
   async function invokeTool(name, args = {}) {
     switch (name) {
+      case 'discover_market_problems':
+        return await autopilot.discoverProblems(args);
+      case 'propose_market_solution':
+        return autopilot.proposeSolution(args);
+      case 'discover_needs':
+        return autopilot.discoverNeeds({ records: args.records });
+      case 'review_market_gap':
+        return autopilot.reviewGap(args);
       case 'check_health':
         return await autopilot.health();
       case 'run_daily_autopilot':
