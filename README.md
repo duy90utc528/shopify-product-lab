@@ -1,8 +1,8 @@
-# OneLab · Bản tin 2026-12-22
+# OneLab · Bản tin 2026-12-23
 
 **5 nhóm cần đọc thêm · 0 sản phẩm đủ điều kiện kiểm mẫu**
 
-Dữ liệu diễn đàn đến hết 2026-12-21 theo giờ Việt Nam. Lượt này nhận 999 câu hỏi sau lọc từ Stack Exchange. Lịch sử 90 ngày có 105 câu khớp dấu hiệu khó khăn. Vị trí người hỏi chưa xác định.
+Dữ liệu diễn đàn đến hết 2026-12-22 theo giờ Việt Nam. Lượt này nhận 18 câu hỏi sau lọc từ Stack Exchange. Lịch sử 90 ngày có 105 câu khớp dấu hiệu khó khăn. Vị trí người hỏi chưa xác định.
 
 ## Sản phẩm để thử nội dung organic
 
@@ -90,37 +90,41 @@ Tin ưu đãi do [DealNews](https://www.dealnews.com/) tổng hợp. Chỉ đế
 
 | Sàn | Tin nhắc tên | Tin có giá đơn |
 |---|---:|---:|
-| amazon | 10 | 7 |
-| walmart | 5 | 2 |
+| amazon | 9 | 7 |
+| walmart | 3 | 0 |
 | temu | 0 | 0 |
 | tiktok shop | 0 | 0 |
 
 Các liên kết tra cứu ở trên chỉ mở trang tìm kiếm. Chưa xác nhận giá nhập, MOQ, vốn giao tới Mỹ hay lợi nhuận. Không có dữ liệu trực tiếp từ Reddit, Facebook, TikTok, 1688 hoặc Taobao trong lượt GitHub này.
 
+Dự án được [Yanko Design](https://www.yankodesign.com/tag/crowdfunding/) nhắc đến. Cần kiểm tra ngày ra mắt và trạng thái gọi vốn.
+
+- [1384456264](https://www.kickstarter.com/projects/oriba/1384456264)
+
 ## Độ phủ lượt chạy
 
-Đã chạy 1 ngày trong 30 ngày gần nhất · 25 yêu cầu dữ liệu công khai · không gọi API tính phí.
+Đã chạy 2 ngày trong 30 ngày gần nhất · 18 yêu cầu dữ liệu công khai · không gọi API tính phí.
 
 | Nguồn | Mục nhận | Trạng thái | Từ ngày |
 |---|---:|---|---|
-| Nhà cửa | 455 | đã đọc | 2026-06-25 |
-| Thú cưng | 20 | đã đọc | 2026-06-25 |
-| Chăm con | 13 | đã đọc | 2026-06-25 |
-| Xe đạp | 124 | đã đọc | 2026-06-25 |
-| Nấu ăn | 92 | đã đọc | 2026-06-25 |
-| Làm vườn | 53 | đã đọc | 2026-06-25 |
-| Dã ngoại | 15 | đã đọc | 2026-06-25 |
-| Du lịch | 133 | đã đọc | 2026-06-25 |
-| Thủ công | 12 | đã đọc | 2026-06-25 |
-| Sinh hoạt | 16 | đã đọc | 2026-06-25 |
-| Làm mộc | 26 | đã đọc | 2026-06-25 |
-| Nhiếp ảnh | 37 | đã đọc | 2026-06-25 |
-| Pha cà phê | 3 | đã đọc | 2026-06-25 |
+| Nhà cửa | 5 | đã đọc | 2026-12-20 |
+| Thú cưng | 0 | không có mục mới | 2026-12-20 |
+| Chăm con | 1 | đã đọc | 2026-12-20 |
+| Xe đạp | 3 | đã đọc | 2026-12-20 |
+| Nấu ăn | 2 | đã đọc | 2026-12-20 |
+| Làm vườn | 1 | đã đọc | 2026-12-20 |
+| Dã ngoại | 0 | không có mục mới | 2026-12-20 |
+| Du lịch | 6 | đã đọc | 2026-12-20 |
+| Thủ công | 0 | không có mục mới | 2026-12-20 |
+| Sinh hoạt | 0 | không có mục mới | 2026-12-20 |
+| Làm mộc | 0 | không có mục mới | 2026-12-20 |
+| Nhiếp ảnh | 0 | không có mục mới | 2026-12-20 |
+| Pha cà phê | 0 | không có mục mới | 2026-12-20 |
 | Google Trends Mỹ | 10 | đã đọc | — |
 | CPSC Mỹ | 40 | đã đọc | — |
 | Yanko Design · mới | 16 | đã đọc | — |
 | Yanko Design · gọi vốn | 1 | đã đọc | — |
-| DealNews | 50 | đã đọc | — |
+| DealNews | 48 | đã đọc | — |
 
 [Stack Exchange](https://stackexchange.com/) · [Google Trends](https://trends.google.com/trending?geo=US) · [CPSC](https://www.cpsc.gov/Recalls) · [Yanko Design](https://www.yankodesign.com/) · [DealNews](https://www.dealnews.com/)
 

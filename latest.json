@@ -1,75 +1,75 @@
 {
   "version": 1,
-  "day": "2026-12-22",
-  "through": "2026-12-21",
-  "requests": 25,
-  "questions": 999,
+  "day": "2026-12-23",
+  "through": "2026-12-22",
+  "requests": 18,
+  "questions": 18,
   "recent": 105,
   "sources": {
     "diy": {
       "status": "ok",
-      "count": 455,
-      "since": "2026-06-25"
+      "count": 5,
+      "since": "2026-12-20"
     },
     "pets": {
-      "status": "ok",
-      "count": 20,
-      "since": "2026-06-25"
+      "status": "empty",
+      "count": 0,
+      "since": "2026-12-20"
     },
     "parenting": {
       "status": "ok",
-      "count": 13,
-      "since": "2026-06-25"
+      "count": 1,
+      "since": "2026-12-20"
     },
     "bicycles": {
       "status": "ok",
-      "count": 124,
-      "since": "2026-06-25"
+      "count": 3,
+      "since": "2026-12-20"
     },
     "cooking": {
       "status": "ok",
-      "count": 92,
-      "since": "2026-06-25"
+      "count": 2,
+      "since": "2026-12-20"
     },
     "gardening": {
       "status": "ok",
-      "count": 53,
-      "since": "2026-06-25"
+      "count": 1,
+      "since": "2026-12-20"
     },
     "outdoors": {
-      "status": "ok",
-      "count": 15,
-      "since": "2026-06-25"
+      "status": "empty",
+      "count": 0,
+      "since": "2026-12-20"
     },
     "travel": {
       "status": "ok",
-      "count": 133,
-      "since": "2026-06-25"
+      "count": 6,
+      "since": "2026-12-20"
     },
     "crafts": {
-      "status": "ok",
-      "count": 12,
-      "since": "2026-06-25"
+      "status": "empty",
+      "count": 0,
+      "since": "2026-12-20"
     },
     "lifehacks": {
-      "status": "ok",
-      "count": 16,
-      "since": "2026-06-25"
+      "status": "empty",
+      "count": 0,
+      "since": "2026-12-20"
     },
     "woodworking": {
-      "status": "ok",
-      "count": 26,
-      "since": "2026-06-25"
+      "status": "empty",
+      "count": 0,
+      "since": "2026-12-20"
     },
     "photo": {
-      "status": "ok",
-      "count": 37,
-      "since": "2026-06-25"
+      "status": "empty",
+      "count": 0,
+      "since": "2026-12-20"
     },
     "coffee": {
-      "status": "ok",
-      "count": 3,
-      "since": "2026-06-25"
+      "status": "empty",
+      "count": 0,
+      "since": "2026-12-20"
     },
     "trends": {
       "status": "ok",
@@ -89,18 +89,20 @@
     },
     "offers": {
       "status": "ok",
-      "count": 50
+      "count": 48
     }
   },
-  "campaigns": [],
+  "campaigns": [
+    "oriba/1384456264"
+  ],
   "markets": {
     "amazon": {
-      "mentions": 10,
+      "mentions": 9,
       "priced": 7
     },
     "walmart": {
-      "mentions": 5,
-      "priced": 2
+      "mentions": 3,
+      "priced": 0
     },
     "temu": {
       "mentions": 0,
@@ -462,5 +464,5 @@
     }
   ],
   "eligible": 0,
-  "activeDays": 1
+  "activeDays": 2
 }
