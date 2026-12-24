@@ -1,75 +1,75 @@
 {
   "version": 1,
-  "day": "2026-12-23",
-  "through": "2026-12-22",
+  "day": "2026-12-24",
+  "through": "2026-12-23",
   "requests": 18,
-  "questions": 18,
+  "questions": 17,
   "recent": 105,
   "sources": {
     "diy": {
       "status": "ok",
-      "count": 5,
-      "since": "2026-12-20"
+      "count": 6,
+      "since": "2026-12-21"
     },
     "pets": {
       "status": "empty",
       "count": 0,
-      "since": "2026-12-20"
+      "since": "2026-12-21"
     },
     "parenting": {
       "status": "ok",
       "count": 1,
-      "since": "2026-12-20"
+      "since": "2026-12-21"
     },
     "bicycles": {
       "status": "ok",
-      "count": 3,
-      "since": "2026-12-20"
+      "count": 2,
+      "since": "2026-12-21"
     },
     "cooking": {
       "status": "ok",
       "count": 2,
-      "since": "2026-12-20"
+      "since": "2026-12-21"
     },
     "gardening": {
       "status": "ok",
       "count": 1,
-      "since": "2026-12-20"
+      "since": "2026-12-21"
     },
     "outdoors": {
-      "status": "empty",
-      "count": 0,
-      "since": "2026-12-20"
+      "status": "ok",
+      "count": 1,
+      "since": "2026-12-21"
     },
     "travel": {
       "status": "ok",
-      "count": 6,
-      "since": "2026-12-20"
+      "count": 4,
+      "since": "2026-12-21"
     },
     "crafts": {
       "status": "empty",
       "count": 0,
-      "since": "2026-12-20"
+      "since": "2026-12-21"
     },
     "lifehacks": {
       "status": "empty",
       "count": 0,
-      "since": "2026-12-20"
+      "since": "2026-12-21"
     },
     "woodworking": {
       "status": "empty",
       "count": 0,
-      "since": "2026-12-20"
+      "since": "2026-12-21"
     },
     "photo": {
       "status": "empty",
       "count": 0,
-      "since": "2026-12-20"
+      "since": "2026-12-21"
     },
     "coffee": {
       "status": "empty",
       "count": 0,
-      "since": "2026-12-20"
+      "since": "2026-12-21"
     },
     "trends": {
       "status": "ok",
@@ -89,7 +89,7 @@
     },
     "offers": {
       "status": "ok",
-      "count": 48
+      "count": 50
     }
   },
   "campaigns": [
@@ -97,12 +97,12 @@
   ],
   "markets": {
     "amazon": {
-      "mentions": 9,
-      "priced": 7
+      "mentions": 6,
+      "priced": 5
     },
     "walmart": {
-      "mentions": 3,
-      "priced": 0
+      "mentions": 1,
+      "priced": 1
     },
     "temu": {
       "mentions": 0,
@@ -114,6 +114,88 @@
     }
   },
   "leads": [
+    {
+      "site": "diy",
+      "tag": "mounting",
+      "need": "fit",
+      "label": "Khó lắp hoặc giữ cố định",
+      "test": "Kiểm tra sai khác kích thước. Thử cách giữ tạm có thể điều chỉnh cho vật nhẹ, không chịu tải.",
+      "friction": 0,
+      "windows": {
+        "7": {
+          "prior": 0,
+          "current": 1,
+          "covered": [
+            7,
+            7
+          ],
+          "pct": null
+        },
+        "30": {
+          "prior": 1,
+          "current": 1,
+          "covered": [
+            30,
+            30
+          ],
+          "pct": null
+        },
+        "90": {
+          "prior": 3,
+          "current": 3,
+          "covered": [
+            90,
+            90
+          ],
+          "pct": 0
+        }
+      },
+      "priority": 8,
+      "related": [
+        "studs",
+        "patching-drywall",
+        "bolts",
+        "television",
+        "stone",
+        "veneer"
+      ],
+      "general": false,
+      "query": "mounting adjustable holder",
+      "chinaQuery": "mounting 可调节固定",
+      "context": {
+        "trends": 0,
+        "recalls": 0,
+        "projects": [],
+        "offers": 0,
+        "prices": []
+      },
+      "evidence": [
+        {
+          "date": "2026-12-23",
+          "url": "https://diy.stackexchange.com/questions/336349"
+        },
+        {
+          "date": "2026-11-03",
+          "url": "https://diy.stackexchange.com/questions/333618"
+        },
+        {
+          "date": "2026-10-15",
+          "url": "https://diy.stackexchange.com/questions/332418"
+        }
+      ],
+      "product": {
+        "id": "idea-diy-mounting-fit",
+        "name": "Bộ miếng lót chống trượt cắt theo cỡ",
+        "audience": "Người gặp vấn đề với mounting",
+        "demo": "Kiểm tra sai khác kích thước. Thử cách giữ tạm có thể điều chỉnh cho vật nhẹ, không chịu tải.",
+        "query": "non slip grip liner",
+        "cn": "防滑垫",
+        "price": 13.9,
+        "art": "pad",
+        "match": "theme",
+        "risk": "Cần đọc bài gốc, xác nhận đúng công dụng và thử mẫu trước khi bán."
+      }
+    },
     {
       "site": "crafts",
       "tag": "painting",
@@ -385,84 +467,8 @@
         "match": "tag",
         "risk": "Cần đọc bài gốc, xác nhận đúng công dụng và thử mẫu trước khi bán."
       }
-    },
-    {
-      "site": "diy",
-      "tag": "washing-machine",
-      "need": "clean",
-      "label": "Khó vệ sinh",
-      "test": "Thử bề mặt dễ tháo rửa và đo thời gian vệ sinh so với cách hiện tại.",
-      "friction": 2,
-      "windows": {
-        "7": {
-          "prior": 0,
-          "current": 0,
-          "covered": [
-            7,
-            7
-          ],
-          "pct": null
-        },
-        "30": {
-          "prior": 0,
-          "current": 0,
-          "covered": [
-            30,
-            30
-          ],
-          "pct": null
-        },
-        "90": {
-          "prior": 4,
-          "current": 2,
-          "covered": [
-            90,
-            90
-          ],
-          "pct": -50
-        }
-      },
-      "priority": 6,
-      "related": [
-        "leak",
-        "noise",
-        "washer",
-        "appliances"
-      ],
-      "general": false,
-      "query": "washing machine easy clean",
-      "chinaQuery": "washing machine 易清洗",
-      "context": {
-        "trends": 0,
-        "recalls": 0,
-        "projects": [],
-        "offers": 0,
-        "prices": []
-      },
-      "evidence": [
-        {
-          "date": "2026-10-20",
-          "url": "https://diy.stackexchange.com/questions/333450"
-        },
-        {
-          "date": "2026-10-03",
-          "url": "https://diy.stackexchange.com/questions/332301"
-        }
-      ],
-      "product": {
-        "id": "idea-diy-washing-machine-clean",
-        "name": "Bộ chổi khe hẹp kèm đầu thay",
-        "audience": "Người gặp vấn đề với washing-machine",
-        "demo": "Thử bề mặt dễ tháo rửa và đo thời gian vệ sinh so với cách hiện tại.",
-        "query": "crevice cleaning kit",
-        "cn": "缝隙清洁刷",
-        "price": 14.9,
-        "art": "brush",
-        "match": "theme",
-        "risk": "Cần đọc bài gốc, xác nhận đúng công dụng và thử mẫu trước khi bán."
-      }
     }
   ],
   "eligible": 0,
-  "activeDays": 2
+  "activeDays": 3
 }
