@@ -1,75 +1,75 @@
 {
   "version": 1,
-  "day": "2026-12-25",
-  "through": "2026-12-24",
+  "day": "2026-12-26",
+  "through": "2026-12-25",
   "requests": 18,
   "questions": 15,
-  "recent": 105,
+  "recent": 104,
   "sources": {
     "diy": {
       "status": "ok",
-      "count": 4,
-      "since": "2026-12-22"
+      "count": 5,
+      "since": "2026-12-23"
     },
     "pets": {
       "status": "empty",
       "count": 0,
-      "since": "2026-12-22"
+      "since": "2026-12-23"
     },
     "parenting": {
       "status": "empty",
       "count": 0,
-      "since": "2026-12-22"
+      "since": "2026-12-23"
     },
     "bicycles": {
       "status": "ok",
-      "count": 3,
-      "since": "2026-12-22"
+      "count": 1,
+      "since": "2026-12-23"
     },
     "cooking": {
       "status": "ok",
-      "count": 1,
-      "since": "2026-12-22"
+      "count": 2,
+      "since": "2026-12-23"
     },
     "gardening": {
-      "status": "ok",
-      "count": 1,
-      "since": "2026-12-22"
+      "status": "empty",
+      "count": 0,
+      "since": "2026-12-23"
     },
     "outdoors": {
       "status": "ok",
-      "count": 2,
-      "since": "2026-12-22"
+      "count": 3,
+      "since": "2026-12-23"
     },
     "travel": {
       "status": "ok",
-      "count": 3,
-      "since": "2026-12-22"
+      "count": 2,
+      "since": "2026-12-23"
     },
     "crafts": {
       "status": "ok",
       "count": 1,
-      "since": "2026-12-22"
+      "since": "2026-12-23"
     },
     "lifehacks": {
       "status": "empty",
       "count": 0,
-      "since": "2026-12-22"
+      "since": "2026-12-23"
     },
     "woodworking": {
-      "status": "empty",
-      "count": 0,
-      "since": "2026-12-22"
+      "status": "ok",
+      "count": 1,
+      "since": "2026-12-23"
     },
     "photo": {
       "status": "empty",
       "count": 0,
-      "since": "2026-12-22"
+      "since": "2026-12-23"
     },
     "coffee": {
       "status": "empty",
       "count": 0,
-      "since": "2026-12-22"
+      "since": "2026-12-23"
     },
     "trends": {
       "status": "ok",
@@ -89,18 +89,18 @@
     },
     "offers": {
       "status": "ok",
-      "count": 50
+      "count": 48
     }
   },
   "campaigns": [],
   "markets": {
     "amazon": {
-      "mentions": 5,
-      "priced": 4
+      "mentions": 13,
+      "priced": 6
     },
     "walmart": {
-      "mentions": 7,
-      "priced": 3
+      "mentions": 0,
+      "priced": 0
     },
     "temu": {
       "mentions": 0,
@@ -468,5 +468,5 @@
     }
   ],
   "eligible": 0,
-  "activeDays": 4
+  "activeDays": 5
 }
